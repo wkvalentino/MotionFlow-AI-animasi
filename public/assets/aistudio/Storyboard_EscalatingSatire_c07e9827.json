@@ -1,0 +1,140 @@
+{
+  "skill": "dunia-ngonten-satire-3d",
+  "title": "Template Storyboard Escalating Satire Loop",
+  "format": {
+    "aspectRatio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 24,
+    "targetDurationSec": 84,
+    "targetAvgShotSec": 1.6
+  },
+  "parodyShield": {
+    "disclaimerBanner": "Cerita ini fiktif belaka",
+    "disclaimerRangeSec": [0, 3],
+    "fictionalWorld": "Kerajaan Sebelah",
+    "captionFooter": "Konten ini hanya fiktif belaka, jika ada kesamaan pasti hanya kebetulan aja. Emang ada yang begitu?"
+  },
+  "voiceAndMix": {
+    "targetWpm": 152,
+    "maxSilenceGapSec": 0.25,
+    "targetMeanLoudnessDb": -16.5,
+    "targetTruePeakDb": -1.0,
+    "bgmDuckingDb": -13
+  },
+  "scenes": [
+    {
+      "id": "babak-01-hook",
+      "chapter": "01. Hook Kejutan",
+      "timeRange": "00:00–00:07",
+      "durationSec": 7,
+      "shotPlan": [
+        { "sec": 0.0, "type": "Medium", "note": "Karakter tertekan di meja kantor + banner kuning" },
+        { "sec": 1.3, "type": "Insert Prop", "note": "Papan 'TARGET [MASALAH] BULAN INI'" },
+        { "sec": 2.6, "type": "Wide Absurd", "note": "Reveal visual solusi ekstrem yang kontradiktif" },
+        { "sec": 4.3, "type": "Close-Up", "note": "Senyum polos penuh ironi di samping plakat 'LUNAS'" }
+      ],
+      "location": "Kantor pastel -> Area plakat ekstrem",
+      "characterOutfit": "Kaos kasual brand (Tahap 1)",
+      "characterPose": "tertekan -> kaget -> senyum ironis",
+      "diegeticPropText": "TARGET [MASALAH] BULAN INI",
+      "voScript": "Kalau kamu bosen tiap bulan [masalah relatable], kamu tinggal [solusi absurd ekstrem]. Selamat, kamu resmi bebas selamanya!",
+      "subtitleChunks": [
+        { "text": "Kalau kamu bosen", "startSec": 0.0, "endSec": 1.1 },
+        { "text": "tiap bulan [masalah]", "startSec": 1.1, "endSec": 2.4, "highlight": "[masalah]" },
+        { "text": "tinggal [ekstrem] aja", "startSec": 2.4, "endSec": 4.0, "highlight": "[ekstrem]" },
+        { "text": "Selamat! Bebas selamanya!", "startSec": 4.0, "endSec": 6.8, "highlight": "Bebas" }
+      ],
+      "sfxCue": "Pop banner, comic boom/chime di kata 'Selamat!'"
+    },
+    {
+      "id": "babak-02-eskalasi-1",
+      "chapter": "02. Eskalasi 1 (Absurd)",
+      "timeRange": "00:07–00:24",
+      "durationSec": 17,
+      "location": "Jalanan / trotoar -> hujan mendung",
+      "characterOutfit": "Kaos kasual + properti konyol di kepala (Tahap 2)",
+      "characterPose": "menolak -> selebrasi konyol -> duduk lesu kehujanan",
+      "diegeticPropText": "Label harga / properti komedi harian",
+      "voScript": "Tapi masa harus begitu dulu? Kamu gak mau dong. Jadi kamu pura-pura [alternatif konyol] aja. Bebas beban total! Tapi gak enak juga ya hidup begitu.",
+      "subtitleChunks": [
+        { "text": "Tapi gak mau dong", "startSec": 7.0, "endSec": 9.8 },
+        { "text": "pura-pura [alternatif] aja", "startSec": 9.8, "endSec": 13.0, "highlight": "[alternatif]" },
+        { "text": "Bebas beban total!", "startSec": 16.5, "endSec": 19.5, "highlight": "total!" },
+        { "text": "Tapi gak enak juga", "startSec": 20.0, "endSec": 24.0 }
+      ],
+      "sfxCue": "Boing properti, hujan lembut + sad chime saat pivot 'tapi'"
+    },
+    {
+      "id": "babak-03-eskalasi-2",
+      "chapter": "03. Eskalasi 2 (Sistem Fiktif)",
+      "timeRange": "00:24–00:43",
+      "durationSec": 19,
+      "location": "Loket pendaftaran -> warung & jalanan",
+      "characterOutfit": "Kemeja putih + jas abu-abu berdasi (Tahap 3)",
+      "characterPose": "percaya_diri -> menerima dokumen -> terkejut melihat struk panjang",
+      "diegeticPropText": "SLIP GAJI [JABATAN FIKTIF] / STRUK MEMANJANG",
+      "voScript": "Jadi kamu rapi-rapi, daftar jadi [jabatan fiktif]. Eh, keterima! Hebatnya [beban utama] langsung ditanggung. Tapi ternyata cuma sebagian doang, sisanya tetap bayar sendiri.",
+      "subtitleChunks": [
+        { "text": "daftar jadi [jabatan]", "startSec": 26.5, "endSec": 30.0, "highlight": "[jabatan]" },
+        { "text": "Eh, keterima!", "startSec": 30.0, "endSec": 32.0, "highlight": "keterima!" },
+        { "text": "ditanggung penuh!", "startSec": 32.5, "endSec": 35.5, "highlight": "penuh!" },
+        { "text": "cuma sebagian doang", "startSec": 36.0, "endSec": 43.0 }
+      ],
+      "sfxCue": "Riser singkat (00:24–00:26), stamp/bell 'keterima!', paper rip struk panjang"
+    },
+    {
+      "id": "babak-04-eskalasi-3",
+      "chapter": "04. Eskalasi 3 (Naik Level Elite)",
+      "timeRange": "00:43–01:02",
+      "durationSec": 19,
+      "location": "Pinggir jalan baliho -> pendopo joglo / gedung megah",
+      "characterOutfit": "Jas abu-abu berdasi (Tahap 3)",
+      "characterPose": "menunjukkan kartu -> mendongak ke baliho -> selebrasi di atas tumpukan aset",
+      "diegeticPropText": "KARTU ANGGOTA PARTAI GELEMBUNG / BALIHO KAMPANYE",
+      "voScript": "Jadi kamu naik level lagi. Daftar jadi kader [organisasi fiktif], pasang baliho gede, keterima lagi! Hidupmu berubah total, fasilitas mewah ditanggung kas kerajaan.",
+      "subtitleChunks": [
+        { "text": "naik level lagi!", "startSec": 43.0, "endSec": 45.2, "highlight": "level" },
+        { "text": "jadi kader partai", "startSec": 45.2, "endSec": 47.6 },
+        { "text": "Keterima lagi!", "startSec": 50.0, "endSec": 52.0, "highlight": "lagi!" },
+        { "text": "ditanggung kas kerajaan", "startSec": 58.0, "endSec": 62.0, "highlight": "kerajaan" }
+      ],
+      "sfxCue": "Whoosh naik level, coin/cash register di kata fasilitas & kas kerajaan"
+    },
+    {
+      "id": "babak-05-klimaks",
+      "chapter": "05. Klimaks (Puncak Satir)",
+      "timeRange": "01:02–01:14",
+      "durationSec": 12,
+      "location": "Ruang sidang paripurna + papan jadwal",
+      "characterOutfit": "Jas abu-abu berdasi (Tahap 3)",
+      "characterPose": "menunjuk papan -> mengetok palu -> tangan ke atas di tengah hujan uang",
+      "diegeticPropText": "JADWAL: SENIN RAPAT, SELASA RAPAT LAGI, RABU KUNKER",
+      "voScript": "Tapi masih kurang? Gampang. Bikin jadwal rapat atau kunjungan kerja aja. Sekali ketok palu, tunjangan langsung cair jutaan sampai puluhan juta!",
+      "subtitleChunks": [
+        { "text": "masih kurang? Gampang!", "startSec": 62.0, "endSec": 65.0, "highlight": "Gampang!" },
+        { "text": "tinggal bikin jadwal", "startSec": 65.0, "endSec": 68.5 },
+        { "text": "sekali ketok palu", "startSec": 68.5, "endSec": 71.0, "highlight": "palu" },
+        { "text": "cair puluhan juta!", "startSec": 71.0, "endSec": 74.0, "highlight": "juta!" }
+      ],
+      "sfxCue": "Wood gavel (ketok palu), applause + confetti money burst"
+    },
+    {
+      "id": "babak-06-punchline-cta",
+      "chapter": "06. Punchline Kosmik & CTA",
+      "timeRange": "01:14–01:24",
+      "durationSec": 10,
+      "location": "Podium piala -> crash zoom-out ke galaksi",
+      "characterOutfit": "Jas abu-abu berdasi (Tahap 3)",
+      "characterPose": "selebrasi di podium -> berpikir menatap kamera",
+      "diegeticPropText": "Piala emas + latar planet/galaksi",
+      "voScript": "Dan selamat, kamu resmi jadi [julukan hiperbolis] di seluruh galaksi Andromeda. Selanjutnya, kamu mau jadi apa?",
+      "subtitleChunks": [
+        { "text": "resmi jadi [julukan]", "startSec": 74.0, "endSec": 78.0, "highlight": "[julukan]" },
+        { "text": "di galaksi Andromeda!", "startSec": 78.0, "endSec": 81.0, "highlight": "Andromeda!" },
+        { "text": "Selanjutnya, mau jadi apa?", "startSec": 81.0, "endSec": 84.0, "highlight": "jadi apa?" }
+      ],
+      "sfxCue": "Space whoosh zoom-out, silence dip 0.2s sebelum pertanyaan akhir"
+    }
+  ]
+}

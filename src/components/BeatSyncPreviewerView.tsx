@@ -1,0 +1,4167 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Player, PlayerRef } from '@remotion/player';
+import {
+  Activity,
+  Bookmark,
+  Check,
+  Copy,
+  Download,
+  Film,
+  Loader2,
+  Lock,
+  Mic,
+  Music,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Unlock,
+  Upload,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import {
+  LokaComposition,
+  LokaCompositionProps,
+  PreviewSceneMode,
+} from '../remotion/LokaComposition';
+import {
+  AI_CAMP_DBS_CHAPTERS,
+  AI_DICODING_CHAPTERS,
+  AI_HALLUCINATION_CHAPTERS,
+  AI_RESEARCH_TOOLS_CHAPTERS,
+  AI_RTF_PROMPT_CHAPTERS,
+  AI_STUDY_MODES_CHAPTERS,
+  AI_VIBE_CODING_CHAPTERS,
+  ChapterTimingOverride,
+  DEFAULT_AI_CAMP_DBS_DUBBING_MP3,
+  DEFAULT_AI_DICODING_DUBBING_MP3,
+  DEFAULT_AI_HALLUCINATION_DUBBING_MP3,
+  DEFAULT_AI_STUDY_MODES_DUBBING_MP3,
+  DEFAULT_BACKSOUND_AI_CAMP_GROOVE,
+  DEFAULT_BACKSOUND_LOFI,
+  DEFAULT_BACKSOUND_TECH_SPARK,
+  DEFAULT_BACKSOUND_UPBEAT,
+  DEFAULT_USER_DUBBING_MP3,
+  DubbingClip,
+  EDITOR_BATTLE_CHAPTERS,
+  PROGRAMMING_CHAPTERS,
+  ProgrammingBasicsComposition,
+  ProgrammingBasicsProps,
+  ProgrammingChapterMode,
+  TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_DICODING_DURATION_SEC,
+  TOTAL_AI_HALLUCINATION_DURATION_SEC,
+  TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC,
+  TOTAL_AI_RTF_PROMPT_DURATION_SEC,
+  TOTAL_AI_STUDY_MODES_DURATION_SEC,
+  TOTAL_AI_VIBE_CODING_DURATION_SEC,
+  TOTAL_EDITOR_BATTLE_DURATION_SEC,
+  TOTAL_PROGRAMMING_DURATION_SEC,
+} from '../remotion/ProgrammingBasicsComposition';
+import {
+  AI_CAMP_REFERRAL_STORAGE_KEY,
+  DEFAULT_AI_CAMP_REFERRAL_LINK,
+} from '../data/aiCampPromo';
+import {
+  DEFAULT_OUTRO_TEMPLATE,
+  OutroTemplateConfig,
+  OUTRO_TEMPLATE_UPDATED_EVENT,
+  loadOutroTemplate,
+  resetOutroTemplate,
+  saveOutroTemplate,
+} from '../data/outroTemplate';
+import { MascotExpression } from '../remotion/MascotCube';
+import {
+  AudioAnalysisResult,
+  analyzeAudioFile,
+  playBeatClick,
+} from '../utils/audioBeatAnalyzer';
+import {
+  base64WavToBlobUrl,
+  buildMergedTimelineWav,
+  getWavDurationSecFromBase64,
+} from '../utils/wavMixdown';
+import { useToast } from './ToastProvider';
+
+export interface ExternalPresetPayload {
+  preset:
+    | 'programming'
+    | 'ai-dicoding'
+    | 'ai-camp-dbs'
+    | 'ai-hallucination'
+    | 'ai-study-modes'
+    | 'ai-rtf-prompt'
+    | 'ai-vibe-coding'
+    | 'ai-research-tools'
+    | 'editor-vs-agent';
+  top: string;
+  main: string;
+  accent: string;
+  terminal: string;
+  handle: string;
+  chapterScripts?: Record<string, string>;
+}
+
+interface BeatSyncPreviewerViewProps {
+  pendingPreset?: ExternalPresetPayload | null;
+  onPresetApplied?: () => void;
+  pendingVoiceSample?: { url: string; label: string } | null;
+  onVoiceSampleApplied?: () => void;
+}
+
+type ProjectPreset = 'programming' | 'loka';
+type BacksoundPreset =
+  | 'tech-spark'
+  | 'ai-camp-groove'
+  | 'lofi'
+  | 'upbeat'
+  | 'custom'
+  | 'none';
+type DubbingVoice = 'Puck' | 'Kore' | 'Charon' | 'Fenrir' | 'Zephyr';
+
+const VOICE_OPTIONS: { id: DubbingVoice; label: string }[] = [
+  { id: 'Puck', label: 'Puck (Akrab & Energik · Pria)' },
+  { id: 'Fenrir', label: 'Fenrir (Dinamis & Bersemangat · Pria)' },
+  { id: 'Charon', label: 'Charon (Tegas & Berwibawa · Pria)' },
+  { id: 'Kore', label: 'Kore (Hangat & Ekspresif · Wanita)' },
+  { id: 'Zephyr', label: 'Zephyr (Santai & Natural · Netral)' },
+];
+
+const VOICE_STYLE_PRESETS: { label: string; style: string }[] = [
+  {
+    label: 'Pria Energik & Antusias',
+    style:
+      'Upbeat, energetic, charismatic Indonesian male tech creator speaking enthusiastically to young learners on Reels/TikTok. Punchy dynamic rhythm, lively smile in the voice, crisp emphasis on key benefits like 100% gratis and 20 SKS, never stiff or monotone',
+  },
+  {
+    label: 'Natural & Akrab',
+    style:
+      'Authentic, warm, expressive Indonesian tech creator speaking naturally to a friend on Reels/TikTok. Relaxed conversational cadence, varied pitch melody, natural breaths at pauses, never stiff or rushed',
+  },
+  {
+    label: 'Storytelling Santai',
+    style:
+      'Calm, thoughtful, engaging Indonesian storyteller with expressive curiosity in the hook, gentle reflective pauses, and warm inviting tone toward the end',
+  },
+];
+
+const LOCKED_VO_VOICE: DubbingVoice = 'Puck';
+const LOCKED_VO_STYLE = VOICE_STYLE_PRESETS[0].style;
+const VO_STYLE_LOCK_STORAGE_KEY = 'loka-vo-style-lock-v1';
+
+const LOKA_SCENE_TABS: { id: PreviewSceneMode; label: string }[] = [
+  { id: 'all', label: 'Semua Babak' },
+  { id: 'hook', label: '01. Hook' },
+  { id: 'matrix', label: '02. Matriks 200' },
+  { id: 'terminal', label: '03. Terminal' },
+  { id: 'barchart', label: '04. Grafik Naik' },
+  { id: 'cta', label: '05. CTA' },
+];
+
+const EXPRESSION_OPTIONS: { id: MascotExpression | 'auto'; label: string }[] = [
+  { id: 'auto', label: 'Otomatis per Babak' },
+  { id: 'thinking', label: 'Berpikir' },
+  { id: 'shocked', label: 'Kaget / Sedih' },
+  { id: 'coding', label: 'Mengetik Laptop' },
+  { id: 'thumbsup', label: 'Jempol Setuju' },
+  { id: 'celebrate', label: 'Selebrasi' },
+  { id: 'neutral', label: 'Netral' },
+];
+
+type GeneratedClipState = {
+  chapterId: ProgrammingChapterMode;
+  audioUrl: string;
+  base64Wav: string;
+  durationSec: number;
+  sourceText: string;
+};
+
+const CUSTOM_SCRIPTS_STORAGE_KEY = 'motionforge_custom_scripts_v2';
+
+type ScriptsByPresetMap = {
+  programming: Record<string, string>;
+  'ai-dicoding': Record<string, string>;
+  'ai-camp-dbs': Record<string, string>;
+  'ai-hallucination': Record<string, string>;
+  'ai-study-modes': Record<string, string>;
+  'ai-rtf-prompt': Record<string, string>;
+  'ai-vibe-coding': Record<string, string>;
+  'ai-research-tools': Record<string, string>;
+  'editor-vs-agent': Record<string, string>;
+};
+
+const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
+  programming: Object.fromEntries(PROGRAMMING_CHAPTERS.map((ch) => [ch.id, ch.voScript])),
+  'ai-dicoding': Object.fromEntries(AI_DICODING_CHAPTERS.map((ch) => [ch.id, ch.voScript])),
+  'ai-camp-dbs': Object.fromEntries(AI_CAMP_DBS_CHAPTERS.map((ch) => [ch.id, ch.voScript])),
+  'ai-hallucination': Object.fromEntries(
+    AI_HALLUCINATION_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-study-modes': Object.fromEntries(
+    AI_STUDY_MODES_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-rtf-prompt': Object.fromEntries(
+    AI_RTF_PROMPT_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-vibe-coding': Object.fromEntries(
+    AI_VIBE_CODING_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-research-tools': Object.fromEntries(
+    AI_RESEARCH_TOOLS_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'editor-vs-agent': Object.fromEntries(
+    EDITOR_BATTLE_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+});
+
+const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
+  const defaults = buildDefaultScriptsByPreset();
+  if (typeof window === 'undefined') return defaults;
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_SCRIPTS_STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<ScriptsByPresetMap>;
+    const savedCamp = parsed['ai-camp-dbs'] || {};
+    // Auto-refresh jika masih menyimpan versi skrip lama
+    const isOldCampScript =
+      !savedCamp.workflow ||
+      !savedCamp.cta ||
+      !savedCamp.confused ||
+      savedCamp.hook?.includes('Eh, pernah kepikiran nggak') ||
+      savedCamp.pillars?.includes('sering bikin bingung dan mahal') ||
+      savedCamp.workflow.includes('buat akun Dicoding') ||
+      savedCamp.problem?.includes('Hackathon') ||
+      savedCamp.languages?.includes('lewat Bitt!') ||
+      savedCamp.styling?.includes('catat tanggalnya ya...') ||
+      savedCamp.cta?.includes('sudah saya taruh di caption') ||
+      savedCamp.workflow?.includes('link referral') ||
+      !savedCamp.workflow?.includes('Misi 1') ||
+      savedCamp.framework?.includes('konversi konversi');
+
+    const savedDicoding = parsed['ai-dicoding'] || {};
+    const isOldDicodingScript =
+      !savedDicoding.hook ||
+      savedDicoding.styling !== undefined ||
+      savedDicoding.hook.includes('bikin kode super cepat') ||
+      savedDicoding.workflow?.includes('Save video ini dan bagikan ke temanmu');
+
+    const savedHallucination = parsed['ai-hallucination'] || {};
+    const isOldHallucinationScript =
+      !savedHallucination.hook ||
+      savedHallucination.hook.startsWith(
+        'Pernah dikasih jawaban ngawur sama AI, tapi nadanya yakin banget'
+      );
+
+    const savedProgramming = parsed.programming || {};
+    const isOldProgrammingScript =
+      !savedProgramming.hook ||
+      savedProgramming.hook.includes('Baru mulai ngoding... langsung pusing');
+
+    const savedVibe = parsed['ai-vibe-coding'] || {};
+    const isOldVibeScript =
+      !savedVibe.hook ||
+      !savedVibe.hook.includes('Kamu tau nggak sih vibe coding') ||
+      !savedVibe.cta ||
+      savedVibe.cta.includes('Part 2');
+
+    const savedResearch = parsed['ai-research-tools'] || {};
+    const isOldResearchScript =
+      !savedResearch.hook ||
+      !savedResearch.hook.includes('Jangan asal cari jurnal') ||
+      !savedResearch.resNotebook ||
+      !savedResearch.resNotebook.includes('Elicit');
+
+    return {
+      programming: isOldProgrammingScript
+        ? defaults.programming
+        : { ...defaults.programming, ...savedProgramming },
+      'ai-dicoding': isOldDicodingScript
+        ? defaults['ai-dicoding']
+        : { ...defaults['ai-dicoding'], ...savedDicoding },
+      'ai-camp-dbs': isOldCampScript
+        ? defaults['ai-camp-dbs']
+        : { ...defaults['ai-camp-dbs'], ...savedCamp },
+      'ai-hallucination': isOldHallucinationScript
+        ? defaults['ai-hallucination']
+        : { ...defaults['ai-hallucination'], ...savedHallucination },
+      'ai-study-modes': {
+        ...defaults['ai-study-modes'],
+        ...(parsed['ai-study-modes'] || {}),
+      },
+      'ai-rtf-prompt': {
+        ...defaults['ai-rtf-prompt'],
+        ...(parsed['ai-rtf-prompt'] || {}),
+      },
+      'ai-vibe-coding': isOldVibeScript
+        ? defaults['ai-vibe-coding']
+        : { ...defaults['ai-vibe-coding'], ...savedVibe },
+      'ai-research-tools': isOldResearchScript
+        ? defaults['ai-research-tools']
+        : { ...defaults['ai-research-tools'], ...savedResearch },
+      'editor-vs-agent': {
+        ...defaults['editor-vs-agent'],
+        ...(parsed['editor-vs-agent'] || {}),
+      },
+    };
+  } catch {
+    return defaults;
+  }
+};
+
+const formatClockSec = (totalSec: number): string => {
+  const safe = Math.max(0, Math.round(totalSec));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+};
+
+const CHAPTER_EXPRESSIVE_CUES: Record<string, string> = {
+  hook: 'Punchy, playful, relatable surprise in the opening question, dramatic pause on key warning, then warm reassuring energy',
+  pillars: 'Bright, upbeat rhythm counting off the main pillars with lively rising inflection and a satisfying finish',
+  confused: 'Empathetic, relatable beginner struggle tone turning reassuring at the end',
+  languages: 'Confident mentor vibe with crisp emphasis on Tips and strong vocal separation across choices',
+  problem: 'Expressive mock-shock and relatable humor, rising tension on Hasilnya?, short pause before a punchy dramatic reveal',
+  framework: 'Excited breakthrough reveal tone, energetic punch on key numbers, steady motivating cadence on action steps',
+  styling: 'Upbeat level-up enthusiasm, lively smile and brisk clear delivery highlighting speed and clean results',
+  workflow: 'Fast energetic momentum, crisp punch on each tool, playful sharp warning on the contrast line',
+  cta: 'Warm, inspiring, celebratory closing crescendo with crisp friendly call-to-action',
+  vibeSolution: 'Confident energetic tech mentor counting step one cleanly, crisp rhythmic cadence listing pilih barang, hitung total, bayar, baru struk keluar',
+  vibeClaude: 'Practical sharp mentor vibe, crisp emphasis on stok nol dilarang checkout and harga nggak boleh minus, expressive warning on pas dites langsung rusak',
+  vibePrd: 'Satisfied decisive cadence highlighting PRD.md as the master blueprint, lively crisp tone on aturan main AI and larangan ubah file sembarangan',
+  vibeCursor: 'Focused high-momentum action tone, strong contrast on jangan minta semua sekaligus!, punchy rhythmic delivery on satu fitur per satu chat and langsung tes',
+  vibeResult: 'Curious rising question Hasilnya?, then relieved triumphant upbeat finish on kode bersih, nol misfungsi and nggak buang waktu',
+  resPerplexity: 'Upbeat tech mentor rhythm, crisp emphasis on Perplexity and link sumber asli, warm reassuring tone on freemium',
+  resNotebook: 'Engaging academic discovery tone, clear cadence ticking off judul jurnal, metode, dan temuan, bright punch on basic gratis!',
+  resChatgpt: 'Energetic reveal tone building excitement to YES 82 persen!, reassuring crisp note on gratis terbatas',
+  resClaude: 'Smooth structured flowchart pacing across Perplexity, Elicit, and Consensus',
+  resPrd: 'Serious yet friendly mentor reminder on opening the real PDF to verify and rewriting in your own words',
+  resRecap: 'Fast punchy summary ticking cleanly across Perplexity, Elicit, and Consensus — semuanya freemium!',
+  battleJadulTools: 'Fast energetic list calling out VS Code polos, Sublime Text, and Vim, bright upbeat punch on 100% gratis dan super ringan!',
+  battleJadulProsCons: 'Warm approving cadence on logika tajam karena ngetik manual, playful contrast drop on minusnya makan waktu',
+  battleAgentTools: 'High-energy modern tech reveal ticking across Cursor, Windsurf, Kiro, and Antigravity, clear crisp emphasis on freemium',
+  battleAgentProsCons: 'Excited speed on edit banyak file sekaligus, sharp dramatic warning on gampang penuh bug tanpa dasar kuat',
+};
+
+const PLAYER_STYLE: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+};
+
+export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
+  pendingPreset,
+  onPresetApplied,
+  pendingVoiceSample,
+  onVoiceSampleApplied,
+}) => {
+  const { toast } = useToast();
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+  const onPresetAppliedRef = useRef(onPresetApplied);
+  onPresetAppliedRef.current = onPresetApplied;
+  const onVoiceSampleAppliedRef = useRef(onVoiceSampleApplied);
+  onVoiceSampleAppliedRef.current = onVoiceSampleApplied;
+  const lastAppliedPresetRef = useRef<ExternalPresetPayload | null>(null);
+  const lastAppliedVoiceRef = useRef<{ url: string; label: string } | null>(null);
+  const playerRef = useRef<PlayerRef | null>(null);
+  const tapTimesRef = useRef<number[]>([]);
+  const lastBeatFiredRef = useRef<number>(-1);
+  const lastSpokenChapterRef = useRef<number>(-1);
+  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
+  const previewTimerRef = useRef<number | null>(null);
+  const previewPlayPromiseRef = useRef<Promise<void> | null>(null);
+
+  const stopPreviewAudio = useCallback(() => {
+    if (previewTimerRef.current !== null) {
+      window.clearTimeout(previewTimerRef.current);
+      previewTimerRef.current = null;
+    }
+    const currentAudio = previewAudioRef.current;
+    if (currentAudio) {
+      const playPromise = previewPlayPromiseRef.current;
+      if (playPromise) {
+        playPromise
+          .then(() => {
+            try {
+              currentAudio.pause();
+            } catch {
+              // Abaikan jika pemutar telah dijeda
+            }
+          })
+          .catch(() => {
+            // Abaikan AbortError pembatalan pemutaran
+          });
+      } else {
+        try {
+          currentAudio.pause();
+        } catch {
+          // Abaikan
+        }
+      }
+      currentAudio.currentTime = 0;
+      previewAudioRef.current = null;
+      previewPlayPromiseRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopPreviewAudio();
+    };
+  }, [stopPreviewAudio]);
+
+  const [projectPreset, setProjectPreset] = useState<ProjectPreset>('programming');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentFrame, setCurrentFrame] = useState(0);
+
+  // State Tempo, Backsound & Audio bersama
+  const [bpm, setBpm] = useState(120);
+  const [backsoundPreset, setBacksoundPreset] =
+    useState<BacksoundPreset>('tech-spark');
+  const [backsoundVolume, setBacksoundVolume] = useState(0.26);
+  const [enableSfx, setEnableSfx] = useState(true);
+  const [mascotExpression, setMascotExpression] = useState<
+    MascotExpression | 'auto'
+  >('auto');
+  const [showBeatHud, setShowBeatHud] = useState(false);
+  const [showSubtitles, setShowSubtitles] = useState(false);
+  const [metronomeEnabled, setMetronomeEnabled] = useState(false);
+  const [audioAnalysis, setAudioAnalysis] = useState<AudioAnalysisResult | null>(
+    null
+  );
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isAnalyzingAudio, setIsAnalyzingAudio] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
+
+  // State Dubbing Transkrip & Sumber Audio per Preset
+  const [storyPreset, setStoryPreset] = useState<
+    | 'programming'
+    | 'ai-dicoding'
+    | 'ai-camp-dbs'
+    | 'ai-hallucination'
+    | 'ai-study-modes'
+    | 'ai-rtf-prompt'
+    | 'ai-vibe-coding'
+    | 'ai-research-tools'
+    | 'editor-vs-agent'
+  >('programming');
+  const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
+    loadInitialScriptsByPreset
+  );
+  const [isVoiceStyleLocked, setIsVoiceStyleLocked] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem(VO_STYLE_LOCK_STORAGE_KEY) !== 'false';
+  });
+  const [dubbingVoice, setDubbingVoice] = useState<DubbingVoice>(LOCKED_VO_VOICE);
+  const [dubbingStyle, setDubbingStyle] = useState(LOCKED_VO_STYLE);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        VO_STYLE_LOCK_STORAGE_KEY,
+        isVoiceStyleLocked ? 'true' : 'false'
+      );
+    } catch {
+      // Abaikan jika penyimpanan lokal penuh
+    }
+  }, [isVoiceStyleLocked]);
+
+  const handleToggleVoiceStyleLock = () => {
+    setIsVoiceStyleLocked((prev) => {
+      const next = !prev;
+      if (next) {
+        setDubbingVoice(LOCKED_VO_VOICE);
+        setDubbingStyle(LOCKED_VO_STYLE);
+      }
+      return next;
+    });
+  };
+  const [generatedClipsByPreset, setGeneratedClipsByPreset] = useState<{
+    programming: Record<string, GeneratedClipState>;
+    'ai-dicoding': Record<string, GeneratedClipState>;
+    'ai-camp-dbs': Record<string, GeneratedClipState>;
+    'ai-hallucination': Record<string, GeneratedClipState>;
+    'ai-study-modes': Record<string, GeneratedClipState>;
+    'ai-rtf-prompt': Record<string, GeneratedClipState>;
+    'ai-vibe-coding': Record<string, GeneratedClipState>;
+    'ai-research-tools': Record<string, GeneratedClipState>;
+    'editor-vs-agent': Record<string, GeneratedClipState>;
+  }>({
+    programming: {},
+    'ai-dicoding': {},
+    'ai-camp-dbs': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-ai-camp-ch01.mp3',
+        base64Wav: '',
+        durationSec: 6.14,
+        sourceText: AI_CAMP_DBS_CHAPTERS[0].voScript,
+      },
+      pillars: {
+        chapterId: 'pillars',
+        audioUrl: '/assets/clip-ai-camp-ch02.mp3',
+        base64Wav: '',
+        durationSec: 9.72,
+        sourceText: AI_CAMP_DBS_CHAPTERS[1].voScript,
+      },
+      confused: {
+        chapterId: 'confused',
+        audioUrl: '/assets/clip-ai-camp-ch03.mp3',
+        base64Wav: '',
+        durationSec: 10.95,
+        sourceText: AI_CAMP_DBS_CHAPTERS[2].voScript,
+      },
+      languages: {
+        chapterId: 'languages',
+        audioUrl: '/assets/clip-ai-camp-ch04.mp3',
+        base64Wav: '',
+        durationSec: 12.23,
+        sourceText: AI_CAMP_DBS_CHAPTERS[3].voScript,
+      },
+      problem: {
+        chapterId: 'problem',
+        audioUrl: '/assets/clip-ai-camp-ch05.mp3',
+        base64Wav: '',
+        durationSec: 10.61,
+        sourceText: AI_CAMP_DBS_CHAPTERS[4].voScript,
+      },
+      framework: {
+        chapterId: 'framework',
+        audioUrl: '/assets/clip-ai-camp-ch06.mp3',
+        base64Wav: '',
+        durationSec: 10.29,
+        sourceText: AI_CAMP_DBS_CHAPTERS[5].voScript,
+      },
+      styling: {
+        chapterId: 'styling',
+        audioUrl: '/assets/clip-ai-camp-ch07.mp3',
+        base64Wav: '',
+        durationSec: 10.61,
+        sourceText: AI_CAMP_DBS_CHAPTERS[6].voScript,
+      },
+      workflow: {
+        chapterId: 'workflow',
+        audioUrl: '/assets/clip-ai-camp-ch08.mp3',
+        base64Wav: '',
+        durationSec: 13.51,
+        sourceText: AI_CAMP_DBS_CHAPTERS[7].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-ai-camp-ch09.mp3',
+        base64Wav: '',
+        durationSec: 9.69,
+        sourceText: AI_CAMP_DBS_CHAPTERS[8].voScript,
+      },
+    },
+    'ai-hallucination': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-hallucination-ch01.mp3',
+        base64Wav: '',
+        durationSec: 11.49,
+        sourceText: AI_HALLUCINATION_CHAPTERS[0].voScript,
+      },
+      pillars: {
+        chapterId: 'pillars',
+        audioUrl: '/assets/clip-hallucination-ch02.mp3',
+        base64Wav: '',
+        durationSec: 11.76,
+        sourceText: AI_HALLUCINATION_CHAPTERS[1].voScript,
+      },
+      languages: {
+        chapterId: 'languages',
+        audioUrl: '/assets/clip-hallucination-ch03.mp3',
+        base64Wav: '',
+        durationSec: 8.86,
+        sourceText: AI_HALLUCINATION_CHAPTERS[2].voScript,
+      },
+      problem: {
+        chapterId: 'problem',
+        audioUrl: '/assets/clip-hallucination-ch04.mp3',
+        base64Wav: '',
+        durationSec: 12.43,
+        sourceText: AI_HALLUCINATION_CHAPTERS[3].voScript,
+      },
+      framework: {
+        chapterId: 'framework',
+        audioUrl: '/assets/clip-hallucination-ch05.mp3',
+        base64Wav: '',
+        durationSec: 19.85,
+        sourceText: AI_HALLUCINATION_CHAPTERS[4].voScript,
+      },
+      workflow: {
+        chapterId: 'workflow',
+        audioUrl: '/assets/clip-hallucination-ch06.mp3',
+        base64Wav: '',
+        durationSec: 9.61,
+        sourceText: AI_HALLUCINATION_CHAPTERS[5].voScript,
+      },
+    },
+    'ai-study-modes': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-study-modes-ch01.mp3',
+        base64Wav: '',
+        durationSec: 9.06,
+        sourceText: AI_STUDY_MODES_CHAPTERS[0].voScript,
+      },
+      tutor: {
+        chapterId: 'tutor',
+        audioUrl: '/assets/clip-study-modes-ch02.mp3',
+        base64Wav: '',
+        durationSec: 10.55,
+        sourceText: AI_STUDY_MODES_CHAPTERS[1].voScript,
+      },
+      quiz: {
+        chapterId: 'quiz',
+        audioUrl: '/assets/clip-study-modes-ch03.mp3',
+        base64Wav: '',
+        durationSec: 11.28,
+        sourceText: AI_STUDY_MODES_CHAPTERS[2].voScript,
+      },
+      summary: {
+        chapterId: 'summary',
+        audioUrl: '/assets/clip-study-modes-ch04.mp3',
+        base64Wav: '',
+        durationSec: 12.3,
+        sourceText: AI_STUDY_MODES_CHAPTERS[3].voScript,
+      },
+      debate: {
+        chapterId: 'debate',
+        audioUrl: '/assets/clip-study-modes-ch05.mp3',
+        base64Wav: '',
+        durationSec: 12.62,
+        sourceText: AI_STUDY_MODES_CHAPTERS[4].voScript,
+      },
+      recap: {
+        chapterId: 'recap',
+        audioUrl: '/assets/clip-study-modes-ch06.mp3',
+        base64Wav: '',
+        durationSec: 12.83,
+        sourceText: AI_STUDY_MODES_CHAPTERS[5].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-study-modes-ch07.mp3',
+        base64Wav: '',
+        durationSec: 8.33,
+        sourceText: AI_STUDY_MODES_CHAPTERS[6].voScript,
+      },
+    },
+    'ai-rtf-prompt': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-rtf-ch01.mp3',
+        base64Wav: '',
+        durationSec: 7.42,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[0].voScript,
+      },
+      rtfRole: {
+        chapterId: 'rtfRole',
+        audioUrl: '/assets/clip-rtf-ch02.mp3',
+        base64Wav: '',
+        durationSec: 6.61,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[1].voScript,
+      },
+      rtfTask: {
+        chapterId: 'rtfTask',
+        audioUrl: '/assets/clip-rtf-ch03.mp3',
+        base64Wav: '',
+        durationSec: 8.28,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[2].voScript,
+      },
+      rtfFormat: {
+        chapterId: 'rtfFormat',
+        audioUrl: '/assets/clip-rtf-ch04.mp3',
+        base64Wav: '',
+        durationSec: 6.61,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[3].voScript,
+      },
+      rtfBonus: {
+        chapterId: 'rtfBonus',
+        audioUrl: '/assets/clip-rtf-ch05.mp3',
+        base64Wav: '',
+        durationSec: 7.21,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[4].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-rtf-ch06.mp3',
+        base64Wav: '',
+        durationSec: 5.85,
+        sourceText: AI_RTF_PROMPT_CHAPTERS[5].voScript,
+      },
+    },
+    'ai-vibe-coding': {
+      problem: {
+        chapterId: 'problem',
+        audioUrl: '/assets/clip-vibecoding-ch02.mp3',
+        base64Wav: '',
+        durationSec: 5.43,
+        sourceText: AI_VIBE_CODING_CHAPTERS[1].voScript,
+      },
+      vibeSolution: {
+        chapterId: 'vibeSolution',
+        audioUrl: '/assets/clip-vibecoding-ch03.mp3',
+        base64Wav: '',
+        durationSec: 5.51,
+        sourceText: AI_VIBE_CODING_CHAPTERS[2].voScript,
+      },
+      vibeClaude: {
+        chapterId: 'vibeClaude',
+        audioUrl: '/assets/clip-vibecoding-ch04.mp3',
+        base64Wav: '',
+        durationSec: 7.0,
+        sourceText: AI_VIBE_CODING_CHAPTERS[3].voScript,
+      },
+      vibePrd: {
+        chapterId: 'vibePrd',
+        audioUrl: '/assets/clip-vibecoding-ch05.mp3',
+        base64Wav: '',
+        durationSec: 6.48,
+        sourceText: AI_VIBE_CODING_CHAPTERS[4].voScript,
+      },
+      vibeCursor: {
+        chapterId: 'vibeCursor',
+        audioUrl: '/assets/clip-vibecoding-ch06.mp3',
+        base64Wav: '',
+        durationSec: 6.24,
+        sourceText: AI_VIBE_CODING_CHAPTERS[5].voScript,
+      },
+      vibeResult: {
+        chapterId: 'vibeResult',
+        audioUrl: '/assets/clip-vibecoding-ch07.mp3',
+        base64Wav: '',
+        durationSec: 5.75,
+        sourceText: AI_VIBE_CODING_CHAPTERS[6].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-vibecoding-ch08.mp3',
+        base64Wav: '',
+        durationSec: 6.48,
+        sourceText: AI_VIBE_CODING_CHAPTERS[7].voScript,
+      },
+    },
+    'ai-research-tools': {},
+    'editor-vs-agent': {},
+  });
+  const [generatingProgress, setGeneratingProgress] = useState<string | null>(
+    null
+  );
+  const [dubbingError, setDubbingError] = useState<string | null>(null);
+  const [browserSpeechEnabled, setBrowserSpeechEnabled] = useState(false);
+  const [copiedTranscriptKey, setCopiedTranscriptKey] = useState<string | null>(null);
+  const [dubbingSourceMode, setDubbingSourceMode] = useState<'mp3' | 'ai'>('mp3');
+  const [masterAudioByPreset, setMasterAudioByPreset] = useState<{
+    programming: { url: string | null; label: string };
+    'ai-dicoding': { url: string | null; label: string };
+    'ai-camp-dbs': { url: string | null; label: string };
+    'ai-hallucination': { url: string | null; label: string };
+    'ai-study-modes': { url: string | null; label: string };
+    'ai-rtf-prompt': { url: string | null; label: string };
+    'ai-vibe-coding': { url: string | null; label: string };
+    'ai-research-tools': { url: string | null; label: string };
+    'editor-vs-agent': { url: string | null; label: string };
+  }>({
+    programming: {
+      url: DEFAULT_USER_DUBBING_MP3,
+      label: 'suara_2_ku (80.6d · Natural & Dinamis)',
+    },
+    'ai-dicoding': {
+      url: DEFAULT_AI_DICODING_DUBBING_MP3,
+      label: 'dubbing-ai-dicoding (57.6d · Waveno.ai)',
+    },
+    'ai-camp-dbs': {
+      url: DEFAULT_AI_CAMP_DBS_DUBBING_MP3,
+      label: 'dubbing-ai-camp-dbs (96.4d · Voice Over AI)',
+    },
+    'ai-hallucination': {
+      url: DEFAULT_AI_HALLUCINATION_DUBBING_MP3,
+      label: 'dubbing-ai-hallucination (76.9d · Waveno.ai)',
+    },
+    'ai-study-modes': {
+      url: DEFAULT_AI_STUDY_MODES_DUBBING_MP3,
+      label: 'dubbing-ai-study-modes (79.0d · Voice Over AI)',
+    },
+    'ai-rtf-prompt': {
+      url: null,
+      label: '6/6 klip VO AI siap (Puck · Gaya Terkunci)',
+    },
+    'ai-vibe-coding': {
+      url: null,
+      label: '7/8 klip VO AI siap · Hook baru menunggu generate ulang',
+    },
+    'ai-research-tools': {
+      url: null,
+      label: 'Naskah 8 babak baru siap · Menunggu generate VO AI',
+    },
+    'editor-vs-agent': {
+      url: null,
+      label: 'Naskah 6 babak (40d) siap · Menunggu generate VO AI',
+    },
+  });
+
+  const chapterScripts = scriptsByPreset[storyPreset];
+  const generatedClips = generatedClipsByPreset[storyPreset];
+  const masterMp3Url = masterAudioByPreset[storyPreset].url;
+  const masterMp3Label = masterAudioByPreset[storyPreset].label;
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(
+        CUSTOM_SCRIPTS_STORAGE_KEY,
+        JSON.stringify(scriptsByPreset)
+      );
+    } catch {
+      // Abaikan jika penyimpanan lokal penuh
+    }
+  }, [scriptsByPreset]);
+
+  // State Ekspor Video MP4
+  const [exportQuality, setExportQuality] = useState<'fast' | 'tiktok' | 'hd'>('tiktok');
+  const [includeHudInExport, setIncludeHudInExport] = useState(false);
+  const [renderJob, setRenderJob] = useState<{
+    id: string;
+    status: 'preparing' | 'bundling' | 'rendering' | 'done' | 'error';
+    progress: number;
+    renderedFrames?: number;
+    totalFrames?: number;
+    stageLabel: string;
+    error?: string;
+  } | null>(null);
+  const [downloadBlobUrl, setDownloadBlobUrl] = useState<string | null>(null);
+  const [downloadFileName, setDownloadFileName] = useState<string>(
+    'animasi-dasar-pemrograman.mp4'
+  );
+  const pollTimerRef = useRef<number | null>(null);
+  const pollSessionRef = useRef(0);
+  const audioUrlRef = useRef<string | null>(null);
+  const downloadBlobUrlRef = useRef<string | null>(null);
+  const masterAudioByPresetRef = useRef(masterAudioByPreset);
+  const generatedClipsByPresetRef = useRef(generatedClipsByPreset);
+
+  // State khusus Animasi Dasar Pemrograman (8 Babak) & AI Dicoding (7 Babak)
+  const [progChapterMode, setProgChapterMode] =
+    useState<ProgrammingChapterMode>('all');
+  const [progTopText, setProgTopText] = useState('DASAR PEMROGRAMAN');
+  const [progMainText, setProgMainText] = useState('BINGUNG MULAI');
+  const [progAccentWord, setProgAccentWord] = useState('DARI MANA?');
+  const [featuredLanguages, setFeaturedLanguages] = useState(
+    'JavaScript, Python, Go, SQL'
+  );
+  const [featuredFrameworks, setFeaturedFrameworks] = useState(
+    'React, Next.js, Vue, Laravel'
+  );
+  const [progTerminalCmd, setProgTerminalCmd] = useState(
+    'Git  ·  Terminal  ·  DevTools'
+  );
+  const [progCtaHandle, setProgCtaHandle] = useState('@dev.pemula');
+
+  const applyStoryPreset = (
+    target:
+      | 'programming'
+      | 'ai-dicoding'
+      | 'ai-camp-dbs'
+      | 'ai-hallucination'
+      | 'ai-study-modes'
+      | 'ai-rtf-prompt'
+      | 'ai-vibe-coding'
+      | 'ai-research-tools'
+      | 'editor-vs-agent',
+    override?: ExternalPresetPayload
+  ) => {
+    setProjectPreset('programming');
+    setStoryPreset(target);
+    setProgChapterMode('all');
+
+    const savedReferral =
+      typeof window !== 'undefined'
+        ? window.localStorage.getItem(AI_CAMP_REFERRAL_STORAGE_KEY)?.trim() ||
+          DEFAULT_AI_CAMP_REFERRAL_LINK
+        : DEFAULT_AI_CAMP_REFERRAL_LINK;
+
+    if (override) {
+      setProgTopText(override.top);
+      setProgMainText(override.main);
+      setProgAccentWord(override.accent);
+      setProgTerminalCmd(override.terminal);
+      setProgCtaHandle(override.handle);
+      if (override.chapterScripts) {
+        setScriptsByPreset((prev) => ({
+          ...prev,
+          [target]: {
+            ...prev[target],
+            ...override.chapterScripts,
+          },
+        }));
+      }
+    } else if (target === 'ai-camp-dbs') {
+      setProgTopText('WAWASAN KARIER & TEKNOLOGI 2026');
+      setProgMainText('AI Engineer &');
+      setProgAccentWord('Data Science');
+      setProgTerminalCmd(savedReferral);
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-dicoding') {
+      setProgTopText('WAVENO.AI · AI CODING');
+      setProgMainText('PAHAM LOGIKA');
+      setProgAccentWord('ATAU COPY-PASTE?');
+      setProgTerminalCmd('Role: Senior Dev · Konteks: Toko Online');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+    } else if (target === 'ai-hallucination') {
+      setProgTopText('WAVENO.AI · LITERASI AI');
+      setProgMainText('AWAS JEBAKAN');
+      setProgAccentWord('HALUSINASI AI!');
+      setProgTerminalCmd('Bilang Tidak Tahu · Cek Sumber · @waveno.ai');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-study-modes') {
+      setProgTopText('TIPS PENGGUNAAN AI');
+      setProgMainText('4 MODE AI');
+      setProgAccentWord('BELAJAR 3× CEPAT');
+      setProgTerminalCmd('Tutor · Kuis · Ringkas · Debat');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-rtf-prompt') {
+      setProgTopText('RUMUS PROMPT R-T-F');
+      setProgMainText('STOP PROMPT');
+      setProgAccentWord('YANG KAKU!');
+      setProgTerminalCmd('Role · Task · Format · Kritik Diri');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-vibe-coding') {
+      setProgTopText('PRA-VIBE CODING · ANTI MISFUNGSI');
+      setProgMainText('4 LANGKAH SEBELUM');
+      setProgAccentWord('VIBE CODING!');
+      setProgTerminalCmd('Alur · Batasan · PRD.md · 1 Fitur/Chat');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-research-tools') {
+      setProgTopText('RISET JURNAL · 3 AI TOOLS');
+      setProgMainText('JANGAN ASAL');
+      setProgAccentWord('CARI JURNAL');
+      setProgTerminalCmd('Perplexity · Elicit · Consensus');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'editor-vs-agent') {
+      setProgTopText('EDITOR JADUL VS AI AGENT');
+      setProgMainText('KAMU BERTAHAN');
+      setProgAccentWord('DI MANA?');
+      setProgTerminalCmd('VS Code · Sublime · Vim vs Cursor · Windsurf · Kiro · Antigravity');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else {
+      setProgTopText('DASAR PEMROGRAMAN');
+      setProgMainText('BINGUNG MULAI');
+      setProgAccentWord('DARI MANA?');
+      setProgTerminalCmd('Git  ·  Terminal  ·  DevTools');
+      setProgCtaHandle('@dev.pemula');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    }
+
+    const hasAiForTarget =
+      Object.keys(generatedClipsByPresetRef.current[target] || {}).length > 0;
+    setDubbingSourceMode(
+      hasAiForTarget ? 'ai' : masterAudioByPreset[target].url ? 'mp3' : 'ai'
+    );
+    setCurrentFrame(0);
+    playerRef.current?.seekTo(0);
+  };
+
+  const storyPresetRef = useRef(storyPreset);
+  storyPresetRef.current = storyPreset;
+  const applyStoryPresetRef = useRef(applyStoryPreset);
+  applyStoryPresetRef.current = applyStoryPreset;
+
+  // Terapkan preset yang dikirim dari tab Ide Konten saat berpindah halaman
+  useEffect(() => {
+    if (!pendingPreset) {
+      lastAppliedPresetRef.current = null;
+      return;
+    }
+    if (lastAppliedPresetRef.current === pendingPreset) return;
+    lastAppliedPresetRef.current = pendingPreset;
+    applyStoryPresetRef.current(pendingPreset.preset, pendingPreset);
+    onPresetAppliedRef.current?.();
+  }, [pendingPreset]);
+
+  // Terapkan sampel suara yang dikirim dari tab Voice Cloning
+  useEffect(() => {
+    if (!pendingVoiceSample) {
+      lastAppliedVoiceRef.current = null;
+      return;
+    }
+    if (lastAppliedVoiceRef.current === pendingVoiceSample) return;
+    lastAppliedVoiceRef.current = pendingVoiceSample;
+    const activeStory = storyPresetRef.current;
+    setProjectPreset('programming');
+    setMasterAudioByPreset((prev) => {
+      const prevUrl = prev[activeStory].url;
+      if (prevUrl && prevUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(prevUrl);
+      }
+      return {
+        ...prev,
+        [activeStory]: {
+          url: pendingVoiceSample.url,
+          label: pendingVoiceSample.label,
+        },
+      };
+    });
+    setDubbingSourceMode('mp3');
+    setCurrentFrame(0);
+    playerRef.current?.seekTo(0);
+    toastRef.current.success(
+      'Sampel Voice Cloning Aktif',
+      `${pendingVoiceSample.label} dipasang ke timeline audio video.`
+    );
+    onVoiceSampleAppliedRef.current?.();
+  }, [pendingVoiceSample]);
+
+  const [outroTemplate, setOutroTemplate] = useState<OutroTemplateConfig>(() =>
+    loadOutroTemplate()
+  );
+
+  const updateOutroTemplate = (patch: Partial<OutroTemplateConfig>) => {
+    const next = { ...outroTemplate, ...patch };
+    setOutroTemplate(next);
+    saveOutroTemplate(next);
+  };
+
+  // Mendengarkan event load preset & update template penutup
+  useEffect(() => {
+    const handlePresetLoad = (e: Event) => {
+      const customEvent = e as CustomEvent<ExternalPresetPayload>;
+      if (customEvent.detail) {
+        applyStoryPresetRef.current(customEvent.detail.preset, customEvent.detail);
+      }
+    };
+    const handleOutroUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<OutroTemplateConfig>;
+      if (customEvent.detail) {
+        setOutroTemplate((prev) =>
+          JSON.stringify(prev) === JSON.stringify(customEvent.detail)
+            ? prev
+            : customEvent.detail
+        );
+      }
+    };
+    window.addEventListener('motionforge-load-preset', handlePresetLoad);
+    window.addEventListener(OUTRO_TEMPLATE_UPDATED_EVENT, handleOutroUpdate);
+    return () => {
+      window.removeEventListener('motionforge-load-preset', handlePresetLoad);
+      window.removeEventListener(
+        OUTRO_TEMPLATE_UPDATED_EVENT,
+        handleOutroUpdate
+      );
+    };
+  }, []);
+
+  // State khusus Template Referensi Loka.Vista
+  const [lokaSceneMode, setLokaSceneMode] = useState<PreviewSceneMode>('all');
+  const [lokaTopText, setLokaTopText] = useState('WEBSITE BIKINAN AI');
+  const [lokaMainText, setLokaMainText] = useState('YAKIN UDAH');
+  const [lokaAccentWord, setLokaAccentWord] = useState('MODERN?');
+  const [passPercent, setPassPercent] = useState(55);
+  const [afterPercent, setAfterPercent] = useState(92);
+  const [lokaTerminalCmd, setLokaTerminalCmd] = useState(
+    'npx modern-web-guidance@latest install'
+  );
+  const [lokaCtaHandle, setLokaCtaHandle] = useState('@loka.vista');
+
+  const fps = 60;
+  const framesPerBeat = (fps * 60) / bpm;
+
+  const lokaSceneSpan = Math.max(60, Math.round(framesPerBeat * 6));
+
+  const baseChaptersList =
+    storyPreset === 'ai-camp-dbs'
+      ? AI_CAMP_DBS_CHAPTERS
+      : storyPreset === 'ai-dicoding'
+        ? AI_DICODING_CHAPTERS
+        : storyPreset === 'ai-hallucination'
+          ? AI_HALLUCINATION_CHAPTERS
+          : storyPreset === 'ai-study-modes'
+            ? AI_STUDY_MODES_CHAPTERS
+            : storyPreset === 'ai-rtf-prompt'
+              ? AI_RTF_PROMPT_CHAPTERS
+              : storyPreset === 'ai-vibe-coding'
+                ? AI_VIBE_CODING_CHAPTERS
+                : storyPreset === 'ai-research-tools'
+                  ? AI_RESEARCH_TOOLS_CHAPTERS
+                  : storyPreset === 'editor-vs-agent'
+                    ? EDITOR_BATTLE_CHAPTERS
+                    : PROGRAMMING_CHAPTERS;
+
+  const hasGeneratedAiClips = Object.keys(generatedClips).length > 0;
+  const useDynamicAiTiming = dubbingSourceMode === 'ai' && hasGeneratedAiClips;
+
+  const activeChaptersList = useMemo(() => {
+    if (!useDynamicAiTiming) return baseChaptersList;
+    const isCompactSeries =
+      storyPreset === 'ai-vibe-coding' ||
+      storyPreset === 'ai-research-tools' ||
+      storyPreset === 'editor-vs-agent';
+    let cursor = 0;
+    return baseChaptersList.map((ch, idx) => {
+      const clip = generatedClips[ch.id];
+      const baseSpan = Math.max(2.5, ch.endSec - ch.startSec);
+      const speechDur = clip ? Math.max(2.0, clip.durationSec) : baseSpan;
+      const pause = clip
+        ? isCompactSeries
+          ? idx === baseChaptersList.length - 1
+            ? 0.25
+            : storyPreset === 'ai-vibe-coding'
+              ? 0.12
+              : 0.1
+          : idx === baseChaptersList.length - 1
+            ? 0.9
+            : ch.id === 'styling'
+              ? 0.22
+              : 0.45
+        : 0;
+      const startSec = Number(cursor.toFixed(2));
+      const endSec = Number((cursor + speechDur + pause).toFixed(2));
+      cursor = endSec;
+      return {
+        ...ch,
+        startSec,
+        endSec,
+        timeRange: `${formatClockSec(startSec)} – ${formatClockSec(endSec)}`,
+      };
+    });
+  }, [baseChaptersList, generatedClips, storyPreset, useDynamicAiTiming]);
+
+  const chapterTimings: ChapterTimingOverride[] | undefined = useMemo(() => {
+    if (!useDynamicAiTiming) return undefined;
+    return activeChaptersList.map((ch) => ({
+      id: ch.id,
+      startSec: ch.startSec,
+      endSec: ch.endSec,
+    }));
+  }, [activeChaptersList, useDynamicAiTiming]);
+
+  const defaultTotalPresetDuration =
+    storyPreset === 'ai-camp-dbs'
+      ? TOTAL_AI_CAMP_DBS_DURATION_SEC
+      : storyPreset === 'ai-dicoding'
+        ? TOTAL_AI_DICODING_DURATION_SEC
+        : storyPreset === 'ai-hallucination'
+          ? TOTAL_AI_HALLUCINATION_DURATION_SEC
+          : storyPreset === 'ai-study-modes'
+            ? TOTAL_AI_STUDY_MODES_DURATION_SEC
+            : storyPreset === 'ai-rtf-prompt'
+              ? TOTAL_AI_RTF_PROMPT_DURATION_SEC
+              : storyPreset === 'ai-vibe-coding'
+                ? TOTAL_AI_VIBE_CODING_DURATION_SEC
+                : storyPreset === 'ai-research-tools'
+                  ? TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC
+                  : storyPreset === 'editor-vs-agent'
+                    ? TOTAL_EDITOR_BATTLE_DURATION_SEC
+                    : TOTAL_PROGRAMMING_DURATION_SEC;
+
+  const totalPresetDuration =
+    useDynamicAiTiming && activeChaptersList.length > 0
+      ? activeChaptersList[activeChaptersList.length - 1].endSec
+      : defaultTotalPresetDuration;
+
+  const selectedProgChapter = activeChaptersList.find(
+    (c) => c.id === progChapterMode
+  );
+
+  const durationInFrames =
+    projectPreset === 'programming'
+      ? progChapterMode === 'all'
+        ? Math.round(totalPresetDuration * fps)
+        : Math.max(
+            60,
+            Math.round(
+              ((selectedProgChapter?.endSec ?? 8) -
+                (selectedProgChapter?.startSec ?? 0)) *
+                fps
+            )
+          )
+      : lokaSceneMode === 'all'
+        ? Math.max(300, lokaSceneSpan * 5)
+        : 240;
+
+  const dubbingClips: DubbingClip[] = useMemo(
+    () =>
+      Object.values(generatedClips).map((c) => ({
+        chapterId: c.chapterId,
+        audioUrl: c.audioUrl,
+      })),
+    [generatedClips]
+  );
+
+  const activeBacksoundUrl = useMemo(() => {
+    if (backsoundPreset === 'tech-spark') return DEFAULT_BACKSOUND_TECH_SPARK;
+    if (backsoundPreset === 'ai-camp-groove') return DEFAULT_BACKSOUND_AI_CAMP_GROOVE;
+    if (backsoundPreset === 'lofi') return DEFAULT_BACKSOUND_LOFI;
+    if (backsoundPreset === 'upbeat') return DEFAULT_BACKSOUND_UPBEAT;
+    if (backsoundPreset === 'custom') return audioUrl;
+    return null;
+  }, [backsoundPreset, audioUrl]);
+
+  const programmingInputProps: ProgrammingBasicsProps = useMemo(
+    () => ({
+      bpm,
+      chapterMode: progChapterMode,
+      storyPreset,
+      hookTopText: progTopText,
+      hookMainText: progMainText,
+      hookAccentWord: progAccentWord,
+      featuredLanguages,
+      featuredFrameworks,
+      terminalCommand: progTerminalCmd,
+      ctaHandle: progCtaHandle,
+      mascotExpressionOverride: mascotExpression,
+      showBeatHud,
+      showSubtitles,
+      chapterScripts,
+      chapterTimings,
+      dubbingClips: dubbingSourceMode === 'ai' ? dubbingClips : [],
+      masterDubbingUrl: dubbingSourceMode === 'mp3' ? masterMp3Url : null,
+      backsoundUrl: activeBacksoundUrl,
+      backsoundVolume,
+      enableSfx,
+      outroTemplate,
+    }),
+    [
+      bpm,
+      progChapterMode,
+      storyPreset,
+      progTopText,
+      progMainText,
+      progAccentWord,
+      featuredLanguages,
+      featuredFrameworks,
+      progTerminalCmd,
+      progCtaHandle,
+      mascotExpression,
+      showBeatHud,
+      showSubtitles,
+      chapterScripts,
+      chapterTimings,
+      dubbingClips,
+      dubbingSourceMode,
+      masterMp3Url,
+      activeBacksoundUrl,
+      backsoundVolume,
+      enableSfx,
+      outroTemplate,
+    ]
+  );
+
+  const lokaInputProps: LokaCompositionProps = useMemo(
+    () => ({
+      bpm,
+      sceneMode: lokaSceneMode,
+      hookTopText: lokaTopText,
+      hookMainText: lokaMainText,
+      hookAccentWord: lokaAccentWord,
+      passPercent,
+      afterPercent,
+      terminalCommand: lokaTerminalCmd,
+      ctaHandle: lokaCtaHandle,
+      mascotExpressionOverride: mascotExpression,
+      showBeatHud,
+      backsoundUrl: activeBacksoundUrl,
+      backsoundVolume,
+      enableSfx,
+    }),
+    [
+      bpm,
+      lokaSceneMode,
+      lokaTopText,
+      lokaMainText,
+      lokaAccentWord,
+      passPercent,
+      afterPercent,
+      lokaTerminalCmd,
+      lokaCtaHandle,
+      mascotExpression,
+      showBeatHud,
+      activeBacksoundUrl,
+      backsoundVolume,
+      enableSfx,
+    ]
+  );
+
+  useEffect(() => {
+    generatedClipsByPresetRef.current = generatedClipsByPreset;
+  }, [generatedClipsByPreset]);
+
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+  }, [audioUrl]);
+
+  useEffect(() => {
+    downloadBlobUrlRef.current = downloadBlobUrl;
+  }, [downloadBlobUrl]);
+
+  useEffect(() => {
+    masterAudioByPresetRef.current = masterAudioByPreset;
+  }, [masterAudioByPreset]);
+
+  useEffect(() => {
+    return () => {
+      if (pollTimerRef.current) {
+        window.clearInterval(pollTimerRef.current);
+      }
+      if (downloadBlobUrlRef.current) URL.revokeObjectURL(downloadBlobUrlRef.current);
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      for (const entry of Object.values(masterAudioByPresetRef.current)) {
+        if (entry.url && entry.url.startsWith('blob:')) {
+          URL.revokeObjectURL(entry.url);
+        }
+      }
+      for (const clipsMap of Object.values(generatedClipsByPresetRef.current)) {
+        for (const clip of Object.values(clipsMap)) {
+          if (clip.audioUrl.startsWith('blob:')) {
+            URL.revokeObjectURL(clip.audioUrl);
+          }
+        }
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const speakBrowserText = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const cleanText = text
+      .replace(/×/g, ' bareng ')
+      .replace(/&/g, ' dan ')
+      .replace(/%/g, ' persen');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'id-ID';
+    const voices = window.speechSynthesis.getVoices();
+    const idVoice =
+      voices.find(
+        (v) =>
+          v.lang.toLowerCase().startsWith('id') &&
+          /ardi|male|pria|andika/i.test(v.name)
+      ) ||
+      voices.find(
+        (v) =>
+          v.lang.toLowerCase().startsWith('id') &&
+          /google|natural|online|neural/i.test(v.name)
+      ) ||
+      voices.find((v) => v.lang.toLowerCase().startsWith('id'));
+    if (idVoice) {
+      utterance.voice = idVoice;
+    }
+    utterance.rate = 1.08;
+    utterance.pitch = 0.84;
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const playerSyncStateRef = useRef({
+    framesPerBeat,
+    metronomeEnabled,
+    projectPreset,
+    browserSpeechEnabled,
+    progChapterMode,
+    chapterScripts,
+    activeChaptersList,
+    speakBrowserText,
+  });
+  playerSyncStateRef.current = {
+    framesPerBeat,
+    metronomeEnabled,
+    projectPreset,
+    browserSpeechEnabled,
+    progChapterMode,
+    chapterScripts,
+    activeChaptersList,
+    speakBrowserText,
+  };
+
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!player) return;
+
+    let frameUiTimer: number | null = null;
+    let pendingUiFrame = -1;
+    let lastUiUpdateMs = 0;
+
+    const flushFrameToUi = (f: number) => {
+      lastUiUpdateMs = performance.now();
+      setCurrentFrame((prev) => (prev === f ? prev : f));
+    };
+
+    const scheduleFrameUi = (f: number) => {
+      pendingUiFrame = f;
+      const now = performance.now();
+      const elapsed = now - lastUiUpdateMs;
+      if (elapsed >= 180) {
+        if (frameUiTimer !== null) {
+          window.clearTimeout(frameUiTimer);
+          frameUiTimer = null;
+        }
+        // Defer out of Remotion Player's useEffect to prevent React 19 nested update depth loops
+        frameUiTimer = window.setTimeout(() => {
+          frameUiTimer = null;
+          flushFrameToUi(pendingUiFrame);
+        }, 0);
+      } else if (frameUiTimer === null) {
+        frameUiTimer = window.setTimeout(() => {
+          frameUiTimer = null;
+          flushFrameToUi(pendingUiFrame);
+        }, 180 - elapsed);
+      }
+    };
+
+    const onPlay = () => {
+      stopPreviewAudio();
+      setIsPlaying(true);
+      lastSpokenChapterRef.current = -1;
+    };
+
+    const onPause = () => {
+      setIsPlaying(false);
+      if (pendingUiFrame >= 0) {
+        if (frameUiTimer !== null) {
+          window.clearTimeout(frameUiTimer);
+          frameUiTimer = null;
+        }
+        flushFrameToUi(pendingUiFrame);
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+
+    const onTimeUpdate = (e: { detail: { frame: number } }) => {
+      scheduleFrameUi(e.detail.frame);
+    };
+
+    const onFrameUpdate = (e: { detail: { frame: number } }) => {
+      const f = e.detail.frame;
+      scheduleFrameUi(f);
+      const sync = playerSyncStateRef.current;
+      const beatIdx = Math.floor(f / sync.framesPerBeat);
+      if (beatIdx !== lastBeatFiredRef.current) {
+        lastBeatFiredRef.current = beatIdx;
+        if (sync.metronomeEnabled && player.isPlaying()) {
+          playBeatClick(beatIdx % 4 === 0);
+        }
+      }
+
+      // Sinkronkan Suara Browser Instan jika diaktifkan
+      if (
+        sync.projectPreset === 'programming' &&
+        sync.browserSpeechEnabled &&
+        player.isPlaying()
+      ) {
+        const secNow = f / fps;
+        const chIdx =
+          sync.progChapterMode === 'all'
+            ? Math.max(
+                0,
+                sync.activeChaptersList.findIndex(
+                  (c) => secNow >= c.startSec && secNow < c.endSec
+                )
+              )
+            : Math.max(
+                0,
+                sync.activeChaptersList.findIndex(
+                  (c) => c.id === sync.progChapterMode
+                )
+              );
+
+        if (chIdx !== lastSpokenChapterRef.current) {
+          lastSpokenChapterRef.current = chIdx;
+          const ch = sync.activeChaptersList[chIdx];
+          if (ch) {
+            const text = sync.chapterScripts[ch.id] ?? ch.voScript;
+            sync.speakBrowserText(text);
+          }
+        }
+      }
+    };
+
+    player.addEventListener('play', onPlay);
+    player.addEventListener('pause', onPause);
+    player.addEventListener('timeupdate', onTimeUpdate);
+    player.addEventListener('frameupdate', onFrameUpdate);
+
+    return () => {
+      if (frameUiTimer !== null) {
+        window.clearTimeout(frameUiTimer);
+        frameUiTimer = null;
+      }
+      player.removeEventListener('play', onPlay);
+      player.removeEventListener('pause', onPause);
+      player.removeEventListener('timeupdate', onTimeUpdate);
+      player.removeEventListener('frameupdate', onFrameUpdate);
+    };
+  }, [projectPreset, stopPreviewAudio]);
+
+  const togglePlay = () => {
+    stopPreviewAudio();
+    const player = playerRef.current;
+    if (!player) return;
+    try {
+      if (player.isPlaying()) {
+        player.pause();
+      } else {
+        player.play();
+      }
+    } catch {
+      // Menghindari unhandled rejection saat peralihan status cepat
+    }
+  };
+
+  const resetPlayer = () => {
+    stopPreviewAudio();
+    const player = playerRef.current;
+    if (!player) return;
+    try {
+      player.pause();
+      player.seekTo(0);
+    } catch {
+      // Abaikan jika seek atau pause sedang berjalan
+    }
+    lastBeatFiredRef.current = -1;
+    lastSpokenChapterRef.current = -1;
+    setCurrentFrame(0);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  const handleTapTempo = () => {
+    const now = performance.now();
+    const recent = tapTimesRef.current.filter((t) => now - t < 2500);
+    recent.push(now);
+    tapTimesRef.current = recent;
+    playBeatClick(true);
+
+    if (recent.length >= 2) {
+      let sum = 0;
+      for (let i = 1; i < recent.length; i++) {
+        sum += recent[i] - recent[i - 1];
+      }
+      const avgMs = sum / (recent.length - 1);
+      const calculatedBpm = Math.round(60000 / avgMs);
+      setBpm(Math.max(80, Math.min(165, calculatedBpm)));
+    }
+  };
+
+  const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsAnalyzingAudio(true);
+    setAudioError(null);
+    try {
+      const result = await analyzeAudioFile(file);
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+      const nextUrl = URL.createObjectURL(file);
+      setAudioUrl(nextUrl);
+      setAudioAnalysis(result);
+      setBpm(result.estimatedBpm);
+      setBacksoundPreset('custom');
+      setMetronomeEnabled(false);
+      toast.success(
+        'Sinkronisasi Audio Berhasil',
+        `Musik "${file.name}" disinkronkan pada ${result.estimatedBpm} BPM (${result.beatTimes.length} ketukan).`
+      );
+    } catch {
+      const errMsg = 'Format audio tidak dapat didekode. Gunakan file MP3 atau WAV.';
+      setAudioError(errMsg);
+      toast.error('Gagal Sinkronisasi Audio', errMsg);
+    } finally {
+      setIsAnalyzingAudio(false);
+    }
+  };
+
+  const generateSingleChapterDubbing = async (
+    chapterId: ProgrammingChapterMode,
+    targetPreset:
+      | 'programming'
+      | 'ai-dicoding'
+      | 'ai-camp-dbs'
+      | 'ai-hallucination'
+      | 'ai-study-modes'
+      | 'ai-rtf-prompt'
+      | 'ai-vibe-coding'
+      | 'ai-research-tools'
+      | 'editor-vs-agent' = storyPreset
+  ): Promise<boolean> => {
+    const text = (scriptsByPreset[targetPreset]?.[chapterId] ?? '').trim();
+    if (!text) return false;
+
+    const activeVoice = isVoiceStyleLocked ? LOCKED_VO_VOICE : dubbingVoice;
+    const activeBaseStyle = isVoiceStyleLocked ? LOCKED_VO_STYLE : dubbingStyle;
+    const cue = CHAPTER_EXPRESSIVE_CUES[chapterId];
+    const effectiveStyle = cue ? `${activeBaseStyle}. ${cue}` : activeBaseStyle;
+
+    setDubbingError(null);
+    let data: { audioBase64?: string; error?: string } = {};
+    let ok = false;
+
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const res = await fetch('/api/dubbing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text,
+          voiceName: activeVoice,
+          style: effectiveStyle,
+          expressive: true,
+        }),
+      });
+
+      data = (await res.json()) as {
+        audioBase64?: string;
+        error?: string;
+      };
+
+      if (res.ok && data.audioBase64) {
+        ok = true;
+        break;
+      }
+
+      if (res.status === 429) {
+        const errBody = data.error || '';
+        const isDailyLimit = /PerDay|FreeTier|exceeded your current quota/i.test(
+          errBody
+        );
+        if (isDailyLimit) {
+          throw new Error(
+            'Kuota harian Gemini TTS gratis (10 permintaan/hari) sedang habis. Anda bisa mengaktifkan Suara Browser Instan, mengunggah file audio via "Ganti Audio", atau memakai audio bawaan yang sudah dimastering.'
+          );
+        }
+        if (attempt < 3) {
+          setGeneratingProgress('Menunggu jeda kuota TTS (22 detik)...');
+          await new Promise((resolve) => setTimeout(resolve, 22000));
+          continue;
+        }
+      }
+
+      throw new Error(data.error || 'Gagal membuat dubbing audio.');
+    }
+
+    if (!ok || !data.audioBase64) {
+      throw new Error(data.error || 'Gagal membuat dubbing audio.');
+    }
+
+    const blobUrl = base64WavToBlobUrl(data.audioBase64);
+    const durationSec = Math.max(2.0, getWavDurationSecFromBase64(data.audioBase64));
+    setGeneratedClipsByPreset((prev) => {
+      const presetMap = prev[targetPreset];
+      const existing = presetMap[chapterId];
+      if (existing?.audioUrl) {
+        URL.revokeObjectURL(existing.audioUrl);
+      }
+      return {
+        ...prev,
+        [targetPreset]: {
+          ...presetMap,
+          [chapterId]: {
+            chapterId,
+            audioUrl: blobUrl,
+            base64Wav: data.audioBase64!,
+            durationSec,
+            sourceText: text,
+          },
+        },
+      };
+    });
+    return true;
+  };
+
+  const editedChaptersInfo = useMemo(() => {
+    const editedFromDefault: string[] = [];
+    const needsAiSync: typeof baseChaptersList = [];
+
+    for (const ch of baseChaptersList) {
+      const currentText = (chapterScripts[ch.id] ?? ch.voScript).trim();
+      if (currentText !== ch.voScript.trim()) {
+        editedFromDefault.push(ch.id);
+      }
+      const clip = generatedClips[ch.id];
+      if (!clip || clip.sourceText.trim() !== currentText) {
+        needsAiSync.push(ch);
+      }
+    }
+
+    return {
+      editedFromDefaultCount: editedFromDefault.length,
+      editedFromDefaultSet: new Set(editedFromDefault),
+      needsAiSync,
+    };
+  }, [baseChaptersList, chapterScripts, generatedClips]);
+
+  const handleGenerateAllDubbing = async () => {
+    const targetPreset = storyPreset;
+    const chaptersToBuild =
+      targetPreset === 'ai-camp-dbs'
+        ? AI_CAMP_DBS_CHAPTERS
+        : targetPreset === 'ai-dicoding'
+          ? AI_DICODING_CHAPTERS
+          : targetPreset === 'ai-hallucination'
+            ? AI_HALLUCINATION_CHAPTERS
+            : targetPreset === 'ai-study-modes'
+              ? AI_STUDY_MODES_CHAPTERS
+              : targetPreset === 'ai-rtf-prompt'
+                ? AI_RTF_PROMPT_CHAPTERS
+                : targetPreset === 'ai-vibe-coding'
+                  ? AI_VIBE_CODING_CHAPTERS
+                  : targetPreset === 'ai-research-tools'
+                    ? AI_RESEARCH_TOOLS_CHAPTERS
+                    : targetPreset === 'editor-vs-agent'
+                      ? EDITOR_BATTLE_CHAPTERS
+                      : PROGRAMMING_CHAPTERS;
+    setDubbingError(null);
+    setBrowserSpeechEnabled(false);
+    try {
+      for (let i = 0; i < chaptersToBuild.length; i++) {
+        const ch = chaptersToBuild[i];
+        setGeneratingProgress(
+          `Membuat suara Babak ${i + 1}/${chaptersToBuild.length} (${ch.label})...`
+        );
+        await generateSingleChapterDubbing(ch.id, targetPreset);
+      }
+      setDubbingSourceMode('ai');
+      setGeneratingProgress(null);
+      setCurrentFrame(0);
+      playerRef.current?.seekTo(0);
+      toast.success(
+        'Voice Over dari Transkrip Aktif',
+        `Seluruh ${chaptersToBuild.length} babak suara (${dubbingVoice}) berhasil dibuat dan disinkronkan dengan teks Anda.`
+      );
+    } catch (err: unknown) {
+      setGeneratingProgress(null);
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal membuat dubbing AI. Periksa koneksi atau API key.';
+      setDubbingError(errMsg);
+      toast.error('Gagal Sinkronisasi Dubbing AI', errMsg);
+    }
+  };
+
+  const handleSyncEditedDubbing = async () => {
+    const targetPreset = storyPreset;
+    const chaptersToBuild =
+      editedChaptersInfo.needsAiSync.length > 0
+        ? editedChaptersInfo.needsAiSync
+        : baseChaptersList;
+    setDubbingError(null);
+    setBrowserSpeechEnabled(false);
+    try {
+      for (let i = 0; i < chaptersToBuild.length; i++) {
+        const ch = chaptersToBuild[i];
+        setGeneratingProgress(
+          `Menyinkronkan transkrip ${i + 1}/${chaptersToBuild.length} (${ch.label})...`
+        );
+        await generateSingleChapterDubbing(ch.id, targetPreset);
+      }
+      setDubbingSourceMode('ai');
+      setGeneratingProgress(null);
+      setCurrentFrame(0);
+      playerRef.current?.seekTo(0);
+      toast.success(
+        'Voice Over Diperbarui dari Transkrip',
+        `${chaptersToBuild.length} babak telah dirender ulang dengan gaya ekspresif dan durasi babak menyesuaikan otomatis.`
+      );
+    } catch (err: unknown) {
+      setGeneratingProgress(null);
+      const errMsg =
+        err instanceof Error
+          ? err.message
+          : 'Gagal membuat voice over dari transkrip.';
+      setDubbingError(errMsg);
+      toast.error('Gagal Sinkronisasi Transkrip', errMsg);
+    }
+  };
+
+  const handleGenerateOne = async (chId: ProgrammingChapterMode, label: string) => {
+    const targetPreset = storyPreset;
+    setDubbingError(null);
+    setBrowserSpeechEnabled(false);
+    setGeneratingProgress(`Membuat ulang suara ${label}...`);
+    try {
+      await generateSingleChapterDubbing(chId, targetPreset);
+      setDubbingSourceMode('ai');
+      toast.success(
+        'Dubbing Babak Diperbarui',
+        `Suara AI untuk "${label}" berhasil dibuat dari transkrip dan durasi disinkronkan.`
+      );
+    } catch (err: unknown) {
+      const errMsg =
+        err instanceof Error ? err.message : 'Gagal membuat suara babak ini.';
+      setDubbingError(errMsg);
+      toast.error('Gagal Sinkronisasi Dubbing', errMsg);
+    } finally {
+      setGeneratingProgress(null);
+    }
+  };
+
+  const handleResetDefaultScripts = () => {
+    const defaults = buildDefaultScriptsByPreset()[storyPreset];
+    setScriptsByPreset((prev) => ({
+      ...prev,
+      [storyPreset]: defaults,
+    }));
+    toast.info(
+      'Transkrip Direset',
+      'Teks narasi dikembalikan ke versi standar preset ini.'
+    );
+  };
+
+  const handleDownloadMergedWav = () => {
+    const timelineClips: { startSec: number; base64Wav: string }[] = [];
+
+    activeChaptersList.forEach((ch) => {
+      const clip = generatedClips[ch.id];
+      if (clip?.base64Wav) {
+        timelineClips.push({
+          startSec: ch.startSec,
+          base64Wav: clip.base64Wav,
+        });
+      }
+    });
+
+    if (timelineClips.length === 0) {
+      toast.error(
+        'Ekspor Dubbing Gagal',
+        'Belum ada klip audio AI yang siap digabung dan diekspor.'
+      );
+      return;
+    }
+
+    const prefix =
+      storyPreset === 'ai-camp-dbs'
+        ? 'ai-camp-dbs'
+        : storyPreset === 'ai-dicoding'
+          ? 'ai-dicoding'
+          : storyPreset === 'ai-hallucination'
+            ? 'halusinasi-ai'
+            : storyPreset === 'ai-study-modes'
+              ? '4-mode-ai-belajar'
+              : storyPreset === 'ai-rtf-prompt'
+                ? 'rumus-prompt-rtf'
+                : storyPreset === 'ai-vibe-coding'
+                  ? 'vibe-coding-prd'
+                  : storyPreset === 'ai-research-tools'
+                    ? '3-ai-cari-jurnal'
+                    : storyPreset === 'editor-vs-agent'
+                      ? 'editor-jadul-vs-ai-agent'
+                      : 'dasar-pemrograman';
+    const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
+    const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
+    const url = URL.createObjectURL(wavBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(
+      'Ekspor Track Dubbing Berhasil',
+      `File ${fileName} berhasil diunduh.`
+    );
+  };
+
+  const playClipPreview = (chapterId: ProgrammingChapterMode) => {
+    stopPreviewAudio();
+
+    if (dubbingSourceMode === 'mp3' && masterMp3Url) {
+      const ch = activeChaptersList.find((c) => c.id === chapterId);
+      if (ch) {
+        const audio = new Audio(masterMp3Url);
+        previewAudioRef.current = audio;
+        audio.currentTime = ch.startSec;
+        const playPromise = audio.play();
+        previewPlayPromiseRef.current = playPromise;
+        if (playPromise !== undefined) {
+          playPromise.catch((err: unknown) => {
+            if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+              return;
+            }
+            console.warn('Preview playback interrupted:', err);
+          });
+        }
+        const ms = Math.max(1000, (ch.endSec - ch.startSec) * 1000);
+        previewTimerRef.current = window.setTimeout(() => {
+          if (previewAudioRef.current === audio) {
+            stopPreviewAudio();
+          }
+        }, ms);
+        return;
+      }
+    }
+    const clip = generatedClips[chapterId];
+    if (clip?.audioUrl) {
+      const audio = new Audio(clip.audioUrl);
+      previewAudioRef.current = audio;
+      const playPromise = audio.play();
+      previewPlayPromiseRef.current = playPromise;
+      if (playPromise !== undefined) {
+        playPromise.catch((err: unknown) => {
+          if (err && typeof err === 'object' && (err as { name?: string }).name === 'AbortError') {
+            return;
+          }
+          console.warn('Preview playback interrupted:', err);
+        });
+      }
+      return;
+    }
+    const text =
+      chapterScripts[chapterId] ??
+      activeChaptersList.find((c) => c.id === chapterId)?.voScript ??
+      '';
+    if (text) speakBrowserText(text);
+  };
+
+  const copyTranscript = (key: string, text: string) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedTranscriptKey(key);
+    setTimeout(() => setCopiedTranscriptKey(null), 1600);
+    toast.info(
+      'Transkrip Disalin',
+      key === 'all'
+        ? `Seluruh transkrip ${activeChaptersList.length} babak disalin ke clipboard.`
+        : 'Transkrip babak disalin ke clipboard.'
+    );
+  };
+
+  const handleCopyAllTranscripts = () => {
+    const fullText = activeChaptersList
+      .map((ch) => (chapterScripts[ch.id] ?? ch.voScript).trim())
+      .filter(Boolean)
+      .join('\n\n');
+    copyTranscript('all', fullText);
+  };
+
+  const handleMasterDubbingUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const targetPreset = storyPreset;
+    const prevUrl = masterAudioByPreset[targetPreset].url;
+    if (prevUrl && prevUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(prevUrl);
+    }
+    const url = URL.createObjectURL(file);
+    setMasterAudioByPreset((prev) => ({
+      ...prev,
+      [targetPreset]: { url, label: file.name },
+    }));
+    setDubbingSourceMode('mp3');
+    toast.success(
+      'Audio Dubbing Disinkronkan',
+      `File "${file.name}" aktif pada timeline dubbing.`
+    );
+  };
+
+  const uploadBlobUrlIfNeeded = async (url?: string | null): Promise<string | null> => {
+    if (!url) return null;
+    if (!url.startsWith('blob:')) return url;
+    const blob = await fetch(url).then((r) => r.blob());
+    const base64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Gagal membaca file audio lokal.'));
+      reader.readAsDataURL(blob);
+    });
+    const res = await fetch('/api/render-assets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base64, mimeType: blob.type || 'audio/wav' }),
+    });
+    const data = (await res.json()) as { url?: string; error?: string };
+    if (!res.ok || !data.url) {
+      throw new Error(data.error || 'Gagal mengunggah aset audio untuk render.');
+    }
+    return data.url;
+  };
+
+  const triggerBlobDownload = (blobUrl: string, fileName: string) => {
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
+  const fetchAndSaveMp4 = async (jobId: string, fileName: string) => {
+    setRenderJob((prev) =>
+      prev
+        ? { ...prev, stageLabel: 'Mengunduh file MP4 ke browser...' }
+        : null
+    );
+    const res = await fetch(`/api/render-video/${jobId}/download`);
+    if (!res.ok) {
+      throw new Error('File MP4 gagal diambil dari server.');
+    }
+    const blob = await res.blob();
+    const mp4Blob = new Blob([blob], { type: 'video/mp4' });
+    const sizeMb = (mp4Blob.size / (1024 * 1024)).toFixed(1);
+    const nextBlobUrl = URL.createObjectURL(mp4Blob);
+    setDownloadBlobUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return nextBlobUrl;
+    });
+    setDownloadFileName(fileName);
+    setRenderJob((prev) =>
+      prev
+        ? {
+            ...prev,
+            status: 'done',
+            progress: 1,
+            stageLabel: `Siap (${sizeMb} MB) · Klik "Simpan MP4" jika belum otomatis terunduh.`,
+          }
+        : null
+    );
+    triggerBlobDownload(nextBlobUrl, fileName);
+    toast.success(
+      'Ekspor Video MP4 Berhasil',
+      `${fileName} (${sizeMb} MB) selesai dirender dan diunduh.`
+    );
+  };
+
+  const stopPolling = () => {
+    pollSessionRef.current += 1;
+    if (pollTimerRef.current !== null) {
+      window.clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  };
+
+  const startPollingJob = (jobId: string, targetFileName: string) => {
+    stopPolling();
+    const sessionId = pollSessionRef.current;
+    let consecutiveErrors = 0;
+
+    const scheduleNext = (delayMs: number) => {
+      if (pollSessionRef.current !== sessionId) return;
+      pollTimerRef.current = window.setTimeout(pollOnce, delayMs);
+    };
+
+    const pollOnce = async () => {
+      if (pollSessionRef.current !== sessionId) return;
+      try {
+        const pollRes = await fetch(`/api/render-video/${jobId}`, {
+          cache: 'no-store',
+        });
+        if (pollSessionRef.current !== sessionId) return;
+
+        if (!pollRes.ok) {
+          if (pollRes.status === 404) {
+            stopPolling();
+            const errMsg =
+              'Sesi render di server tidak ditemukan. Silakan klik Render ulang.';
+            setRenderJob((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: 'error',
+                    stageLabel: 'Sesi render kedaluwarsa.',
+                    error: errMsg,
+                  }
+                : null
+            );
+            toast.error('Sinkronisasi Render Terputus', errMsg);
+            return;
+          }
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= 8) {
+            stopPolling();
+            const errMsg =
+              'Koneksi ke server render terputus beberapa kali. Coba muat ulang atau pilih TikTok HD / 720p Cepat.';
+            setRenderJob((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    status: 'error',
+                    stageLabel: 'Koneksi render terputus.',
+                    error: errMsg,
+                  }
+                : null
+            );
+            toast.error('Koneksi Render Terputus', errMsg);
+            return;
+          }
+          setRenderJob((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  stageLabel: `Menyambung ulang ke server render (${consecutiveErrors}/8)...`,
+                }
+              : null
+          );
+          scheduleNext(2500);
+          return;
+        }
+
+        consecutiveErrors = 0;
+        const pollData = (await pollRes.json()) as {
+          id: string;
+          status: 'bundling' | 'rendering' | 'done' | 'error';
+          progress: number;
+          renderedFrames: number;
+          totalFrames: number;
+          stageLabel: string;
+          downloadFilename?: string;
+          error?: string;
+        };
+        if (pollSessionRef.current !== sessionId) return;
+
+        const resolvedName = pollData.downloadFilename || targetFileName;
+        if (pollData.downloadFilename) {
+          setDownloadFileName(resolvedName);
+        }
+
+        if (pollData.status === 'done') {
+          stopPolling();
+          setRenderJob({
+            id: pollData.id,
+            status: 'done',
+            progress: 1,
+            renderedFrames: pollData.renderedFrames,
+            totalFrames: pollData.totalFrames,
+            stageLabel: 'Mengunduh file MP4 ke browser...',
+          });
+          try {
+            await fetchAndSaveMp4(jobId, resolvedName);
+          } catch (dlErr: unknown) {
+            const dlMsg =
+              dlErr instanceof Error
+                ? dlErr.message
+                : 'Gagal mengambil file MP4.';
+            setRenderJob({
+              id: jobId,
+              status: 'error',
+              progress: 1,
+              stageLabel: 'Gagal mengambil MP4.',
+              error: dlMsg,
+            });
+            toast.error('Gagal Mengunduh MP4', dlMsg);
+          }
+          return;
+        }
+
+        if (pollData.status === 'error') {
+          stopPolling();
+          setRenderJob({
+            id: pollData.id,
+            status: 'error',
+            progress: pollData.progress,
+            renderedFrames: pollData.renderedFrames,
+            totalFrames: pollData.totalFrames,
+            stageLabel: pollData.stageLabel,
+            error: pollData.error,
+          });
+          toast.error(
+            'Gagal Render & Ekspor MP4',
+            pollData.error || 'Terjadi kesalahan saat merender video di server.'
+          );
+          return;
+        }
+
+        setRenderJob({
+          id: pollData.id,
+          status: pollData.status,
+          progress: pollData.progress,
+          renderedFrames: pollData.renderedFrames,
+          totalFrames: pollData.totalFrames,
+          stageLabel: pollData.stageLabel,
+          error: pollData.error,
+        });
+        scheduleNext(1400);
+      } catch {
+        if (pollSessionRef.current !== sessionId) return;
+        consecutiveErrors += 1;
+        if (consecutiveErrors >= 8) {
+          stopPolling();
+          const errMsg =
+            'Server render sedang sibuk atau restart. Silakan klik Render ulang.';
+          setRenderJob((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  status: 'error',
+                  stageLabel: 'Koneksi render terputus.',
+                  error: errMsg,
+                }
+              : null
+          );
+          toast.error('Koneksi Render Terputus', errMsg);
+          return;
+        }
+        setRenderJob((prev) =>
+          prev
+            ? {
+                ...prev,
+                stageLabel: `Menunggu respons server render (${consecutiveErrors}/8)...`,
+              }
+            : null
+        );
+        scheduleNext(2500);
+      }
+    };
+
+    scheduleNext(600);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch('/api/render-video/active', { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          job?: {
+            id: string;
+            status: 'bundling' | 'rendering';
+            progress: number;
+            renderedFrames: number;
+            totalFrames: number;
+            stageLabel: string;
+            downloadFilename?: string;
+          } | null;
+        };
+        if (data.job && !cancelled) {
+          const fname = data.job.downloadFilename || 'animasi-dasar-pemrograman.mp4';
+          setDownloadFileName(fname);
+          setRenderJob({
+            id: data.job.id,
+            status: data.job.status,
+            progress: data.job.progress,
+            renderedFrames: data.job.renderedFrames,
+            totalFrames: data.job.totalFrames,
+            stageLabel: data.job.stageLabel,
+          });
+          startPollingJob(data.job.id, fname);
+        }
+      } catch {
+        // Abaikan jika server sedang restart
+      }
+    })();
+    return () => {
+      cancelled = true;
+      stopPolling();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleCancelRender = async () => {
+    if (!renderJob?.id) return;
+    stopPolling();
+    try {
+      await fetch(`/api/render-video/${renderJob.id}/cancel`, { method: 'POST' });
+    } catch {
+      // Abaikan error jaringan
+    }
+    setRenderJob({
+      id: renderJob.id,
+      status: 'error',
+      progress: renderJob.progress,
+      renderedFrames: renderJob.renderedFrames,
+      totalFrames: renderJob.totalFrames,
+      stageLabel: 'Render dibatalkan.',
+      error: 'Render dibatalkan.',
+    });
+    toast.info('Render Dibatalkan', 'Proses ekspor video MP4 telah dihentikan.');
+  };
+
+  const handleExportMp4 = async () => {
+    if (
+      renderJob &&
+      (renderJob.status === 'preparing' ||
+        renderJob.status === 'bundling' ||
+        renderJob.status === 'rendering')
+    ) {
+      return;
+    }
+
+    stopPolling();
+
+    setDownloadBlobUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+
+    const presetSlug =
+      storyPreset === 'ai-camp-dbs'
+        ? 'animasi-ai-camp-dbs'
+        : storyPreset === 'ai-dicoding'
+          ? 'animasi-ai-dicoding'
+          : storyPreset === 'ai-hallucination'
+            ? 'animasi-halusinasi-ai'
+            : storyPreset === 'ai-study-modes'
+              ? 'animasi-4-mode-ai-belajar'
+              : storyPreset === 'ai-rtf-prompt'
+                ? 'animasi-rumus-prompt-rtf'
+                : storyPreset === 'ai-vibe-coding'
+                  ? 'animasi-vibe-coding-prd'
+                  : storyPreset === 'ai-research-tools'
+                    ? 'animasi-3-ai-cari-jurnal'
+                    : storyPreset === 'editor-vs-agent'
+                      ? 'animasi-editor-jadul-vs-ai-agent'
+                      : 'animasi-dasar-pemrograman';
+    const qualitySuffix =
+      exportQuality === 'hd'
+        ? '1080p-60fps'
+        : exportQuality === 'tiktok'
+          ? '1080p-30fps'
+          : '720p-30fps';
+    const targetFileName =
+      projectPreset === 'programming'
+        ? `${presetSlug}-${qualitySuffix}.mp4`
+        : `animasi-loka-tech-${qualitySuffix}.mp4`;
+    setDownloadFileName(targetFileName);
+
+    setRenderJob({
+      id: '',
+      status: 'preparing',
+      progress: 0.01,
+      stageLabel: 'Menyiapkan aset audio & konfigurasi render...',
+    });
+
+    try {
+      const compositionId =
+        projectPreset === 'programming' ? 'DasarPemrograman' : 'LokaTechExplainer';
+
+      let exportProps: Record<string, unknown>;
+      if (projectPreset === 'programming') {
+        const resolvedMaster = await uploadBlobUrlIfNeeded(
+          programmingInputProps.masterDubbingUrl
+        );
+        const resolvedBacksound = await uploadBlobUrlIfNeeded(
+          programmingInputProps.backsoundUrl
+        );
+        const resolvedClips = await Promise.all(
+          (programmingInputProps.dubbingClips || []).map(async (clip) => ({
+            chapterId: clip.chapterId,
+            audioUrl: (await uploadBlobUrlIfNeeded(clip.audioUrl)) || clip.audioUrl,
+          }))
+        );
+        exportProps = {
+          ...programmingInputProps,
+          showBeatHud: includeHudInExport,
+          masterDubbingUrl: resolvedMaster,
+          backsoundUrl: resolvedBacksound,
+          dubbingClips: resolvedClips,
+        };
+      } else {
+        const resolvedBacksound = await uploadBlobUrlIfNeeded(
+          lokaInputProps.backsoundUrl
+        );
+        const resolvedUploaded = await uploadBlobUrlIfNeeded(
+          lokaInputProps.uploadedDubbingUrl
+        );
+        exportProps = {
+          ...lokaInputProps,
+          showBeatHud: includeHudInExport,
+          backsoundUrl: resolvedBacksound,
+          uploadedDubbingUrl: resolvedUploaded || undefined,
+        };
+      }
+
+      const startRes = await fetch('/api/render-video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          compositionId,
+          inputProps: exportProps,
+          quality: exportQuality,
+        }),
+      });
+
+      const startData = (await startRes.json()) as {
+        jobId?: string;
+        downloadFilename?: string;
+        error?: string;
+      };
+      if (startRes.status === 409 && startData.jobId) {
+        const activeName = startData.downloadFilename || targetFileName;
+        setDownloadFileName(activeName);
+        setRenderJob({
+          id: startData.jobId,
+          status: 'rendering',
+          progress: 0.05,
+          stageLabel: 'Menyambungkan kembali ke proses render yang sedang berjalan...',
+        });
+        toast.info(
+          'Menyambungkan Proses Render',
+          'Sinkronisasi kembali ke antrean render yang masih berjalan di server.'
+        );
+        startPollingJob(startData.jobId, activeName);
+        return;
+      }
+      if (!startRes.ok || !startData.jobId) {
+        throw new Error(startData.error || 'Gagal memulai render video MP4.');
+      }
+
+      const jobId = startData.jobId;
+      setRenderJob({
+        id: jobId,
+        status: 'bundling',
+        progress: 0.03,
+        stageLabel: 'Memulai proses render di server...',
+      });
+
+      startPollingJob(jobId, targetFileName);
+    } catch (err: unknown) {
+      const errMsg =
+        err instanceof Error ? err.message : 'Terjadi kesalahan saat ekspor MP4.';
+      setRenderJob({
+        id: '',
+        status: 'error',
+        progress: 0,
+        stageLabel: 'Gagal memulai render.',
+        error: errMsg,
+      });
+      toast.error('Gagal Memulai Ekspor MP4', errMsg);
+    }
+  };
+
+  const currentSec = currentFrame / fps;
+
+  const activeProgChapterIdx =
+    progChapterMode === 'all'
+      ? Math.max(
+          0,
+          activeChaptersList.findIndex(
+            (c) => currentSec >= c.startSec && currentSec < c.endSec
+          )
+        )
+      : Math.max(
+          0,
+          activeChaptersList.findIndex((c) => c.id === progChapterMode)
+        );
+  const activeProgChapter =
+    activeChaptersList[activeProgChapterIdx] ?? activeChaptersList[0];
+
+  const generatedCount = Object.keys(generatedClips).length;
+  const currentBeatNumber = Math.floor(currentFrame / framesPerBeat) + 1;
+
+  return (
+    <div className="space-y-8">
+      {/* Header & Pemilih Proyek Animasi */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/10">
+        <div>
+          <p className="text-xs font-medium text-sky-400 tracking-wide mb-2">
+            Engine Remotion 9:16 Langsung · 1080 × 1920 @ 60 FPS
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-50 text-balance">
+            {projectPreset === 'programming'
+              ? storyPreset === 'ai-camp-dbs'
+                ? 'Animasi Video #3: AI Camp × DBS Foundation (AI Engineer & Data Science)'
+                : storyPreset === 'ai-dicoding'
+                  ? 'Animasi Video #2: Waveno.ai — Rumus Prompt 4 Pilar (58 Detik)'
+                  : storyPreset === 'ai-hallucination'
+                    ? 'Animasi Video #4: Waveno.ai — Fenomena Halusinasi AI (77 Detik)'
+                    : storyPreset === 'ai-study-modes'
+                      ? 'Animasi Video #5: 4 Mode Belajar AI 3× Lebih Cepat (80 Detik)'
+                      : storyPreset === 'ai-rtf-prompt'
+                        ? 'Animasi Video #6: Rumus Prompt R-T-F (43 Detik)'
+                        : storyPreset === 'ai-vibe-coding'
+                          ? 'Animasi Video #7: Kenalan Vibe Coding & 4 Langkah Anti-Error (50 Detik)'
+                          : storyPreset === 'ai-research-tools'
+                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (62 Detik)'
+                            : storyPreset === 'editor-vs-agent'
+                              ? 'Animasi Video #9: Editor Jadul vs AI Agent (40 Detik · Loop)'
+                              : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
+              : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
+          </h1>
+        </div>
+
+        {/* Pemilih Proyek */}
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#101B2E] border border-white/10 rounded-xl shrink-0">
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('programming')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'programming'
+                ? 'bg-amber-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            1. Dasar Pemrograman
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-dicoding')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-dicoding'
+                ? 'bg-emerald-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            2. Waveno Prompt
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-camp-dbs')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-camp-dbs'
+                ? 'bg-sky-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            3. AI Camp × DBS
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-hallucination')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-hallucination'
+                ? 'bg-rose-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            4. Halusinasi AI
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-study-modes')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-study-modes'
+                ? 'bg-violet-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            5. 4 Mode AI Belajar
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-rtf-prompt')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-rtf-prompt'
+                ? 'bg-amber-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            6. Rumus R-T-F
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-vibe-coding')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-vibe-coding'
+                ? 'bg-cyan-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            7. Pra-Vibe Coding
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-research-tools')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-research-tools'
+                ? 'bg-emerald-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            8. 3 AI Cari Jurnal
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('editor-vs-agent')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'editor-vs-agent'
+                ? 'bg-amber-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            9. Jadul vs AI Agent
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setProjectPreset('loka');
+              setCurrentFrame(0);
+              playerRef.current?.seekTo(0);
+            }}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'loka'
+                ? 'bg-sky-500 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            Loka.Vista
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Babak */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {projectPreset === 'programming' ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setProgChapterMode('all');
+                setCurrentFrame(0);
+                playerRef.current?.seekTo(0);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                progChapterMode === 'all'
+                  ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
+                  : 'bg-[#101B2E] text-slate-300 border-white/10 hover:text-white'
+              }`}
+            >
+              Semua ({Math.round(totalPresetDuration)} Detik)
+            </button>
+            {activeChaptersList.map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => {
+                  setProgChapterMode(ch.id);
+                  setCurrentFrame(0);
+                  playerRef.current?.seekTo(0);
+                }}
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  progChapterMode === ch.id
+                    ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
+                    : 'bg-[#101B2E] text-slate-300 border-white/10 hover:text-white'
+                }`}
+              >
+                {storyPreset === 'ai-dicoding' ||
+                storyPreset === 'ai-camp-dbs' ||
+                storyPreset === 'ai-hallucination' ||
+                storyPreset === 'ai-study-modes' ||
+                storyPreset === 'ai-rtf-prompt' ||
+                storyPreset === 'ai-vibe-coding' ||
+                storyPreset === 'ai-research-tools' ||
+                storyPreset === 'editor-vs-agent'
+                  ? ch.label
+                  : `${ch.index}. ${ch.label}`}
+              </button>
+            ))}
+          </>
+        ) : (
+          LOKA_SCENE_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setLokaSceneMode(tab.id);
+                setCurrentFrame(0);
+                playerRef.current?.seekTo(0);
+              }}
+              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                lokaSceneMode === tab.id
+                  ? 'bg-sky-500 text-slate-950 border-sky-400 font-semibold'
+                  : 'bg-[#101B2E] text-slate-300 border-white/10 hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))
+        )}
+      </div>
+
+      {/* Layout 2 Kolom */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* Kolom Kiri: Kanvas Remotion 9:16 */}
+        <div className="lg:col-span-5 bg-[#101B2E] border border-white/10 rounded-xl p-5 flex flex-col items-center lg:sticky lg:top-24">
+          <div className="w-full flex items-center justify-between mb-4">
+            <div className="text-xs font-mono tabular-nums text-slate-300">
+              Frame {currentFrame} / {durationInFrames} · {currentSec.toFixed(1)}d · Beat #{currentBeatNumber}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {isPlaying ? (
+                  <>
+                    <Pause className="w-3.5 h-3.5 fill-current" />
+                    Jeda
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    Putar
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={resetPlayer}
+                title="Ulang dari Frame 0"
+                className="p-1.5 rounded-lg border border-white/10 text-slate-300 hover:text-white hover:bg-white/5 cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="w-full max-w-[310px] aspect-[9/16] rounded-xl overflow-hidden border border-white/15 bg-[#091322] shadow-2xl">
+            {projectPreset === 'programming' ? (
+              <Player
+                ref={playerRef}
+                component={ProgrammingBasicsComposition}
+                inputProps={programmingInputProps}
+                durationInFrames={durationInFrames}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={fps}
+                loop
+                controls
+                style={PLAYER_STYLE}
+              />
+            ) : (
+              <Player
+                ref={playerRef}
+                component={LokaComposition}
+                inputProps={lokaInputProps}
+                durationInFrames={durationInFrames}
+                compositionWidth={1080}
+                compositionHeight={1920}
+                fps={fps}
+                loop
+                controls
+                style={PLAYER_STYLE}
+              />
+            )}
+          </div>
+
+          <div className="w-full mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {projectPreset === 'programming' && (
+                <span>
+                  VO:{' '}
+                  <strong className="text-emerald-400 font-mono tabular-nums">
+                    {dubbingSourceMode === 'mp3' && masterMp3Url
+                      ? storyPreset === 'programming'
+                        ? 'VO Asli Natural (80.6d)'
+                        : masterMp3Url === DEFAULT_AI_DICODING_DUBBING_MP3
+                          ? 'Voice Over Standar (57.6d)'
+                          : masterMp3Url === DEFAULT_AI_CAMP_DBS_DUBBING_MP3 ||
+                              masterMp3Url === DEFAULT_AI_HALLUCINATION_DUBBING_MP3 ||
+                              masterMp3Url === DEFAULT_AI_STUDY_MODES_DUBBING_MP3
+                            ? `Voice Over Standar (${totalPresetDuration.toFixed(0)}d)`
+                            : 'Audio Sendiri'
+                      : `${generatedCount}/${activeChaptersList.length} AI Transkrip (${totalPresetDuration.toFixed(1)}d)`}
+                  </strong>
+                </span>
+              )}
+              <span>
+                Backsound:{' '}
+                <strong className="text-sky-400 font-mono tabular-nums">
+                  {backsoundPreset === 'tech-spark'
+                    ? 'Tech Spark'
+                    : backsoundPreset === 'ai-camp-groove'
+                      ? 'AI Camp Groove'
+                      : backsoundPreset === 'lofi'
+                        ? 'Lo-Fi Tech'
+                        : backsoundPreset === 'upbeat'
+                          ? 'Upbeat Synth'
+                          : backsoundPreset === 'custom' && audioUrl
+                            ? 'Musik Sendiri'
+                            : 'Mati'}
+                </strong>
+                {activeBacksoundUrl
+                  ? ` (${Math.round(backsoundVolume * 100)}%)`
+                  : ''}
+                {enableSfx ? ' + SFX' : ''}
+              </span>
+            </div>
+
+            {projectPreset === 'programming' && (
+              <button
+                type="button"
+                onClick={() => setShowSubtitles((v) => !v)}
+                className="text-sky-400 hover:text-sky-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
+              >
+                Takarir: {showSubtitles ? 'Tampil' : 'Mati'}
+              </button>
+            )}
+          </div>
+
+          {/* Panel Ekspor Video MP4 */}
+          <div className="w-full mt-4 pt-4 border-t border-white/10 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
+                <Film className="w-3.5 h-3.5 text-amber-400" />
+                Ekspor Video (.mp4)
+              </span>
+              <button
+                type="button"
+                onClick={() => setIncludeHudInExport((v) => !v)}
+                className="text-[11px] text-slate-400 hover:text-slate-200 cursor-pointer"
+              >
+                HUD di Video: {includeHudInExport ? 'Tampil' : 'Bersih'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setExportQuality('fast')}
+                className={`px-2 py-1.5 rounded-lg border text-xs font-medium text-left transition-colors cursor-pointer ${
+                  exportQuality === 'fast'
+                    ? 'bg-sky-500/15 border-sky-400/60 text-sky-300'
+                    : 'bg-[#09111E] border-white/10 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                720p Cepat
+                <span className="block text-[10px] font-mono text-slate-400">
+                  720p · 30fps
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportQuality('tiktok')}
+                className={`px-2 py-1.5 rounded-lg border text-xs font-medium text-left transition-colors cursor-pointer ${
+                  exportQuality === 'tiktok'
+                    ? 'bg-amber-400/15 border-amber-400/60 text-amber-300'
+                    : 'bg-[#09111E] border-white/10 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                TikTok HD
+                <span className="block text-[10px] font-mono text-slate-400">
+                  1080p · 30fps
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportQuality('hd')}
+                className={`px-2 py-1.5 rounded-lg border text-xs font-medium text-left transition-colors cursor-pointer ${
+                  exportQuality === 'hd'
+                    ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-300'
+                    : 'bg-[#09111E] border-white/10 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Full HD 60
+                <span className="block text-[10px] font-mono text-slate-400">
+                  1080p · 60fps
+                </span>
+              </button>
+            </div>
+            {exportQuality === 'hd' && (
+              <p className="text-[10px] text-amber-300/80 font-mono">
+                1080p 60fps merender 2× lebih banyak frame & jauh lebih lama. Untuk TikTok, <strong>TikTok HD (1080p 30fps)</strong> tetap tajam dan selesai jauh lebih cepat.
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportMp4}
+                disabled={
+                  renderJob?.status === 'preparing' ||
+                  renderJob?.status === 'bundling' ||
+                  renderJob?.status === 'rendering'
+                }
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                {renderJob?.status === 'preparing' ||
+                renderJob?.status === 'bundling' ||
+                renderJob?.status === 'rendering' ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Merender {Math.round((renderJob.progress || 0) * 100)}%
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" />
+                    Render & Unduh MP4
+                  </>
+                )}
+              </button>
+
+              {renderJob?.status === 'done' && downloadBlobUrl && (
+                <a
+                  href={downloadBlobUrl}
+                  download={downloadFileName}
+                  onClick={() =>
+                    toast.success(
+                      'Menyimpan Video MP4',
+                      `File ${downloadFileName} diunduh ke perangkat Anda.`
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Simpan MP4
+                </a>
+              )}
+            </div>
+
+            {renderJob && (
+              <div className="space-y-1.5">
+                <div className="h-1.5 w-full bg-[#09111E] rounded-full overflow-hidden border border-white/10">
+                  <div
+                    className={`h-full transition-all duration-300 ${
+                      renderJob.status === 'error'
+                        ? 'bg-rose-500'
+                        : renderJob.status === 'done'
+                          ? 'bg-emerald-400'
+                          : 'bg-sky-400'
+                    }`}
+                    style={{
+                      width: `${Math.max(4, Math.round((renderJob.progress || 0) * 100))}%`,
+                    }}
+                  />
+                </div>
+                <div className="flex items-start justify-between gap-2">
+                  <p
+                    className={`text-[11px] font-mono tabular-nums break-words flex-1 ${
+                      renderJob.status === 'error'
+                        ? 'text-rose-400'
+                        : renderJob.status === 'done'
+                          ? 'text-emerald-400'
+                          : 'text-slate-400'
+                    }`}
+                  >
+                    {renderJob.status === 'error' ? renderJob.error : renderJob.stageLabel}
+                  </p>
+                  {(renderJob.status === 'bundling' || renderJob.status === 'rendering') &&
+                    renderJob.id && (
+                      <button
+                        type="button"
+                        onClick={handleCancelRender}
+                        className="text-[11px] font-mono text-rose-400 hover:text-rose-300 shrink-0 cursor-pointer"
+                      >
+                        Batalkan
+                      </button>
+                    )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Kolom Kanan: Dubbing Studio, Tempo & Editor Konten */}
+        <div className="lg:col-span-7 space-y-6">
+          {/* Quick Editor Link Pendaftaran Khusus AI Camp × DBS */}
+          {projectPreset === 'programming' && storyPreset === 'ai-camp-dbs' && (
+            <div className="bg-[#101B2E] border border-amber-400/35 rounded-xl p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold text-amber-300">
+                    Link Pendaftaran AI Camp × DBS Foundation
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Tempel link pendaftaran Anda di sini agar langsung tampil menonjol di kartu ajakan video (Babak 08).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProgTerminalCmd(DEFAULT_AI_CAMP_REFERRAL_LINK);
+                    if (typeof window !== 'undefined') {
+                      window.localStorage.setItem(
+                        AI_CAMP_REFERRAL_STORAGE_KEY,
+                        DEFAULT_AI_CAMP_REFERRAL_LINK
+                      );
+                    }
+                    toast.info(
+                      'Link Pendaftaran Direset',
+                      `Kembali ke link standar ${DEFAULT_AI_CAMP_REFERRAL_LINK}.`
+                    );
+                  }}
+                  className="px-2.5 py-1 rounded-md border border-white/15 text-xs text-slate-300 hover:text-white hover:border-amber-400/50 cursor-pointer"
+                >
+                  Reset Standar
+                </button>
+              </div>
+              <input
+                type="text"
+                value={progTerminalCmd}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setProgTerminalCmd(val);
+                  if (typeof window !== 'undefined') {
+                    window.localStorage.setItem(AI_CAMP_REFERRAL_STORAGE_KEY, val);
+                  }
+                }}
+                placeholder="Tempel link pendaftaran Anda (mis. s.id/aicamp-kamu)"
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#09111E] border border-white/15 font-mono text-sm text-amber-300 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+          )}
+
+          {/* Blok Dubbing Suara dari Transkrip (Khusus Animasi Dasar Pemrograman) */}
+          {projectPreset === 'programming' && (
+            <div className="bg-[#101B2E] border border-white/10 rounded-xl p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                    <Mic className="w-4 h-4 text-amber-400" />
+                    Dubbing Suara Tersinkron (Audio Pengguna & AI)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    {storyPreset === 'ai-camp-dbs'
+                      ? 'Alur 9 babak AI Camp × DBS dengan SFX dinamis, ajakan Link Pendaftaran & Misi 1 (Financial Literacy + Inspirational), serta penutup komen "MAU" (97 detik).'
+                      : storyPreset === 'ai-dicoding'
+                        ? 'Alur 6 babak Waveno.ai (Kode Hijau, Glitch Error, Hapus Prompt, 4 Pilar Hologram, Detektif Kode, Save Caption) mengalir utuh selama 58 detik (00:00 – 00:58).'
+                        : storyPreset === 'ai-hallucination'
+                          ? 'Alur 6 babak Halusinasi AI (Hook Tanya Dulu, Buku Fiktif, Mesin Puzzle Kata, Rak Buku Kosong, 3 Trik Detektif, Save & Follow Waveno.ai) mengalir utuh selama 77 detik.'
+                          : storyPreset === 'ai-study-modes'
+                            ? 'Alur 7 babak Tips Penggunaan AI (Hook 4 Mode, Tutor Pribadi, Pembuat Kuis, Ringkas Materi, Debat Balik, Ringkasan Checklist, Komen BELAJAR) mengalir utuh selama 80 detik.'
+                            : storyPreset === 'ai-rtf-prompt'
+                              ? 'Versi padat 6 babak dengan hook STOP penahan scroll (R Role, T Task, F Format, Bonus Kritik Diri, Komen PROMPT). 6 klip VO AI siap pakai dengan gaya Puck terkunci.'
+                              : storyPreset === 'ai-vibe-coding'
+                                ? 'Alur 8 babak mandiri (50 detik, sinkron durasi MP3 asli): Hook "Kamu tau nggak vibe coding?" + Penjelasan Visual, Domino Misfungsi, 4 Langkah Wajib (User Flow, Data & Batasan, PRD.md + AI Rules, 1 Fitur = 1 Chat), Hasil Nol Misfungsi, Save & Komen "PRD".'
+                                : storyPreset === 'ai-research-tools'
+                                  ? 'Alur 8 babak (62 detik): Hook Jangan Asal Cari Jurnal (FIKTIF wipe → 3 slot), Perplexity, Elicit (tabel 3 kolom), Consensus (YES 82%), Alur Pemakaian, Etika Akademik (PDF Verified + Tulis Ulang), Rekap Cepat, Save & Komen "JURNAL".'
+                                  : storyPreset === 'editor-vs-agent'
+                                    ? 'Alur 6 babak (40 detik · seamless loop): Hook Split Petir (JADUL vs AI AGENT), Kubu Jadul Tools (VS Code, Sublime Text, Vim · 100% GRATIS & RINGAN), Plus-Minus Jadul (Logika Tajam → Lama), AI Agent Tools (Cursor, Windsurf, Kiro, Antigravity · FREEMIUM), Plus-Minus Agent (4 file panah → Glitch RAWAN BUG), Punchline OVERPOWER + Flash Loop.'
+                                    : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
+                  </p>
+                </div>
+                {activeProgChapter && (
+                  <span className="text-xs font-mono tabular-nums text-sky-400 shrink-0">
+                    {storyPreset === 'ai-dicoding' ||
+                    storyPreset === 'ai-camp-dbs' ||
+                    storyPreset === 'ai-hallucination' ||
+                    storyPreset === 'ai-study-modes' ||
+                    storyPreset === 'ai-rtf-prompt' ||
+                    storyPreset === 'ai-vibe-coding' ||
+                    storyPreset === 'ai-research-tools' ||
+                    storyPreset === 'editor-vs-agent'
+                      ? `Aktif: ${activeProgChapter.label} (${activeProgChapter.timeRange})`
+                      : `Aktif: Babak ${activeProgChapter.index} (${activeProgChapter.timeRange})`}
+                  </span>
+                )}
+              </div>
+
+              {/* Pemilih Sumber Audio Dubbing */}
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#09111E] border border-white/10">
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDubbingSourceMode('mp3')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      dubbingSourceMode === 'mp3'
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    Audio Dubbing Anda
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDubbingSourceMode('ai')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      dubbingSourceMode === 'ai'
+                        ? 'bg-sky-500 text-slate-950'
+                        : 'text-slate-300 hover:bg-white/5'
+                    }`}
+                  >
+                    Generate AI TTS
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="font-mono text-slate-400 truncate max-w-[230px]">
+                    {masterMp3Label}
+                  </span>
+                  <label className="px-2.5 py-1 rounded-md border border-white/15 text-slate-200 hover:border-sky-400/50 cursor-pointer whitespace-nowrap">
+                    Ganti Audio
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      onChange={handleMasterDubbingUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              </div>
+
+              {/* Pengaturan Suara & Tombol Generate */}
+              <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-[#09111E] border border-white/10">
+                <div className="flex items-center gap-2 text-xs">
+                  {isVoiceStyleLocked ? (
+                    <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  ) : (
+                    <Unlock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  )}
+                  <span className="font-semibold text-slate-100">
+                    Gaya Suara VO: {isVoiceStyleLocked ? 'Puck · Pria Energik & Antusias' : `${dubbingVoice} · Kustom`}
+                  </span>
+                  <span
+                    className={`text-[11px] font-mono ${
+                      isVoiceStyleLocked ? 'text-emerald-400' : 'text-amber-300'
+                    }`}
+                  >
+                    {isVoiceStyleLocked ? 'Terkunci' : 'Bebas Diubah'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleVoiceStyleLock}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-white/15 bg-white/5 hover:border-sky-400/50 text-[11px] font-medium text-slate-200 transition-colors cursor-pointer"
+                >
+                  {isVoiceStyleLocked ? (
+                    <>
+                      <Unlock className="w-3 h-3" />
+                      Buka Kunci
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-3 h-3" />
+                      Kunci Gaya Ini
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Karakter Suara AI</span>
+                  <select
+                    value={dubbingVoice}
+                    disabled={isVoiceStyleLocked}
+                    onChange={(e) => setDubbingVoice(e.target.value as DubbingVoice)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400 disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {VOICE_OPTIONS.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Arahan Gaya Bicara</span>
+                  <input
+                    type="text"
+                    value={dubbingStyle}
+                    disabled={isVoiceStyleLocked}
+                    onChange={(e) => setDubbingStyle(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400 disabled:opacity-60 disabled:cursor-not-allowed"
+                  />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-slate-400">Gaya Ekspresif:</span>
+                {VOICE_STYLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={isVoiceStyleLocked}
+                    onClick={() => setDubbingStyle(preset.style)}
+                    className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
+                      dubbingStyle === preset.style
+                        ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                        : 'bg-[#09111E] border-white/10 text-slate-300 hover:border-white/25 cursor-pointer'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleSyncEditedDubbing}
+                  disabled={Boolean(generatingProgress)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  {generatingProgress ||
+                    (hasGeneratedAiClips && editedChaptersInfo.needsAiSync.length > 0 && editedChaptersInfo.needsAiSync.length < activeChaptersList.length
+                      ? `Perbarui ${editedChaptersInfo.needsAiSync.length} Babak yang Diedit`
+                      : `Buat Voice Over dari Transkrip (${activeChaptersList.length} Babak)`)}
+                </button>
+
+                {hasGeneratedAiClips && (
+                  <button
+                    type="button"
+                    onClick={handleGenerateAllDubbing}
+                    disabled={Boolean(generatingProgress)}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-amber-400/50 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                  >
+                    Buat Ulang Semua ({activeChaptersList.length})
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setBrowserSpeechEnabled((v) => !v)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    browserSpeechEnabled
+                      ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                      : 'bg-[#09111E] border-white/15 text-slate-300 hover:border-white/30'
+                  }`}
+                >
+                  <Volume2 className="w-4 h-4" />
+                  Suara Browser Instan: {browserSpeechEnabled ? 'Aktif' : 'Mati'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyAllTranscripts}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-sky-400/50 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {copiedTranscriptKey === 'all' ? (
+                    <Check className="w-4 h-4 text-emerald-400" />
+                  ) : (
+                    <Copy className="w-4 h-4 text-sky-400" />
+                  )}
+                  {copiedTranscriptKey === 'all'
+                    ? 'Transkrip Tersalin'
+                    : 'Salin Semua Transkrip'}
+                </button>
+
+                {editedChaptersInfo.editedFromDefaultCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetDefaultScripts}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-rose-400/50 text-xs text-slate-300 hover:text-rose-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset Skrip Standar
+                  </button>
+                )}
+
+                {generatedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadMergedWav}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-semibold hover:bg-sky-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    Unduh Track Dubbing (.wav)
+                  </button>
+                )}
+              </div>
+
+              {(editedChaptersInfo.editedFromDefaultCount > 0 && dubbingSourceMode === 'mp3') && (
+                <div className="p-3 rounded-lg bg-amber-400/10 border border-amber-400/35 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200">
+                  <span>
+                    Ada <strong>{editedChaptersInfo.editedFromDefaultCount} babak transkrip</strong> yang sudah Anda edit. Audio saat ini masih memakai rekaman standar—klik tombol kuning di atas untuk langsung membuat voice over sesuai teks baru Anda.
+                  </span>
+                </div>
+              )}
+
+              {dubbingSourceMode === 'ai' && hasGeneratedAiClips && editedChaptersInfo.needsAiSync.length > 0 && (
+                <div className="p-3 rounded-lg bg-sky-500/10 border border-sky-400/35 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-200">
+                  <span>
+                    <strong>{editedChaptersInfo.needsAiSync.length} babak</strong> berubah setelah audio terakhir dibuat. Klik <strong>Perbarui {editedChaptersInfo.needsAiSync.length} Babak yang Diedit</strong> agar suara dan durasi videonya ikut ter-update.
+                  </span>
+                </div>
+              )}
+
+              {dubbingError && (
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 leading-relaxed">
+                  {dubbingError}
+                </div>
+              )}
+
+              {/* Daftar Transkrip Babak yang Dapat Diedit */}
+              <div className="space-y-2.5 pt-2 border-t border-white/10 max-h-[340px] overflow-y-auto pr-1">
+                {activeChaptersList.map((ch, idx) => {
+                  const isCurrent = idx === activeProgChapterIdx;
+                  const clip = generatedClips[ch.id];
+                  const hasWav = Boolean(clip);
+                  const currentText = (chapterScripts[ch.id] ?? ch.voScript).trim();
+                  const isStale = Boolean(clip && clip.sourceText.trim() !== currentText);
+                  const isEditedFromDef = editedChaptersInfo.editedFromDefaultSet.has(ch.id);
+
+                  return (
+                    <div
+                      key={ch.id}
+                      className={`p-3 rounded-xl border transition-colors space-y-2 ${
+                        isCurrent
+                          ? 'bg-sky-500/10 border-sky-400/50'
+                          : isStale || (isEditedFromDef && !hasWav)
+                            ? 'bg-amber-400/5 border-amber-400/35'
+                            : 'bg-[#09111E] border-white/10'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (progChapterMode === 'all') {
+                              playerRef.current?.seekTo(Math.round(ch.startSec * fps));
+                            } else {
+                              setProgChapterMode(ch.id);
+                              playerRef.current?.seekTo(0);
+                            }
+                          }}
+                          className="text-xs font-semibold text-slate-100 hover:text-sky-400 transition-colors cursor-pointer"
+                        >
+                          {storyPreset !== 'ai-dicoding' &&
+                            storyPreset !== 'ai-camp-dbs' &&
+                            storyPreset !== 'ai-hallucination' &&
+                            storyPreset !== 'ai-study-modes' &&
+                            storyPreset !== 'ai-rtf-prompt' &&
+                            storyPreset !== 'ai-vibe-coding' &&
+                            storyPreset !== 'ai-research-tools' &&
+                            storyPreset !== 'editor-vs-agent' && (
+                              <span className="font-mono text-amber-400 mr-1.5">
+                                {ch.index}.
+                              </span>
+                            )}
+                          {ch.label} ·{' '}
+                          <span className="font-mono text-slate-400 font-normal">
+                            {ch.timeRange}
+                          </span>
+                        </button>
+
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[11px] font-mono ${
+                              isStale
+                                ? 'text-amber-300'
+                                : hasWav
+                                  ? 'text-emerald-400'
+                                  : isEditedFromDef
+                                    ? 'text-amber-300'
+                                    : 'text-slate-500'
+                            }`}
+                          >
+                            {isStale
+                              ? 'Teks Diubah · Perlu Update'
+                              : hasWav
+                                ? `AI ${clip.durationSec.toFixed(1)}d · Sinkron`
+                                : isEditedFromDef
+                                  ? 'Teks Diedit'
+                                  : 'Audio Standar'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              copyTranscript(
+                                ch.id,
+                                (chapterScripts[ch.id] ?? ch.voScript).trim()
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-white/15 text-[11px] text-slate-200 hover:border-sky-400/50 cursor-pointer"
+                          >
+                            {copiedTranscriptKey === ch.id ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                Tersalin
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                Salin
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => playClipPreview(ch.id)}
+                            className="px-2 py-1 rounded-md border border-white/15 text-[11px] text-slate-200 hover:border-sky-400/50 cursor-pointer"
+                          >
+                            Dengar
+                          </button>
+                          <button
+                            type="button"
+                            disabled={Boolean(generatingProgress)}
+                            onClick={() => handleGenerateOne(ch.id, ch.label)}
+                            className={`px-2 py-1 rounded-md border text-[11px] cursor-pointer disabled:opacity-50 ${
+                              isStale || (isEditedFromDef && !hasWav)
+                                ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold hover:bg-amber-400/30'
+                                : 'bg-white/5 border-white/15 text-sky-300 hover:bg-sky-500/15'
+                            }`}
+                          >
+                            {isStale ? 'Update AI' : 'Buat AI'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={chapterScripts[ch.id] ?? ch.voScript}
+                        onChange={(e) => {
+                          const nextVal = e.target.value;
+                          setScriptsByPreset((prev) => ({
+                            ...prev,
+                            [storyPreset]: {
+                              ...prev[storyPreset],
+                              [ch.id]: nextVal,
+                            },
+                          }));
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#060C15] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-sky-400 resize-none leading-relaxed"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Blok Kontrol Backsound, SFX Transisi, Tempo & Web Audio Analyzer */}
+          <div className="bg-[#101B2E] border border-white/10 rounded-xl p-6 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                  <Music className="w-4 h-4 text-sky-400" />
+                  Backsound Musik, SFX Transisi & Tempo (BPM)
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">
+                  Musik latar 120 BPM dengan auto-ducking di bawah suara dubbing dan efek whoosh/pop tiap pindah babak.
+                </p>
+              </div>
+              <div className="text-right font-mono tabular-nums shrink-0">
+                <span className="text-2xl font-bold text-amber-400">{bpm}</span>
+                <span className="text-xs text-slate-400 ml-1.5">BPM</span>
+              </div>
+            </div>
+
+            {/* Pemilih Trek Backsound & Pengaturan Volume Mixing */}
+            <div className="p-4 rounded-xl bg-[#09111E] border border-white/10 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-200">
+                  Pilih Trek Backsound
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setEnableSfx((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    enableSfx
+                      ? 'bg-amber-400/15 border-amber-400/50 text-amber-300'
+                      : 'bg-[#101B2E] border-white/15 text-slate-400'
+                  }`}
+                >
+                  SFX Transisi Babak: {enableSfx ? 'Aktif' : 'Mati'}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBacksoundPreset('tech-spark');
+                    setBpm(120);
+                  }}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer ${
+                    backsoundPreset === 'tech-spark'
+                      ? 'bg-amber-400 text-slate-950 border-amber-300'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  Tech Spark
+                  <span
+                    className={`block text-[11px] font-mono font-normal ${
+                      backsoundPreset === 'tech-spark'
+                        ? 'text-slate-900'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    120 BPM · Modern
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBacksoundPreset('ai-camp-groove');
+                    setBpm(120);
+                  }}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer ${
+                    backsoundPreset === 'ai-camp-groove'
+                      ? 'bg-sky-500 text-slate-950 border-sky-400'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  AI Camp Groove
+                  <span
+                    className={`block text-[11px] font-mono font-normal ${
+                      backsoundPreset === 'ai-camp-groove'
+                        ? 'text-slate-900'
+                        : 'text-slate-400'
+                    }`}
+                  >
+                    120 BPM · Promo
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBacksoundPreset('lofi');
+                    setBpm(120);
+                  }}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer ${
+                    backsoundPreset === 'lofi'
+                      ? 'bg-sky-500 text-slate-950 border-sky-400'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  Lo-Fi Tech
+                  <span
+                    className={`block text-[11px] font-mono font-normal ${
+                      backsoundPreset === 'lofi' ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    120 BPM · Hangat
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBacksoundPreset('upbeat');
+                    setBpm(120);
+                  }}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer ${
+                    backsoundPreset === 'upbeat'
+                      ? 'bg-sky-500 text-slate-950 border-sky-400'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  Upbeat Synth
+                  <span
+                    className={`block text-[11px] font-mono font-normal ${
+                      backsoundPreset === 'upbeat' ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    120 BPM · Enerjik
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={!audioUrl}
+                  onClick={() => setBacksoundPreset('custom')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                    backsoundPreset === 'custom'
+                      ? 'bg-emerald-500 text-slate-950 border-emerald-400'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  Musik Sendiri
+                  <span
+                    className={`block text-[11px] font-mono font-normal truncate ${
+                      backsoundPreset === 'custom' ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    {audioAnalysis ? `${audioAnalysis.estimatedBpm} BPM` : 'Unggah dulu'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setBacksoundPreset('none')}
+                  className={`px-3 py-2 rounded-lg border text-xs font-semibold text-left transition-colors cursor-pointer ${
+                    backsoundPreset === 'none'
+                      ? 'bg-rose-500 text-slate-950 border-rose-400'
+                      : 'bg-[#101B2E] text-slate-300 border-white/10 hover:border-white/25'
+                  }`}
+                >
+                  Tanpa Musik
+                  <span
+                    className={`block text-[11px] font-mono font-normal ${
+                      backsoundPreset === 'none' ? 'text-slate-900' : 'text-slate-400'
+                    }`}
+                  >
+                    Hanya Dubbing
+                  </span>
+                </button>
+              </div>
+
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-slate-400">
+                    Volume Backsound (otomatis mengecil di bawah suara dubbing)
+                  </span>
+                  <span className="font-mono tabular-nums font-semibold text-sky-400">
+                    {Math.round(backsoundVolume * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={60}
+                  value={Math.round(backsoundVolume * 100)}
+                  onChange={(e) => setBacksoundVolume(Number(e.target.value) / 100)}
+                  className="w-full accent-emerald-400 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <input
+                type="range"
+                min={80}
+                max={160}
+                value={bpm}
+                onChange={(e) => setBpm(Number(e.target.value))}
+                className="w-full accent-sky-400 cursor-pointer"
+              />
+              <div className="flex justify-between text-xs font-mono tabular-nums text-slate-400">
+                <span>80 BPM</span>
+                <span>1 Beat = {framesPerBeat.toFixed(1)} frame @ 60fps</span>
+                <span>160 BPM</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleTapTempo}
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-sky-400/60 text-xs font-semibold text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Activity className="w-4 h-4 text-sky-400" />
+                Tap Tempo Manual
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMetronomeEnabled((v) => !v)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  metronomeEnabled
+                    ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-300'
+                    : 'bg-[#09111E] border-white/15 text-slate-400'
+                }`}
+              >
+                {metronomeEnabled ? (
+                  <Volume2 className="w-4 h-4" />
+                ) : (
+                  <VolumeX className="w-4 h-4" />
+                )}
+                Metronome: {metronomeEnabled ? 'Aktif' : 'Mati'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowBeatHud((v) => !v)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  showBeatHud
+                    ? 'bg-sky-500/15 border-sky-400/50 text-sky-300'
+                    : 'bg-[#09111E] border-white/15 text-slate-400'
+                }`}
+              >
+                HUD Ketukan: {showBeatHud ? 'Tampil' : 'Sembunyi'}
+              </button>
+
+              <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-sky-500 text-slate-950 text-xs font-semibold hover:bg-sky-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                <Upload className="w-4 h-4" />
+                {isAnalyzingAudio ? 'Menganalisis...' : 'Unggah Musik (MP3/WAV)'}
+                <input
+                  type="file"
+                  accept="audio/*"
+                  onChange={handleAudioUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {audioError && <p className="text-xs text-rose-400">{audioError}</p>}
+
+            {audioAnalysis && (
+              <div className="pt-4 border-t border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-2 text-slate-200 font-medium">
+                    <Music className="w-4 h-4 text-amber-400" />
+                    <span className="truncate max-w-[240px]">
+                      {audioAnalysis.fileName}
+                    </span>
+                  </div>
+                  <div className="font-mono tabular-nums text-slate-400">
+                    Durasi {audioAnalysis.durationSec.toFixed(1)}d · Terdeteksi{' '}
+                    <span className="text-amber-400 font-semibold">
+                      {audioAnalysis.estimatedBpm} BPM
+                    </span>{' '}
+                    · {audioAnalysis.beatTimes.length} transient
+                  </div>
+                </div>
+
+                <div className="relative h-16 bg-[#09111E] rounded-lg border border-white/10 px-2 flex items-center gap-[2px] overflow-hidden">
+                  {audioAnalysis.waveformPeaks.map((peak, i) => (
+                    <div
+                      key={i}
+                      className="flex-1 bg-sky-400/50 rounded-xs"
+                      style={{ height: `${Math.max(8, peak * 92)}%` }}
+                    />
+                  ))}
+                  {audioAnalysis.beatTimes.slice(0, 80).map((bt, idx) => {
+                    const leftPct = (bt / audioAnalysis.durationSec) * 100;
+                    return (
+                      <div
+                        key={idx}
+                        style={{ left: `${leftPct}%` }}
+                        className="absolute top-0 bottom-0 w-px bg-amber-400/70"
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Blok Editor Konten Real-Time */}
+          <div className="bg-[#101B2E] border border-white/10 rounded-xl p-6 space-y-5">
+            <h2 className="text-base font-bold text-slate-50">
+              Kustomisasi Teks, Bahasa, Framework & Maskot
+            </h2>
+
+            {projectPreset === 'programming' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Subjudul Atas (Cyan)</span>
+                  <input
+                    type="text"
+                    value={progTopText}
+                    onChange={(e) => setProgTopText(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Judul Tengah (Putih)</span>
+                  <input
+                    type="text"
+                    value={progMainText}
+                    onChange={(e) => setProgMainText(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Kata Kunci Raksasa (Kuning)</span>
+                  <input
+                    type="text"
+                    value={progAccentWord}
+                    onChange={(e) => setProgAccentWord(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-amber-300 font-semibold focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Handle CTA Penutup</span>
+                  <input
+                    type="text"
+                    value={progCtaHandle}
+                    onChange={(e) => setProgCtaHandle(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">4 Bahasa (Pisah Koma)</span>
+                  <input
+                    type="text"
+                    value={featuredLanguages}
+                    onChange={(e) => setFeaturedLanguages(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">4 Framework (Pisah Koma)</span>
+                  <input
+                    type="text"
+                    value={featuredFrameworks}
+                    onChange={(e) => setFeaturedFrameworks(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    {storyPreset === 'ai-camp-dbs'
+                      ? 'Link Pendaftaran AI Camp'
+                      : 'Perintah Terminal'}
+                  </span>
+                  <input
+                    type="text"
+                    value={progTerminalCmd}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setProgTerminalCmd(val);
+                      if (storyPreset === 'ai-camp-dbs' && typeof window !== 'undefined') {
+                        window.localStorage.setItem(AI_CAMP_REFERRAL_STORAGE_KEY, val);
+                      }
+                    }}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-emerald-300 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Ekspresi Karakter</span>
+                  <select
+                    value={mascotExpression}
+                    onChange={(e) =>
+                      setMascotExpression(e.target.value as MascotExpression | 'auto')
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  >
+                    {EXPRESSION_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Subjudul Atas (Cyan)</span>
+                  <input
+                    type="text"
+                    value={lokaTopText}
+                    onChange={(e) => setLokaTopText(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Judul Tengah (Putih)</span>
+                  <input
+                    type="text"
+                    value={lokaMainText}
+                    onChange={(e) => setLokaMainText(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Kata Kunci Raksasa (Kuning)</span>
+                  <input
+                    type="text"
+                    value={lokaAccentWord}
+                    onChange={(e) => setLokaAccentWord(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-amber-300 font-semibold focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Handle CTA Penutup</span>
+                  <input
+                    type="text"
+                    value={lokaCtaHandle}
+                    onChange={(e) => setLokaCtaHandle(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Skor Sebelum (%)</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={95}
+                    value={passPercent}
+                    onChange={(e) => setPassPercent(Number(e.target.value) || 0)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Skor Sesudah (%)</span>
+                  <input
+                    type="number"
+                    min={10}
+                    max={100}
+                    value={afterPercent}
+                    onChange={(e) => setAfterPercent(Number(e.target.value) || 0)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono tabular-nums text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Perintah Terminal</span>
+                  <input
+                    type="text"
+                    value={lokaTerminalCmd}
+                    onChange={(e) => setLokaTerminalCmd(e.target.value)}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-emerald-300 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1.5 text-xs">
+                  <span className="text-slate-400 font-medium">Ekspresi Karakter</span>
+                  <select
+                    value={mascotExpression}
+                    onChange={(e) =>
+                      setMascotExpression(e.target.value as MascotExpression | 'auto')
+                    }
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  >
+                    {EXPRESSION_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+
+          {/* Blok Template Penutup Konten Saya (Gaya Animasi #2) */}
+          {projectPreset === 'programming' && (
+            <div className="bg-[#101B2E] border border-amber-400/25 rounded-xl p-6 space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                    <Bookmark className="w-4 h-4 text-amber-400" />
+                    Template Penutup Konten Saya (Save &amp; Follow)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Penutup bergaya Animasi #2 ini otomatis dipakai di Video #2, #3 &amp; #4 serta tersimpan sebagai template tetap konten Anda.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targetChapter =
+                        storyPreset === 'ai-dicoding' ||
+                        storyPreset === 'ai-hallucination'
+                          ? 'workflow'
+                          : 'cta';
+                      setProgChapterMode(targetChapter);
+                      setCurrentFrame(0);
+                      playerRef.current?.seekTo(0);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Pratinjau Penutup
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const reset = resetOutroTemplate();
+                      setOutroTemplate(reset);
+                      toast.info(
+                        'Template Penutup Direset',
+                        'Kembali ke standar Save & Follow @waveno.ai.'
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/15 text-xs text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Handle Follow Akun
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.handle}
+                    onChange={(e) =>
+                      updateOutroTemplate({ handle: e.target.value })
+                    }
+                    placeholder="@waveno.ai"
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-amber-300 focus:outline-none focus:border-amber-400"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Judul Atas Penutup
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.eyebrow}
+                    onChange={(e) =>
+                      updateOutroTemplate({ eyebrow: e.target.value })
+                    }
+                    placeholder={DEFAULT_OUTRO_TEMPLATE.eyebrow}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Headline Kuning Besar
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.headline}
+                    onChange={(e) =>
+                      updateOutroTemplate({ headline: e.target.value })
+                    }
+                    placeholder="ADA DI CAPTION!"
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-amber-300 font-semibold focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Judul Tombol Save
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.saveTitle}
+                    onChange={(e) =>
+                      updateOutroTemplate({ saveTitle: e.target.value })
+                    }
+                    placeholder="SAVE VIDEO INI"
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Subjudul Tombol Save
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.saveSubtitle}
+                    onChange={(e) =>
+                      updateOutroTemplate({ saveSubtitle: e.target.value })
+                    }
+                    placeholder={DEFAULT_OUTRO_TEMPLATE.saveSubtitle}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-100 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+
+                <label className="space-y-1 text-xs">
+                  <span className="text-slate-400 font-medium">
+                    Strip Tag Bawah
+                  </span>
+                  <input
+                    type="text"
+                    value={outroTemplate.tagStrip}
+                    onChange={(e) =>
+                      updateOutroTemplate({ tagStrip: e.target.value })
+                    }
+                    placeholder={DEFAULT_OUTRO_TEMPLATE.tagStrip}
+                    className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 font-mono text-sky-300 focus:outline-none focus:border-sky-400"
+                  />
+                </label>
+              </div>
+
+              <label className="block space-y-1 text-xs">
+                <span className="text-slate-400 font-medium">
+                  Naskah Voice Over Penutup Template
+                </span>
+                <textarea
+                  rows={2}
+                  value={outroTemplate.voScript}
+                  onChange={(e) =>
+                    updateOutroTemplate({ voScript: e.target.value })
+                  }
+                  placeholder={DEFAULT_OUTRO_TEMPLATE.voScript}
+                  className="w-full px-3 py-2 rounded-lg bg-[#09111E] border border-white/15 text-slate-200 focus:outline-none focus:border-sky-400"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                <label className="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={outroTemplate.applyToVideo1}
+                    onChange={(e) =>
+                      updateOutroTemplate({ applyToVideo1: e.target.checked })
+                    }
+                    className="rounded border-white/20 bg-[#09111E] text-amber-400 focus:ring-amber-400"
+                  />
+                  Gunakan penutup template ini juga di Animasi #1
+                </label>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const targetChapter: ProgrammingChapterMode =
+                      storyPreset === 'ai-dicoding' ||
+                      storyPreset === 'ai-hallucination'
+                        ? 'workflow'
+                        : 'cta';
+                    const voText =
+                      outroTemplate.voScript.trim() ||
+                      DEFAULT_OUTRO_TEMPLATE.voScript;
+                    setScriptsByPreset((prev) => ({
+                      ...prev,
+                      [storyPreset]: {
+                        ...prev[storyPreset],
+                        [targetChapter]: voText,
+                      },
+                    }));
+                    setProgChapterMode(targetChapter);
+                    playerRef.current?.seekTo(0);
+                    try {
+                      setGeneratingProgress(
+                        'Membuat suara VO penutup template...'
+                      );
+                      await generateSingleChapterDubbing(
+                        targetChapter,
+                        storyPreset
+                      );
+                      setDubbingSourceMode('ai');
+                      toast.success(
+                        'VO Penutup Diperbarui',
+                        'Naskah dan audio voice over penutup berhasil disinkronkan ke video.'
+                      );
+                    } catch (err: unknown) {
+                      toast.error(
+                        'Gagal Membuat Audio VO Baru',
+                        err instanceof Error
+                          ? err.message
+                          : 'Naskah tersimpan, namun audio gagal dibuat.'
+                      );
+                    } finally {
+                      setGeneratingProgress(null);
+                    }
+                  }}
+                  disabled={Boolean(generatingProgress)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  Terapkan &amp; Buat Suara VO Penutup
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

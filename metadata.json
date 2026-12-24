@@ -1,0 +1,8 @@
+{
+  "name": "Remix MotionFlow AI Architect",
+  "description": "Analyze video styles and auto-configure your creative stack and workflows for precise, rhythm-synced AI animation production.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
