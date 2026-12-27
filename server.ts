@@ -147,8 +147,9 @@ function prepareExpressiveIndonesianTtsText(rawText: string): string {
   return rawText
     .trim()
     .replace(/\bPRD\.md\b/gi, 'PRD dot md')
-    .replace(/\s*[—–]\s*/g, ', <breath> ')
-    .replace(/\s*(\.{3}|…)\s*/g, ', <breath> ')
+    .replace(/#\s*(\d+)/g, '$1')
+    .replace(/\s*[—–]\s*/g, ', ')
+    .replace(/\s*(\.{3}|…)\s*/g, ', ')
     .replace(/(\d+)\s*[×xX]\b/g, '$1 kali')
     .replace(/\s*×\s*/g, ' bareng ')
     .replace(/\s*&\s*/g, ' dan ')

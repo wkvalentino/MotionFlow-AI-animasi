@@ -239,58 +239,45 @@ const AI_RTF_PROMPT_SFX_CUES: Record<string, SfxCueItem[]> = {
 
 const AI_VIBE_CODING_SFX_CUES: Record<string, SfxCueItem[]> = {
   hook: [
-    { offsetSec: 0.35, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 1.75, src: SFX_CHIME_REVEAL_URL, volume: 0.26, durationFrames: 42 },
-    { offsetSec: 3.55, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 4.9, src: SFX_IMPACT_BOOM_URL, volume: 0.32, durationFrames: 28 },
+    { offsetSec: 0.2, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 2.1, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 44 },
   ],
   problem: [
-    { offsetSec: 0.15, src: SFX_CLICK_TAP_URL, volume: 0.24, durationFrames: 22 },
-    { offsetSec: 1.55, src: SFX_GLITCH_OOPS_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 2.25, src: SFX_GLITCH_OOPS_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 3.0, src: SFX_GLITCH_OOPS_URL, volume: 0.24, durationFrames: 22 },
-    { offsetSec: 3.75, src: SFX_GLITCH_OOPS_URL, volume: 0.24, durationFrames: 22 },
-    { offsetSec: 4.4, src: SFX_IMPACT_BOOM_URL, volume: 0.3, durationFrames: 28 },
+    { offsetSec: 0.65, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 1.65, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 4.1, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 44 },
+    { offsetSec: 4.8, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 5.7, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 6.6, src: SFX_POP_SPARK_URL, volume: 0.24 },
   ],
   vibeSolution: [
-    { offsetSec: 2.05, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 2.7, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 3.3, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 3.85, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 4.45, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 0.6, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 2.3, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 3.3, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 4.5, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 5.5, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
   ],
   vibeClaude: [
-    { offsetSec: 0.85, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 2.55, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 3.55, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 4.55, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 5.25, src: SFX_GLITCH_OOPS_URL, volume: 0.24, durationFrames: 22 },
+    { offsetSec: 1.2, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 3.9, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 7.0, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
   ],
   vibePrd: [
-    { offsetSec: 0.15, src: SFX_CHIME_REVEAL_URL, volume: 0.26, durationFrames: 42 },
-    { offsetSec: 1.15, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 2.25, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 3.4, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 0.7, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 2.8, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
   ],
   vibeCursor: [
-    { offsetSec: 1.85, src: SFX_CLICK_TAP_URL, volume: 0.24, durationFrames: 22 },
-    { offsetSec: 2.65, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 3.9, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 5.1, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+    { offsetSec: 0.3, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 2.35, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 3.4, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 4.6, src: SFX_POP_SPARK_URL, volume: 0.26 },
   ],
   vibeResult: [
-    { offsetSec: 0.7, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 1.6, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 2.5, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 3.3, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+    { offsetSec: 2.75, src: SFX_CLICK_TAP_URL, volume: 0.26, durationFrames: 22 },
+    { offsetSec: 3.45, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 48 },
   ],
   cta: [
-    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 0.45, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 0.75, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 1.05, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 1.9, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 50 },
-    { offsetSec: 3.6, src: SFX_POP_SPARK_URL, volume: 0.28 },
+    { offsetSec: 0.35, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 54 },
   ],
 };
 
@@ -339,9 +326,9 @@ const AI_RESEARCH_TOOLS_SFX_CUES: Record<string, SfxCueItem[]> = {
     { offsetSec: 2.85, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 46 },
   ],
   cta: [
-    { offsetSec: 0.25, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 1.7, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 46 },
-    { offsetSec: 3.4, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 0.18, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 1.1, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 46 },
+    { offsetSec: 2.1, src: SFX_POP_SPARK_URL, volume: 0.26 },
   ],
 };
 
@@ -1010,187 +997,154 @@ export const AI_VIBE_CODING_CHAPTERS: ProgrammingChapterDef[] = [
   {
     id: 'hook',
     index: '01',
-    label: 'Hook: Apa Itu Vibe Coding?',
+    label: 'Hook: Pernah Denger Vibe Coding?',
     startSec: 0,
-    endSec: 6.0,
-    timeRange: '00:00 – 00:06',
+    endSec: 9.26,
+    timeRange: '00:00 – 00:09',
     voScript:
-      'Kamu tau nggak sih vibe coding? Itu lho, bikin aplikasi cukup pakai bahasa sehari-hari—AI yang nulis kodenya! Tapi hati-hati jebakannya.',
-    expression: 'thinking',
+      'Eh, pernah denger vibe coding nggak? Singkatnya, kamu bisa bikin website sendiri cukup pakai bahasa sehari-hari. Nggak perlu jago hafalin kode dulu kok.',
+    expression: 'shocked',
   },
   {
     id: 'problem',
     index: '02',
-    label: 'Masalah: AI Nebak Logika',
-    startSec: 6.0,
-    endSec: 11.55,
-    timeRange: '00:06 – 00:12',
+    label: 'Langkah 1: Konsep & PRD.md',
+    startSec: 9.26,
+    endSec: 21.78,
+    timeRange: '00:09 – 00:22',
     voScript:
-      'Soalnya kalau kamu langsung lempar prompt pendek, AI cuma nebak logika di kepalamu—ujungnya fitur tabrakan, dan benerin satu bug malah ngerusak fitur lain!',
+      'Pertama, ngobrol santai dulu sama Claude atau ChatGPT buat matengin idemu. Kalau udah kebayang, minta mereka rangkumin jadi satu catatan panduan namanya PRD.md.',
     expression: 'thinking',
   },
   {
     id: 'vibeSolution',
     index: '03',
-    label: '1. Kunci Alur User',
-    startSec: 11.55,
-    endSec: 17.18,
-    timeRange: '00:12 – 00:17',
+    label: 'Langkah 2: Desain UI Kilat',
+    startSec: 21.78,
+    endSec: 31.43,
+    timeRange: '00:22 – 00:31',
     voScript:
-      'Langkah pertama, kunci alur pengguna dari awal sampai selesai! Misalnya aplikasi kasir: pilih barang, hitung total, bayar, baru struk keluar—biar AI nggak nebak urutan logika!',
+      'Kedua, kita bikin tampilannya. Masukkan catatan tadi ke Figma atau Google Stitch. Desain website yang rapi langsung kebentuk satu per satu.',
     expression: 'thumbsup',
   },
   {
     id: 'vibeClaude',
     index: '04',
-    label: '2. Data & Batasan',
-    startSec: 17.18,
-    endSec: 24.3,
-    timeRange: '00:17 – 00:24',
+    label: 'Langkah 3: Rakit di AI Editor',
+    startSec: 31.43,
+    endSec: 45.05,
+    timeRange: '00:31 – 00:45',
     voScript:
-      'Langkah kedua, catat struktur data dan batasannya! Contohnya: stok nol dilarang checkout, harga nggak boleh minus. Tanpa aturan ini, fitur kelihatan jadi tapi pas dites langsung rusak!',
+      'Ketiga, baru mulai rakit kodenya di Antigravity atau Cursor. Taruh file PRD.md di samping, terus bilang santai: kerjain fitur pertama dulu ya. Biar hasilnya rapi dan nggak berantakan.',
     expression: 'coding',
   },
   {
     id: 'vibePrd',
     index: '05',
-    label: '3. PRD.md & Rules',
-    startSec: 24.3,
-    endSec: 30.9,
-    timeRange: '00:24 – 00:31',
+    label: 'Langkah 4: Database Supabase',
+    startSec: 45.05,
+    endSec: 53.86,
+    timeRange: '00:45 – 00:54',
     voScript:
-      'Langkah ketiga, bungkus semua alur dan batasan tadi jadi satu cetak biru, PRD.md! Sekalian tulis aturan main AI-nya, kayak tech stack dan larangan ubah file sembarangan.',
+      'Keempat, biar data pengunjung bisa tersimpan, kita sambungin ke Supabase. Tinggal hubungkan, dan database kamu langsung siap dipakai.',
     expression: 'coding',
   },
   {
     id: 'vibeCursor',
     index: '06',
-    label: '4. 1 Fitur = 1 Chat',
-    startSec: 30.9,
-    endSec: 37.26,
-    timeRange: '00:31 – 00:37',
+    label: 'Langkah 5: Cek Bug & GitHub',
+    startSec: 53.86,
+    endSec: 62.65,
+    timeRange: '00:54 – 01:03',
     voScript:
-      'Langkah keempat, jangan minta semua sekaligus! Pecah jadi tugas kecil—eksekusi satu fitur per satu chat, langsung tes jalan atau nggak, baru lanjut fitur berikutnya.',
+      'Kelima, coba cek dulu tampilan HP dan semua tombolnya. Kalau udah aman dan nggak ada error, simpan semua filenya ke GitHub biar ada cadangan.',
     expression: 'coding',
   },
   {
     id: 'vibeResult',
     index: '07',
-    label: 'Hasil: Nol Misfungsi',
-    startSec: 37.26,
-    endSec: 43.13,
-    timeRange: '00:37 – 00:43',
+    label: 'Langkah 6: Deploy Live Vercel',
+    startSec: 62.65,
+    endSec: 71.2,
+    timeRange: '01:03 – 01:11',
     voScript:
-      'Hasilnya? Kode bersih, nol misfungsi, kalau pun ada bug langsung ketahuan titik salahnya—dan kamu nggak buang waktu muter-muter benerin error!',
+      'Terakhir, tinggal tayangin pakai Vercel. Klik tombol Deploy sekali, dan link website kamu langsung aktif dan bisa dibuka siapa aja.',
     expression: 'celebrate',
   },
   {
     id: 'cta',
     index: '08',
-    label: 'Save & Komen PRD',
-    startSec: 43.13,
-    endSec: 49.86,
-    timeRange: '00:43 – 00:50',
+    label: 'Penutup: Selamat Website Live!',
+    startSec: 71.2,
+    endSec: 79.56,
+    timeRange: '01:11 – 01:20',
     voScript:
-      'Save video ini biar proyek vibe coding berikutnya bebas error! Komen "PRD" di bawah kalau mau template ceklis plus prompt-nya!',
-    expression: 'thumbsup',
+      'Selamat! Sekarang kamu sudah bisa membuat website sendiri dari nol sampai live. Save video ini biar nggak lupa langkahnya!',
+    expression: 'celebrate',
   },
 ];
 
-export const TOTAL_AI_VIBE_CODING_DURATION_SEC = 49.86;
+export const TOTAL_AI_VIBE_CODING_DURATION_SEC = 79.56;
 
 export const AI_RESEARCH_TOOLS_CHAPTERS: ProgrammingChapterDef[] = [
   {
     id: 'hook',
     index: '01',
-    label: 'Hook: Jangan Asal Cari Jurnal',
+    label: 'Hook: Hati-Hati Cari Jurnal',
     startSec: 0,
-    endSec: 6.0,
-    timeRange: '00:00 – 00:06',
+    endSec: 7.11,
+    timeRange: '00:00 – 00:07',
     voScript:
-      'Jangan asal cari jurnal pakai AI biasa! Bisa-bisa sitasimu fiktif—pakai tiga tools khusus riset ini.',
+      'Mau cari jurnal tapi masih pakai AI biasa? Hati-hati, kadang sumbernya suka dikarang lho. Mending coba tiga tools khusus riset ini.',
     expression: 'shocked',
   },
   {
     id: 'resPerplexity',
     index: '02',
-    label: '1. Perplexity (Freemium)',
-    startSec: 6.0,
-    endSec: 15.0,
-    timeRange: '00:06 – 00:15',
+    label: '1. Perplexity (Riset Awal)',
+    startSec: 7.11,
+    endSec: 17.44,
+    timeRange: '00:07 – 00:17',
     voScript:
-      'Pertama, Perplexity. Cocok buat riset awal karena setiap jawabannya lengkap sama link sumber asli. Statusnya freemium—dasar gratis, Pro opsional.',
+      'Pertama, Perplexity. Enak banget buat nyari gambaran awal, karena selalu ada link sumber asli. Versi dasarnya gratis kok.',
     expression: 'coding',
   },
   {
     id: 'resNotebook',
     index: '03',
-    label: '2. Elicit (Freemium)',
-    startSec: 15.0,
-    endSec: 25.0,
-    timeRange: '00:15 – 00:25',
+    label: '2. Elicit (Paper Asli)',
+    startSec: 17.44,
+    endSec: 27.19,
+    timeRange: '00:17 – 00:27',
     voScript:
-      'Kedua, Elicit. Dia langsung ngumpulin paper akademik asli lalu merapikannya jadi tabel judul jurnal, metode, dan temuan. Basic-nya gratis!',
+      'Kedua, Elicit. Dia ngumpulin paper asli jadi tabel rapi berisi judul, metode, dan temuannya. Paket basic-nya gratis.',
     expression: 'thumbsup',
   },
   {
     id: 'resChatgpt',
     index: '04',
-    label: '3. Consensus (Freemium)',
-    startSec: 25.0,
-    endSec: 34.0,
-    timeRange: '00:25 – 00:34',
+    label: '3. Consensus (Cek Fakta)',
+    startSec: 27.19,
+    endSec: 37.57,
+    timeRange: '00:27 – 00:38',
     voScript:
-      'Ketiga, Consensus. Tinggal tanya pertanyaan riset, langsung muncul persentase bukti dari jurnal ilmiah—misalnya YES 82 persen! Gratis terbatas.',
-    expression: 'celebrate',
-  },
-  {
-    id: 'resClaude',
-    index: '05',
-    label: 'Alur Pemakaian',
-    startSec: 34.0,
-    endSec: 42.0,
-    timeRange: '00:34 – 00:42',
-    voScript:
-      'Alur pakainya gampang: cari ide awal di Perplexity, kumpulin jurnalnya di Elicit, lalu cek fakta ilmiahnya pakai Consensus!',
-    expression: 'thinking',
-  },
-  {
-    id: 'resPrd',
-    index: '06',
-    label: 'Etika Akademik',
-    startSec: 42.0,
-    endSec: 49.0,
-    timeRange: '00:42 – 00:49',
-    voScript:
-      'Ingat etika akademik: selalu buka PDF aslinya buat verifikasi, lalu tulis ulang pakai bahasamu sendiri—jangan asal copy-paste.',
-    expression: 'thumbsup',
-  },
-  {
-    id: 'resRecap',
-    index: '07',
-    label: 'Rekap Cepat',
-    startSec: 49.0,
-    endSec: 55.0,
-    timeRange: '00:49 – 00:55',
-    voScript:
-      'Rekap cepatnya: Perplexity buat riset awal, Elicit buat paper asli, Consensus buat cek fakta—semuanya freemium!',
+      'Ketiga, Consensus. Tinggal tanya, langsung muncul persen jurnal yang setuju—misalnya delapan puluh dua persen. Gratis dicoba juga.',
     expression: 'celebrate',
   },
   {
     id: 'cta',
-    index: '08',
-    label: 'Komen "JURNAL" & Save',
-    startSec: 55.0,
-    endSec: 62.0,
-    timeRange: '00:55 – 01:02',
+    index: '05',
+    label: 'Save & Follow',
+    startSec: 37.57,
+    endSec: 42.57,
+    timeRange: '00:38 – 00:43',
     voScript:
-      'Komen "JURNAL" dan tulis topik skripsimu biar aku bantu carikan! Jangan lupa simpan video ini sebelum riset lagi.',
+      'Biar nggak lupa pas ngerjain tugas atau skripsi, langsung save dan follow ya!',
     expression: 'thumbsup',
   },
 ];
 
-export const TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC = 62.0;
+export const TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC = 42.57;
 
 export const EDITOR_BATTLE_CHAPTERS: ProgrammingChapterDef[] = [
   {
@@ -1399,13 +1353,11 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
       return chapterElapsedSec < 4.2 ? 'shocked' : 'thinking';
     }
     if (storyPreset === 'ai-vibe-coding' && activeChapter?.id === 'hook') {
-      return chapterElapsedSec < 1.75
-        ? 'thinking'
-        : chapterElapsedSec < 3.55
-          ? 'coding'
-          : chapterElapsedSec < 4.9
-            ? 'celebrate'
-            : 'shocked';
+      return chapterElapsedSec < 2.1
+        ? 'shocked'
+        : chapterElapsedSec < 3.6
+          ? 'thinking'
+          : 'celebrate';
     }
     if (storyPreset === 'ai-research-tools' && activeChapter?.id === 'hook') {
       return chapterElapsedSec < 3.1 ? 'shocked' : 'thinking';

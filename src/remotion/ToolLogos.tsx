@@ -354,3 +354,166 @@ export const AntigravityLogo: React.FC<LogoProps> = ({ size = 44 }) => (
     />
   </div>
 );
+
+/* v0 by Vercel: exact official geometric v0 vector mark */
+export const V0Logo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#0A0A0A',
+      border: '2px solid #52525B',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <svg width={size * 0.72} height={size * 0.72} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M14.066 6.028v2.22h5.729q.075-.001.148.005l-5.853 5.752a2 2 0 0 1-.024-.309V8.247h-2.353v5.45c0 2.322 1.935 4.222 4.258 4.222h5.675v-2.22h-5.675q-.03 0-.059-.003l5.729-5.629q.006.082.006.166v5.465H24v-5.465a4.204 4.204 0 0 0-4.205-4.205zM0 8.245l8.28 9.266c.839.94 2.396.346 2.396-.914V8.245H8.19v5.44l-4.86-5.44Z"
+        fill="#FFFFFF"
+      />
+    </svg>
+  </div>
+);
+
+/* Lovable: exact official gradient heart icon from lovable.dev */
+export const LovableLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#141418',
+      border: '2px solid #F472B6',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <img
+      src={resolveLogoSrc('/assets/logos/lovable.svg')}
+      alt="Lovable"
+      style={{ width: size * 0.68, height: size * 0.68, objectFit: 'contain' }}
+    />
+  </div>
+);
+
+/* Supabase: exact official emerald lightning mark */
+export const SupabaseLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#0E1F1A',
+      border: '2px solid #3ECF8E',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <svg width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"
+        fill="#3ECF8E"
+      />
+    </svg>
+  </div>
+);
+
+/* GitHub: exact official Octocat mark */
+export const GithubLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#161B22',
+      border: '2px solid #8B949E',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <svg width={size * 0.66} height={size * 0.66} viewBox="0 0 24 24" fill="none">
+      <path
+        d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+        fill="#FFFFFF"
+      />
+    </svg>
+  </div>
+);
+
+/* Vercel: exact official triangle mark */
+export const VercelLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#000000',
+      border: '2px solid #FFFFFF',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24" fill="none">
+      <path d="m12 1.608 12 20.784H0Z" fill="#FFFFFF" />
+    </svg>
+  </div>
+);
+
+/* Figma: exact official 5-color vector icon */
+export const FigmaLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: Math.round(size * 0.24),
+      backgroundColor: '#1E1E1E',
+      border: '2px solid #A259FF',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <img
+      src={resolveLogoSrc('/assets/logos/figma.svg')}
+      alt="Figma"
+      style={{ width: size * 0.68, height: size * 0.68, objectFit: 'contain' }}
+    />
+  </div>
+);
+
+/* Google Stitch: exact official icon from stitch.withgoogle.com */
+export const StitchLogo: React.FC<LogoProps> = ({ size = 44 }) => (
+  <div
+    style={{
+      width: size,
+      height: size,
+      borderRadius: '50%',
+      overflow: 'hidden',
+      backgroundColor: '#0B0F19',
+      border: '2px solid #38BDF8',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    }}
+  >
+    <img
+      src={resolveLogoSrc('/assets/logos/stitch.png')}
+      alt="Google Stitch"
+      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+    />
+  </div>
+);

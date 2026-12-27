@@ -261,16 +261,14 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
     const savedVibe = parsed['ai-vibe-coding'] || {};
     const isOldVibeScript =
       !savedVibe.hook ||
-      !savedVibe.hook.includes('Kamu tau nggak sih vibe coding') ||
-      !savedVibe.cta ||
-      savedVibe.cta.includes('Part 2');
+      !savedVibe.hook.includes('pernah denger vibe coding');
 
     const savedResearch = parsed['ai-research-tools'] || {};
     const isOldResearchScript =
       !savedResearch.hook ||
-      !savedResearch.hook.includes('Jangan asal cari jurnal') ||
-      !savedResearch.resNotebook ||
-      !savedResearch.resNotebook.includes('Elicit');
+      !savedResearch.hook.includes('kadang sumbernya suka dikarang') ||
+      !savedResearch.cta ||
+      !savedResearch.cta.includes('save dan follow');
 
     return {
       programming: isOldProgrammingScript
@@ -326,11 +324,11 @@ const CHAPTER_EXPRESSIVE_CUES: Record<string, string> = {
   styling: 'Upbeat level-up enthusiasm, lively smile and brisk clear delivery highlighting speed and clean results',
   workflow: 'Fast energetic momentum, crisp punch on each tool, playful sharp warning on the contrast line',
   cta: 'Warm, inspiring, celebratory closing crescendo with crisp friendly call-to-action',
-  vibeSolution: 'Confident energetic tech mentor counting step one cleanly, crisp rhythmic cadence listing pilih barang, hitung total, bayar, baru struk keluar',
-  vibeClaude: 'Practical sharp mentor vibe, crisp emphasis on stok nol dilarang checkout and harga nggak boleh minus, expressive warning on pas dites langsung rusak',
-  vibePrd: 'Satisfied decisive cadence highlighting PRD.md as the master blueprint, lively crisp tone on aturan main AI and larangan ubah file sembarangan',
-  vibeCursor: 'Focused high-momentum action tone, strong contrast on jangan minta semua sekaligus!, punchy rhythmic delivery on satu fitur per satu chat and langsung tes',
-  vibeResult: 'Curious rising question Hasilnya?, then relieved triumphant upbeat finish on kode bersih, nol misfungsi and nggak buang waktu',
+  vibeSolution: 'Bright upbeat tech creator tone introducing Figma and Google Stitch cleanly, energetic cadence on tampilan website responsif langsung kebentuk blok demi blok',
+  vibeClaude: 'Focused hands-on builder vibe mentioning Antigravity and Cursor, crisp emphasis on Kerjakan Fitur #1 saja and sampai seratus persen',
+  vibePrd: 'Clear confident rhythm highlighting Supabase database connection, smooth rising finish on Database Ready',
+  vibeCursor: 'Crisp reassuring verification pace emphasizing nol error, then quick celebratory snap on simpan seluruh foldernya ke GitHub',
+  vibeResult: 'Excited launch countdown energy, tactile emphasis on klik tombol Deploy, bright joyful lift on langsung aktif dan bisa dibuka siapa saja',
   resPerplexity: 'Upbeat tech mentor rhythm, crisp emphasis on Perplexity and link sumber asli, warm reassuring tone on freemium',
   resNotebook: 'Engaging academic discovery tone, clear cadence ticking off judul jurnal, metode, dan temuan, bright punch on basic gratis!',
   resChatgpt: 'Energetic reveal tone building excitement to YES 82 persen!, reassuring crisp note on gratis terbatas',
@@ -698,57 +696,93 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       },
     },
     'ai-vibe-coding': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-vibecoding-v3-ch01.mp3',
+        base64Wav: '',
+        durationSec: 8.86,
+        sourceText: AI_VIBE_CODING_CHAPTERS[0].voScript,
+      },
       problem: {
         chapterId: 'problem',
-        audioUrl: '/assets/clip-vibecoding-ch02.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch02.mp3',
         base64Wav: '',
-        durationSec: 5.43,
+        durationSec: 12.12,
         sourceText: AI_VIBE_CODING_CHAPTERS[1].voScript,
       },
       vibeSolution: {
         chapterId: 'vibeSolution',
-        audioUrl: '/assets/clip-vibecoding-ch03.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch03.mp3',
         base64Wav: '',
-        durationSec: 5.51,
+        durationSec: 9.25,
         sourceText: AI_VIBE_CODING_CHAPTERS[2].voScript,
       },
       vibeClaude: {
         chapterId: 'vibeClaude',
-        audioUrl: '/assets/clip-vibecoding-ch04.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch04.mp3',
         base64Wav: '',
-        durationSec: 7.0,
+        durationSec: 13.22,
         sourceText: AI_VIBE_CODING_CHAPTERS[3].voScript,
       },
       vibePrd: {
         chapterId: 'vibePrd',
-        audioUrl: '/assets/clip-vibecoding-ch05.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch05.mp3',
         base64Wav: '',
-        durationSec: 6.48,
+        durationSec: 8.41,
         sourceText: AI_VIBE_CODING_CHAPTERS[4].voScript,
       },
       vibeCursor: {
         chapterId: 'vibeCursor',
-        audioUrl: '/assets/clip-vibecoding-ch06.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch06.mp3',
         base64Wav: '',
-        durationSec: 6.24,
+        durationSec: 8.39,
         sourceText: AI_VIBE_CODING_CHAPTERS[5].voScript,
       },
       vibeResult: {
         chapterId: 'vibeResult',
-        audioUrl: '/assets/clip-vibecoding-ch07.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch07.mp3',
         base64Wav: '',
-        durationSec: 5.75,
+        durationSec: 8.15,
         sourceText: AI_VIBE_CODING_CHAPTERS[6].voScript,
       },
       cta: {
         chapterId: 'cta',
-        audioUrl: '/assets/clip-vibecoding-ch08.mp3',
+        audioUrl: '/assets/clip-vibecoding-v3-ch08.mp3',
         base64Wav: '',
-        durationSec: 6.48,
+        durationSec: 7.76,
         sourceText: AI_VIBE_CODING_CHAPTERS[7].voScript,
       },
     },
-    'ai-research-tools': {},
+    'ai-research-tools': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-airesearch-v3-ch01.mp3',
+        base64Wav: '',
+        durationSec: 6.71,
+        sourceText: AI_RESEARCH_TOOLS_CHAPTERS[0].voScript,
+      },
+      resPerplexity: {
+        chapterId: 'resPerplexity',
+        audioUrl: '/assets/clip-airesearch-v3-ch02.mp3',
+        base64Wav: '',
+        durationSec: 9.93,
+        sourceText: AI_RESEARCH_TOOLS_CHAPTERS[1].voScript,
+      },
+      resNotebook: {
+        chapterId: 'resNotebook',
+        audioUrl: '/assets/clip-airesearch-v3-ch03.mp3',
+        base64Wav: '',
+        durationSec: 9.35,
+        sourceText: AI_RESEARCH_TOOLS_CHAPTERS[2].voScript,
+      },
+      resChatgpt: {
+        chapterId: 'resChatgpt',
+        audioUrl: '/assets/clip-airesearch-v3-ch04.mp3',
+        base64Wav: '',
+        durationSec: 9.98,
+        sourceText: AI_RESEARCH_TOOLS_CHAPTERS[3].voScript,
+      },
+    },
     'editor-vs-agent': {},
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
@@ -795,11 +829,11 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     },
     'ai-vibe-coding': {
       url: null,
-      label: '7/8 klip VO AI siap · Hook baru menunggu generate ulang',
+      label: '8/8 klip VO santai & tanpa terpotong (Puck · 80d)',
     },
     'ai-research-tools': {
       url: null,
-      label: 'Naskah 8 babak baru siap · Menunggu generate VO AI',
+      label: '5 babak padat (43d) · 4/5 klip VO siap · Babak 5 Save & Follow siap di-generate ulang',
     },
     'editor-vs-agent': {
       url: null,
@@ -953,10 +987,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setBpm(120);
       setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
     } else if (target === 'ai-vibe-coding') {
-      setProgTopText('PRA-VIBE CODING · ANTI MISFUNGSI');
-      setProgMainText('4 LANGKAH SEBELUM');
-      setProgAccentWord('VIBE CODING!');
-      setProgTerminalCmd('Alur · Batasan · PRD.md · 1 Fitur/Chat');
+      setProgTopText('VIBE CODING · IDE KE LIVE');
+      setProgMainText('APAKAH KAMU TAHU');
+      setProgAccentWord('VIBE CODING?');
+      setProgTerminalCmd('Claude · ChatGPT · Figma · Stitch · Antigravity · Cursor · Supabase · GitHub · Vercel');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
       setShowBeatHud(false);
       setShowSubtitles(false);
@@ -1149,9 +1183,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       const pause = clip
         ? isCompactSeries
           ? idx === baseChaptersList.length - 1
-            ? 0.25
-            : storyPreset === 'ai-vibe-coding'
-              ? 0.12
+            ? 0.6
+            : storyPreset === 'ai-vibe-coding' ||
+                storyPreset === 'ai-research-tools'
+              ? 0.4
               : 0.1
           : idx === baseChaptersList.length - 1
             ? 0.9
@@ -2506,9 +2541,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                       : storyPreset === 'ai-rtf-prompt'
                         ? 'Animasi Video #6: Rumus Prompt R-T-F (43 Detik)'
                         : storyPreset === 'ai-vibe-coding'
-                          ? 'Animasi Video #7: Kenalan Vibe Coding & 4 Langkah Anti-Error (50 Detik)'
+                          ? 'Animasi Video #7: Roadmap Vibe Coding dari Ide ke Website Live (80 Detik)'
                           : storyPreset === 'ai-research-tools'
-                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (62 Detik)'
+                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (43 Detik · Padat)'
                             : storyPreset === 'editor-vs-agent'
                               ? 'Animasi Video #9: Editor Jadul vs AI Agent (40 Detik · Loop)'
                               : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
@@ -2593,7 +2628,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            7. Pra-Vibe Coding
+            7. Vibe Coding
           </button>
           <button
             type="button"
@@ -3049,9 +3084,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             : storyPreset === 'ai-rtf-prompt'
                               ? 'Versi padat 6 babak dengan hook STOP penahan scroll (R Role, T Task, F Format, Bonus Kritik Diri, Komen PROMPT). 6 klip VO AI siap pakai dengan gaya Puck terkunci.'
                               : storyPreset === 'ai-vibe-coding'
-                                ? 'Alur 8 babak mandiri (50 detik, sinkron durasi MP3 asli): Hook "Kamu tau nggak vibe coding?" + Penjelasan Visual, Domino Misfungsi, 4 Langkah Wajib (User Flow, Data & Batasan, PRD.md + AI Rules, 1 Fitur = 1 Chat), Hasil Nol Misfungsi, Save & Komen "PRD".'
+                                ? 'Alur 8 babak (80 detik · Dark Blueprint · Storytelling Santai · 8/8 VO tanpa terpotong): Hook Vibe Coding, Konsep & PRD.md (Claude & ChatGPT), Desain UI (Figma & Google Stitch), AI Editor (Antigravity & Cursor), Database Supabase, Cek Bug & GitHub, Deploy Vercel, hingga Penutup Emas "SELAMAT!".'
                                 : storyPreset === 'ai-research-tools'
-                                  ? 'Alur 8 babak (62 detik): Hook Jangan Asal Cari Jurnal (FIKTIF wipe → 3 slot), Perplexity, Elicit (tabel 3 kolom), Consensus (YES 82%), Alur Pemakaian, Etika Akademik (PDF Verified + Tulis Ulang), Rekap Cepat, Save & Komen "JURNAL".'
+                                  ? 'Alur padat 5 babak (43 detik · mudah ditonton ulang): Hook Hati-Hati Cari Jurnal, Perplexity, Elicit (tabel 3 kolom), Consensus (YES 82%), lalu Ringkasan 3 Tools + Save & Follow.'
                                   : storyPreset === 'editor-vs-agent'
                                     ? 'Alur 6 babak (40 detik · seamless loop): Hook Split Petir (JADUL vs AI AGENT), Kubu Jadul Tools (VS Code, Sublime Text, Vim · 100% GRATIS & RINGAN), Plus-Minus Jadul (Logika Tajam → Lama), AI Agent Tools (Cursor, Windsurf, Kiro, Antigravity · FREEMIUM), Plus-Minus Agent (4 file panah → Glitch RAWAN BUG), Punchline OVERPOWER + Flash Loop.'
                                     : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}

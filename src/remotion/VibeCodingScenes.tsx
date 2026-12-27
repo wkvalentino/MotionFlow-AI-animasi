@@ -8,1855 +8,1238 @@ import {
 } from 'remotion';
 
 import {
+  AntigravityLogo,
+  ChatGptLogo,
+  ClaudeLogo,
   CursorLogo,
+  FigmaLogo,
+  GithubLogo,
   PrdDocLogo,
+  StitchLogo,
+  SupabaseLogo,
+  VercelLogo,
 } from './ToolLogos';
 
 /* ------------------------------------------------------------------
- * Adegan Khusus Animasi Video #7 (Standalone):
- * 4 Langkah Wajib Sebelum Vibe Coding Supaya Bebas Error & Misfungsi
+ * Adegan Khusus Animasi Video #7:
+ * Vibe Coding — Dari Ide ke Website Live (8 Babak · 60 Detik)
+ * Master Style: #0B0F19 navy-black blueprint, #38BDF8 cyan grid,
+ * #22C55E neon green success/live/deploy, #FACC15 warm gold (Scene 8 only)
  * Area aman visual: padding top 130px, bottom 500px (ruang Maskot & Takarir)
  * ------------------------------------------------------------------ */
 
-const PRE_VIBE_STEPS = [
-  { key: '01', label: 'ALUR', sub: 'User Flow', color: '#38BDF8' },
-  { key: '02', label: 'BATASAN', sub: 'Data & Edge', color: '#F59E0B' },
-  { key: '03', label: 'PRD.md', sub: 'Cetak Biru', color: '#34D399' },
-  { key: '04', label: '1 FITUR', sub: 'Chat & Tes', color: '#A78BFA' },
-] as const;
+const BlueprintBackdrop: React.FC<{ gold?: boolean }> = ({ gold = false }) => (
+  <AbsoluteFill
+    style={{
+      background: gold
+        ? 'radial-gradient(circle at 50% 40%, rgba(250, 204, 21, 0.22) 0%, #0B0F19 66%)'
+        : 'radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14) 0%, #0B0F19 68%)',
+      backgroundImage: gold
+        ? 'linear-gradient(rgba(250, 204, 21, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(250, 204, 21, 0.08) 1px, transparent 1px)'
+        : 'linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px)',
+      backgroundSize: '64px 64px',
+      pointerEvents: 'none',
+    }}
+  />
+);
 
-const PreVibeProgressBar: React.FC<{
-  activeIndex: number; // 0..3
-  beatPulse: number;
-}> = ({ activeIndex, beatPulse }) => {
-  return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: 10,
-        width: '100%',
-        maxWidth: 940,
-        marginBottom: 22,
-        padding: 10,
-        borderRadius: 20,
-        backgroundColor: 'rgba(15, 23, 42, 0.94)',
-        border: '1.5px solid rgba(148, 163, 184, 0.24)',
-        boxShadow: '0 14px 36px rgba(0,0,0,0.45)',
-      }}
-    >
-      {PRE_VIBE_STEPS.map((item, idx) => {
-        const isLit = idx === activeIndex;
-        const isDone = idx < activeIndex;
-        return (
-          <div
-            key={item.key}
-            style={{
-              padding: '10px 10px',
-              borderRadius: 14,
-              backgroundColor: isLit
-                ? `${item.color}24`
-                : isDone
-                  ? 'rgba(52, 211, 153, 0.12)'
-                  : 'rgba(9, 17, 30, 0.78)',
-              border: `2px solid ${
-                isLit
-                  ? item.color
-                  : isDone
-                    ? 'rgba(52, 211, 153, 0.45)'
-                    : 'rgba(148,163,184,0.14)'
-              }`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 10,
-              transform: `scale(${isLit ? 1 + beatPulse * 0.035 : 0.97})`,
-              boxShadow: isLit ? `0 0 22px ${item.color}40` : 'none',
-            }}
-          >
-            <div
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: 10,
-                backgroundColor: isLit
-                  ? item.color
-                  : isDone
-                    ? '#34D399'
-                    : 'rgba(30, 41, 59, 0.9)',
-                color: isLit || isDone ? '#091322' : '#64748B',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 18,
-                fontWeight: 900,
-                flexShrink: 0,
-              }}
-            >
-              {isDone ? '✓' : item.key}
-            </div>
-            <div style={{ textAlign: 'left', minWidth: 0 }}>
-              <div
-                style={{
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 18,
-                  fontWeight: 900,
-                  lineHeight: 1.05,
-                  color: isLit ? item.color : isDone ? '#34D399' : '#64748B',
-                }}
-              >
-                {item.label}
-              </div>
-              <div
-                style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: isLit ? '#F8FAFC' : '#64748B',
-                  marginTop: 2,
-                }}
-              >
-                {item.sub}
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-};
+const StepChip: React.FC<{ text: string; color?: string }> = ({
+  text,
+  color = '#38BDF8',
+}) => (
+  <div
+    style={{
+      display: 'inline-block',
+      padding: '8px 20px',
+      borderRadius: 999,
+      backgroundColor: `${color}1C`,
+      border: `2px solid ${color}`,
+      fontFamily: 'JetBrains Mono, monospace',
+      fontSize: 19,
+      fontWeight: 900,
+      color,
+      letterSpacing: '0.09em',
+      marginBottom: 14,
+    }}
+  >
+    {text}
+  </div>
+);
 
-/* ---------- BABAK 01: HOOK — KAMU TAU NGGAK VIBE CODING? + PENJELASAN + JEBAKAN (6.00s) ---------- */
+/* ---------- SCENE 1: HOOK (0:00–0:06 · 6.0s) ---------- */
 export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const isQuestionPhase = sec < 1.75;
-  const showAiOutput = sec >= 3.55;
-  const showCaution = sec >= 4.9;
-
-  const qPop = spring({
+  const titlePop = spring({
     frame,
     fps,
-    config: { damping: 10, stiffness: 280, mass: 0.56 },
-  });
-  const badgePop = spring({
-    frame: Math.max(0, frame - Math.round(0.35 * fps)),
-    fps,
-    config: { damping: 9, stiffness: 300, mass: 0.5 },
-  });
-  const explainPop = spring({
-    frame: Math.max(0, frame - Math.round(1.75 * fps)),
-    fps,
-    config: { damping: 11, stiffness: 270, mass: 0.58 },
-  });
-  const aiPop = spring({
-    frame: Math.max(0, frame - Math.round(3.55 * fps)),
-    fps,
-    config: { damping: 10, stiffness: 290, mass: 0.54 },
-  });
-  const cautionPop = spring({
-    frame: Math.max(0, frame - Math.round(4.9 * fps)),
-    fps,
-    config: { damping: 9, stiffness: 310, mass: 0.54 },
+    config: { damping: 12, stiffness: 220, mass: 0.65 },
   });
 
-  const humanPrompt = 'Buatin app kasir buat toko kopiku!';
-  const typedLen = Math.min(
-    humanPrompt.length,
-    Math.floor(
-      interpolate(sec, [1.85, 3.25], [0, humanPrompt.length], {
-        extrapolateLeft: 'clamp',
-        extrapolateRight: 'clamp',
-      })
-    )
-  );
-
-  const arrowDraw = interpolate(sec, [3.2, 3.6], [0, 1], {
+  // Smooth camera zoom-in across scene
+  const camZoom = interpolate(sec, [0, 6], [0.96, 1.05], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  const codeLine1 = 'const total = items.reduce((s,i) => s + i.harga, 0);';
-  const codeLine2 = 'function bayar() { cetakStruk(); updateStok(); }';
-  const codeProgress = interpolate(sec, [3.6, 4.7], [0, 1], {
+  // Red messy code lines dissolve 1.6 -> 3.0s, cyan wireframe morphs in 2.1 -> 3.8s
+  const redOpacity = interpolate(sec, [1.6, 3.0], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const wireProgress = interpolate(sec, [2.1, 3.8], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  const shakeX =
-    sec >= 4.9 && sec < 5.25 ? Math.sin(sec * 76) * 9 : 0;
-  const flashOpacity =
-    sec >= 1.72 && sec < 1.94
-      ? interpolate(sec, [1.72, 1.94], [0.2, 0], { extrapolateRight: 'clamp' })
-      : sec >= 4.9 && sec < 5.18
-        ? interpolate(sec, [4.9, 5.18], [0.24, 0], { extrapolateRight: 'clamp' })
-        : 0;
+  const redLines = [
+    'TypeError: Cannot read properties of undefined',
+    'const x = () => { if(err) throw null; } // ???',
+    'SyntaxError: Unexpected token } at line 412',
+    'export default brokenLayout(NaN, NaN);',
+    'FATAL: hydration mismatch in <Header />',
+  ];
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        transform: `translateX(${shakeX}px)`,
-      }}
-    >
-      {flashOpacity > 0 && (
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop />
+      <AbsoluteFill
+        style={{
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: `scale(${camZoom})`,
+        }}
+      >
         <div
           style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: showCaution ? '#F43F5E' : '#38BDF8',
-            opacity: flashOpacity,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-
-      {isQuestionPhase ? (
-        /* FASE 1: PERTANYAAN PEMBUKA (0.00s - 1.75s) */
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 940,
-            borderRadius: 34,
-            overflow: 'hidden',
-            border: '3px solid #38BDF8',
-            backgroundColor: 'rgba(15, 23, 42, 0.96)',
-            boxShadow: '0 28px 70px rgba(56, 189, 248, 0.28)',
-            transform: `scale(${interpolate(qPop, [0, 1], [0.88, 1])})`,
+            textAlign: 'center',
+            marginBottom: 42,
+            transform: `scale(${interpolate(titlePop, [0, 1], [0.82, 1])})`,
           }}
         >
+          <StepChip text="VIBE CODING · ROADMAP 2026" color="#38BDF8" />
           <div
             style={{
-              padding: '22px 34px',
-              background: 'linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%)',
-              borderBottom: '2px solid rgba(255,255,255,0.2)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
+              fontSize: 64,
+              fontWeight: 900,
+              lineHeight: 1.06,
+              color: '#FFFFFF',
+              textShadow: '0 8px 34px rgba(56, 189, 248, 0.35)',
             }}
           >
-            <span
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 22,
-                fontWeight: 900,
-                color: '#E0F2FE',
-                letterSpacing: '0.06em',
-              }}
-            >
-              ❓ TANYA DULU NIH
+            APAKAH KAMU TAHU
+            <span style={{ display: 'block', color: '#38BDF8', marginTop: 6 }}>
+              VIBE CODING?
             </span>
-            <span
-              style={{
-                padding: '6px 14px',
-                borderRadius: 10,
-                backgroundColor: '#FACC15',
-                color: '#091322',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 18,
-                fontWeight: 900,
-              }}
-            >
-              QUICK CHECK
-            </span>
-          </div>
-
-          <div
-            style={{
-              padding: '58px 40px',
-              textAlign: 'center',
-              position: 'relative',
-            }}
-          >
-            <div
-              style={{
-                fontSize: 42,
-                fontWeight: 800,
-                color: '#CBD5E1',
-                marginBottom: 14,
-              }}
-            >
-              Kamu tau nggak sih...
-            </div>
-            <div
-              style={{
-                display: 'inline-block',
-                padding: '18px 34px',
-                borderRadius: 26,
-                backgroundColor: 'rgba(250, 204, 21, 0.14)',
-                border: '3.5px solid #FACC15',
-                boxShadow: '0 0 42px rgba(250, 204, 21, 0.3)',
-                transform: `rotate(-1.5deg) scale(${interpolate(badgePop, [0, 1], [0.76, 1]) * (1 + beatPulse * 0.04)})`,
-              }}
-            >
-              <span
-                style={{
-                  fontSize: 78,
-                  fontWeight: 900,
-                  lineHeight: 1,
-                  color: '#FACC15',
-                  letterSpacing: '0.01em',
-                }}
-              >
-                VIBE CODING?
-              </span>
-            </div>
-            <div
-              style={{
-                marginTop: 34,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '10px 22px',
-                borderRadius: 999,
-                backgroundColor: 'rgba(56, 189, 248, 0.16)',
-                border: '1.5px solid rgba(56, 189, 248, 0.45)',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 21,
-                fontWeight: 800,
-                color: '#BAE6FD',
-              }}
-            >
-              <span>Bukan sekadar ngetik kode biasa</span>
-              <span>→</span>
-            </div>
           </div>
         </div>
-      ) : (
-        /* FASE 2 & 3: PENJELASAN VISUAL (1.75s - 4.90s) + JEBAKAN BRIDGE (4.90s - 6.00s) */
+
+        {/* Morph Stage: Red Messy Code -> Cyan Website Wireframe */}
         <div
           style={{
             position: 'relative',
             width: '100%',
-            maxWidth: 940,
-            borderRadius: 32,
-            overflow: 'hidden',
-            border: `3px solid ${showCaution ? '#F43F5E' : '#34D399'}`,
-            backgroundColor: 'rgba(15, 23, 42, 0.96)',
-            boxShadow: showCaution
-              ? '0 26px 66px rgba(244, 63, 94, 0.34)'
-              : '0 26px 66px rgba(52, 211, 153, 0.24)',
-            transform: `scale(${interpolate(explainPop, [0, 1], [0.92, 1])})`,
+            maxWidth: 900,
+            height: 410,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          {/* Header Definisi */}
-          <div
-            style={{
-              padding: '20px 32px',
-              background: showCaution
-                ? 'linear-gradient(135deg, #9F1239 0%, #E11D48 100%)'
-                : 'linear-gradient(135deg, #065F46 0%, #059669 100%)',
-              borderBottom: '2px solid rgba(255,255,255,0.2)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 19,
-                  fontWeight: 900,
-                  color: showCaution ? '#FFE4E6' : '#D1FAE5',
-                  letterSpacing: '0.07em',
-                }}
-              >
-                {showCaution ? '⚠ TAPI TUNGGU DULU...' : '💡 DEFINISI SIMPEL VIBE CODING'}
-              </div>
-              <div style={{ fontSize: 36, fontWeight: 900, color: '#FFFFFF', marginTop: 2 }}>
-                {showCaution
-                  ? 'Hati-hati ada jebakannya!'
-                  : 'Cerita Pakai Bahasa Sehari-hari → Jadi App!'}
-              </div>
-            </div>
+          {/* Messy Floating Red Code Lines */}
+          {redOpacity > 0 && (
             <div
               style={{
-                padding: '8px 16px',
-                borderRadius: 12,
-                backgroundColor: 'rgba(9, 17, 30, 0.55)',
-                border: '1.5px solid rgba(255,255,255,0.35)',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 18,
-                fontWeight: 900,
-                color: '#FACC15',
-              }}
-            >
-              {showCaution ? 'WASPADA' : 'NO SYNTAX'}
-            </div>
-          </div>
-
-          {/* Body Visual: Human Prompt -> Arrow -> AI Code + Mini App UI */}
-          <div
-            style={{
-              padding: '26px 32px 28px 32px',
-              backgroundColor: '#09111E',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-            }}
-          >
-            {/* 1. Bubble Bahasa Sehari-hari */}
-            <div
-              style={{
-                padding: '18px 24px',
-                borderRadius: 22,
-                backgroundColor: 'rgba(56, 189, 248, 0.14)',
-                border: '2.5px solid #38BDF8',
-                opacity: showCaution ? 0.55 : 1,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 8,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 18,
-                    fontWeight: 900,
-                    color: '#38BDF8',
-                  }}
-                >
-                  💬 KAMU (BAHASA SEHARI-HARI)
-                </span>
-                <span
-                  style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 16,
-                    fontWeight: 800,
-                    color: '#BAE6FD',
-                  }}
-                >
-                  0% Hafal Sintaks
-                </span>
-              </div>
-              <div
-                style={{
-                  fontSize: 30,
-                  fontWeight: 800,
-                  color: '#F8FAFC',
-                  minHeight: 42,
-                }}
-              >
-                &ldquo;{humanPrompt.slice(0, typedLen)}
-                <span
-                  style={{
-                    color: '#FACC15',
-                    opacity: Math.floor(sec * 5) % 2 === 0 ? 1 : 0,
-                  }}
-                >
-                  |
-                </span>
-                &rdquo;
-              </div>
-            </div>
-
-            {/* Panah Mengalir */}
-            <div
-              style={{
+                position: 'absolute',
+                inset: 0,
                 display: 'flex',
-                alignItems: 'center',
+                flexDirection: 'column',
                 justifyContent: 'center',
-                gap: 12,
-                height: 36,
-                opacity: arrowDraw,
+                gap: 16,
+                opacity: redOpacity,
+                transform: `scale(${interpolate(redOpacity, [0, 1], [0.88, 1])})`,
               }}
             >
-              <div
-                style={{
-                  padding: '4px 18px',
-                  borderRadius: 999,
-                  backgroundColor: '#FACC15',
-                  color: '#091322',
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 17,
-                  fontWeight: 900,
-                  transform: `scale(${0.85 + arrowDraw * 0.15})`,
-                }}
-              >
-                ↓ AI LANGSUNG NULIS KODENYA ↓
-              </div>
+              {redLines.map((line, i) => (
+                <div
+                  key={line}
+                  style={{
+                    alignSelf: i % 2 === 0 ? 'flex-start' : 'flex-end',
+                    padding: '14px 22px',
+                    borderRadius: 14,
+                    backgroundColor: 'rgba(136, 19, 55, 0.5)',
+                    border: '2px solid rgba(244, 63, 94, 0.72)',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: 21,
+                    fontWeight: 700,
+                    color: '#FDA4AF',
+                    transform: `translateY(${Math.sin(sec * 3.5 + i) * 7}px) rotate(${(i % 2 === 0 ? -1 : 1) * 1.4}deg)`,
+                  }}
+                >
+                  {line}
+                </div>
+              ))}
             </div>
+          )}
 
-            {/* 2. Split: AI Code Engine + Mini UI Kasir Jadi */}
+          {/* Glowing Cyan Modern Website Wireframe */}
+          {wireProgress > 0 && (
             <div
               style={{
-                display: 'grid',
-                gridTemplateColumns: '1.25fr 0.75fr',
-                gap: 16,
-                transform: `scale(${showAiOutput ? interpolate(aiPop, [0, 1], [0.9, 1]) : 0.95})`,
-                opacity: showAiOutput ? (showCaution ? 0.5 : 1) : 0.25,
+                width: '100%',
+                height: 390,
+                borderRadius: 28,
+                backgroundColor: 'rgba(11, 15, 25, 0.94)',
+                border: '3px solid #38BDF8',
+                boxShadow: '0 0 56px rgba(56, 189, 248, 0.34)',
+                padding: '22px 26px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 18,
+                opacity: wireProgress,
+                transform: `scale(${interpolate(wireProgress, [0, 1], [0.85, 1]) * (1 + beatPulse * 0.02)})`,
               }}
             >
-              {/* AI Code Editor */}
-              <div
-                style={{
-                  padding: '18px 20px',
-                  borderRadius: 20,
-                  backgroundColor: '#0F172A',
-                  border: '2px solid #A78BFA',
-                  boxShadow: showAiOutput ? '0 14px 34px rgba(167,139,250,0.22)' : 'none',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    marginBottom: 10,
-                  }}
-                >
-                  <CursorLogo size={28} />
-                  <span
-                    style={{
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 18,
-                      fontWeight: 900,
-                      color: '#C4B5FD',
-                    }}
-                  >
-                    AI MENULIS KODE...
-                  </span>
+              {/* Browser Top Bar */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#38BDF8' }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: 'rgba(56,189,248,0.45)' }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: 'rgba(56,189,248,0.28)' }} />
                 </div>
                 <div
                   style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 19,
-                    lineHeight: 1.55,
-                    color: '#E2E8F0',
+                    height: 22,
+                    width: 300,
+                    borderRadius: 99,
+                    border: '1.5px solid rgba(56, 189, 248, 0.5)',
+                    backgroundColor: 'rgba(56, 189, 248, 0.08)',
                   }}
-                >
-                  <div style={{ color: '#38BDF8', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                    {codeLine1.slice(0, Math.floor(codeLine1.length * codeProgress))}
-                  </div>
-                  <div style={{ color: '#34D399', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                    {codeLine2.slice(0, Math.floor(codeLine2.length * codeProgress))}
-                  </div>
-                </div>
+                />
+                <div style={{ width: 70, height: 22, borderRadius: 8, backgroundColor: 'rgba(34, 197, 94, 0.45)' }} />
               </div>
 
-              {/* Mini Preview UI Jadi */}
+              {/* Wireframe Hero */}
               <div
                 style={{
-                  padding: '18px 20px',
-                  borderRadius: 20,
-                  backgroundColor: 'rgba(52, 211, 153, 0.14)',
-                  border: '2.5px solid #34D399',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
+                  flex: 1,
+                  display: 'grid',
+                  gridTemplateColumns: '1.1fr 0.9fr',
+                  gap: 18,
                 }}
               >
                 <div
                   style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 17,
-                    fontWeight: 900,
-                    color: '#34D399',
+                    borderRadius: 18,
+                    border: '2px dashed rgba(56, 189, 248, 0.55)',
+                    backgroundColor: 'rgba(56, 189, 248, 0.07)',
+                    padding: 20,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    gap: 12,
                   }}
                 >
-                  APP KASIR JADI ✓
+                  <div style={{ height: 28, width: '85%', borderRadius: 8, backgroundColor: 'rgba(56,189,248,0.55)' }} />
+                  <div style={{ height: 18, width: '95%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.26)' }} />
+                  <div style={{ height: 18, width: '70%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.26)' }} />
+                  <div
+                    style={{
+                      marginTop: 8,
+                      height: 40,
+                      width: 170,
+                      borderRadius: 12,
+                      backgroundColor: '#22C55E',
+                      boxShadow: '0 0 22px rgba(34, 197, 94, 0.55)',
+                    }}
+                  />
                 </div>
-                <div style={{ fontSize: 21, fontWeight: 800, color: '#F8FAFC', margin: '8px 0' }}>
-                  Kopi ×2 · Rp 36rb
-                </div>
-                <div
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 10,
-                    backgroundColor: '#34D399',
-                    color: '#052E16',
-                    textAlign: 'center',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 17,
-                    fontWeight: 900,
-                  }}
-                >
-                  BAYAR
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ flex: 1, borderRadius: 16, border: '2px solid rgba(56,189,248,0.45)', backgroundColor: 'rgba(56,189,248,0.1)' }} />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, height: 84 }}>
+                    <div style={{ borderRadius: 14, border: '2px solid rgba(56,189,248,0.35)', backgroundColor: 'rgba(56,189,248,0.08)' }} />
+                    <div style={{ borderRadius: 14, border: '2px solid rgba(34,197,94,0.45)', backgroundColor: 'rgba(34,197,94,0.12)' }} />
+                  </div>
                 </div>
               </div>
             </div>
-
-            {/* 3. Caution Bridge Banner ke Babak 02 (Jebakan!) */}
-            {showCaution && (
-              <div
-                style={{
-                  marginTop: 4,
-                  padding: '18px 24px',
-                  borderRadius: 18,
-                  backgroundColor: '#E11D48',
-                  border: '3px solid #FACC15',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  boxShadow: '0 16px 38px rgba(225, 29, 72, 0.6)',
-                  transform: `scale(${interpolate(cautionPop, [0, 1], [0.88, 1]) * (1 + beatPulse * 0.035)})`,
-                }}
-              >
-                <div style={{ fontSize: 26, fontWeight: 900, color: '#FFFFFF' }}>
-                  ⚠ Tapi hati-hati jebakannya kalau asal nyuruh!
-                </div>
-                <div
-                  style={{
-                    padding: '6px 14px',
-                    borderRadius: 10,
-                    backgroundColor: '#FACC15',
-                    color: '#091322',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 18,
-                    fontWeight: 900,
-                    flexShrink: 0,
-                  }}
-                >
-                  CEK →
-                </div>
-              </div>
-            )}
-          </div>
+          )}
         </div>
-      )}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 02: MASALAH — AI NEBAK LOGIKA -> DOMINO MISFUNGSI (5.55s) ---------- */
+/* ---------- SCENE 2: LANGKAH 1 — KONSEP & PRD.md (0:06–0:15 · 9.0s) ---------- */
 export const VibeSceneProblem: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const fullPrompt = 'buatin app kasir lengkap sama stok & login!';
-  const typedLen = Math.min(
-    fullPrompt.length,
-    Math.floor(interpolate(sec, [0.15, 1.3], [0, fullPrompt.length], { extrapolateRight: 'clamp' }))
-  );
+  const cardsPop = spring({
+    frame,
+    fps,
+    config: { damping: 12, stiffness: 220, mass: 0.62 },
+  });
 
-  const wireProgress = interpolate(sec, [1.35, 3.7], [0, 1], {
+  // Bubbles fold downward into PRD.md starting at 3.4s
+  const foldProgress = interpolate(sec, [3.4, 4.4], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-
-  const nodes = [
-    { label: 'AI Nebak Logika', x: 58, y: 248, at: 1.55, rot: -3 },
-    { label: 'Data & UI Nyasar', x: 500, y: 242, at: 2.25, rot: 3 },
-    { label: 'Fitur Tabrakan!', x: 86, y: 128, at: 3.0, rot: 2 },
-    { label: 'Fix 1 Bug = 2 Bug Baru!', x: 356, y: 112, at: 3.75, rot: -2 },
-  ];
-
-  const showWarning = sec >= 4.4;
-  const warnPop = spring({
-    frame: Math.max(0, frame - Math.round(4.4 * fps)),
+  const prdPop = spring({
+    frame: Math.max(0, frame - Math.round(4.1 * fps)),
     fps,
-    config: { damping: 10, stiffness: 290, mass: 0.56 },
+    config: { damping: 10, stiffness: 250, mass: 0.58 },
   });
 
-  return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {/* Prompt Pendek */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 920,
-          padding: '22px 26px',
-          borderRadius: 24,
-          backgroundColor: 'rgba(15, 23, 42, 0.96)',
-          border: '2px solid rgba(56, 189, 248, 0.48)',
-          boxShadow: '0 18px 46px rgba(0,0,0,0.45)',
-          marginBottom: 20,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 10,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <CursorLogo size={28} />
-            <span
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 21,
-                fontWeight: 900,
-                color: '#38BDF8',
-              }}
-            >
-              PROMPT PENDEK TANPA KONTEKS
-            </span>
-          </div>
-          <span
-            style={{
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 19,
-              fontWeight: 800,
-              color: '#FB7185',
-            }}
-          >
-            RAWAN NEBAK
-          </span>
-        </div>
-        <div
-          style={{
-            padding: '16px 20px',
-            borderRadius: 16,
-            backgroundColor: '#09111E',
-            border: '1.5px solid rgba(148,163,184,0.22)',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 27,
-            fontWeight: 700,
-            color: '#F8FAFC',
-            minHeight: 72,
-          }}
-        >
-          &gt; {fullPrompt.slice(0, typedLen)}
-          <span style={{ color: '#FACC15', opacity: Math.floor(sec * 4) % 2 === 0 ? 1 : 0 }}>
-            |
-          </span>
-        </div>
-      </div>
+  const checks = [
+    { label: 'Tujuan & Target Pengguna', at: 4.8 },
+    { label: 'Daftar Fitur Utama', at: 5.7 },
+    { label: 'Alur Halaman & Database', at: 6.6 },
+  ];
 
-      {/* Kabel Kusut & Domino Misfungsi */}
-      <div
+  return (
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: 920,
-          height: 390,
-          borderRadius: 28,
-          backgroundColor: 'rgba(24, 12, 22, 0.94)',
-          border: '2.5px solid rgba(244, 63, 94, 0.6)',
-          overflow: 'hidden',
-          boxShadow: '0 22px 54px rgba(190, 18, 60, 0.3)',
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <svg
-          viewBox="0 0 920 390"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <StepChip text="LANGKAH 01 / 06 · KONSEP & PRD.md" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Matangkan Ide Jadi PRD.md
+          </div>
+        </div>
+
+        {/* Top: Claude & ChatGPT Cards with Fast Chat Bubbles */}
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 920,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 20,
+            marginBottom: 18,
+            transform: `scale(${interpolate(cardsPop, [0, 1], [0.88, 1])})`,
+          }}
         >
-          <path
-            d="M460 390 C 440 310, 190 320, 200 265 C 210 210, 690 280, 670 250 C 640 190, 250 210, 260 145"
-            fill="none"
-            stroke="#F43F5E"
-            strokeWidth={5}
-            strokeDasharray="950"
-            strokeDashoffset={950 * (1 - wireProgress)}
-            opacity={0.82}
-          />
-          <path
-            d="M460 390 C 510 300, 740 315, 700 255 C 650 185, 220 220, 280 145 C 330 95, 590 120, 610 130"
-            fill="none"
-            stroke="#FB7185"
-            strokeWidth={4}
-            strokeDasharray="950"
-            strokeDashoffset={950 * (1 - wireProgress)}
-            opacity={0.72}
-          />
-          <path
-            d="M210 265 C 400 210, 560 195, 640 135"
-            fill="none"
-            stroke="#FACC15"
-            strokeWidth={3}
-            strokeDasharray="8 8"
-            opacity={wireProgress * 0.7}
-          />
+          {[
+            { name: 'Claude', Logo: ClaudeLogo, msg1: 'Apa fitur intinya?', msg2: 'Oke, aku susun alurnya!', border: '#FDBA74' },
+            { name: 'ChatGPT', Logo: ChatGptLogo, msg1: 'Tambah validasi user?', msg2: 'Siap dirangkum ke PRD!', border: '#6EE7B7' },
+          ].map((tool, i) => {
+            const Logo = tool.Logo;
+            const b1 = sec >= 0.65 + i * 0.35;
+            const b2 = sec >= 1.65 + i * 0.35;
+            return (
+              <div
+                key={tool.name}
+                style={{
+                  padding: '22px 22px',
+                  borderRadius: 24,
+                  backgroundColor: 'rgba(15, 23, 42, 0.94)',
+                  border: `2.5px solid ${tool.border}`,
+                  boxShadow: `0 0 32px ${tool.border}28`,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
+                  <Logo size={52} />
+                  <div style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>{tool.name}</div>
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                    transform: `translateY(${foldProgress * 42}px) scale(${1 - foldProgress * 0.25})`,
+                    opacity: 1 - foldProgress,
+                  }}
+                >
+                  <div
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 12,
+                      backgroundColor: 'rgba(56, 189, 248, 0.16)',
+                      fontSize: 19,
+                      fontWeight: 700,
+                      color: '#E0F2FE',
+                      opacity: b1 ? 1 : 0.15,
+                    }}
+                  >
+                    {tool.msg1}
+                  </div>
+                  <div
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 12,
+                      backgroundColor: 'rgba(34, 197, 94, 0.18)',
+                      fontSize: 19,
+                      fontWeight: 700,
+                      color: '#BBF7D0',
+                      opacity: b2 ? 1 : 0.15,
+                    }}
+                  >
+                    {tool.msg2}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Arrow Down Morph */}
+        <svg width="48" height="44" viewBox="0 0 48 44" fill="none" style={{ marginBottom: 12, opacity: 0.3 + foldProgress * 0.7 }}>
+          <path d="M24 4V36M10 24L24 38L38 24" stroke="#22C55E" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
-        {nodes.map((n) => {
-          const active = sec >= n.at;
-          const nPop = spring({
-            frame: Math.max(0, frame - Math.round(n.at * fps)),
-            fps,
-            config: { damping: 10, stiffness: 280, mass: 0.55 },
-          });
-          if (!active) return null;
-          return (
-            <div
-              key={n.label}
-              style={{
-                position: 'absolute',
-                left: n.x,
-                top: n.y,
-                padding: '12px 22px',
-                borderRadius: 16,
-                backgroundColor: 'rgba(136, 19, 55, 0.94)',
-                border: '2.5px solid #FB7185',
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 23,
-                fontWeight: 900,
-                color: '#FFFFFF',
-                boxShadow: '0 10px 26px rgba(0,0,0,0.48)',
-                transform: `rotate(${n.rot}deg) scale(${interpolate(nPop, [0, 1], [0.55, 1])})`,
-              }}
-            >
-              ✕ {n.label}
+        {/* Bottom: Crisp White-and-Neon-Bordered PRD.md Card */}
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 860,
+            padding: '28px 34px',
+            borderRadius: 28,
+            backgroundColor: '#F8FAFC',
+            border: '4px solid #22C55E',
+            boxShadow: '0 0 54px rgba(34, 197, 94, 0.4)',
+            transform: `scale(${sec >= 4.0 ? interpolate(prdPop, [0, 1], [0.78, 1]) * (1 + beatPulse * 0.025) : 0.88})`,
+            opacity: sec >= 3.8 ? 1 : 0.25,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
+            <PrdDocLogo size={58} />
+            <div>
+              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 40, fontWeight: 900, color: '#0B0F19', lineHeight: 1 }}>
+                PRD.md
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: '#475569', marginTop: 4 }}>
+                Peta Jalan Resmi Website Kamu
+              </div>
             </div>
-          );
-        })}
-
-        {showWarning && (
-          <div
-            style={{
-              position: 'absolute',
-              left: 90,
-              right: 90,
-              top: 18,
-              padding: '14px 24px',
-              borderRadius: 16,
-              backgroundColor: '#E11D48',
-              border: '3px solid #FACC15',
-              textAlign: 'center',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 28,
-              fontWeight: 900,
-              color: '#FFFFFF',
-              boxShadow: '0 16px 40px rgba(225,29,72,0.72)',
-              transform: `scale(${interpolate(warnPop, [0, 1], [0.8, 1]) * (1 + beatPulse * 0.04)})`,
-            }}
-          >
-            ⚠ EFEK DOMINO: MISFUNGSI BERANTAI!
           </div>
-        )}
-      </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {checks.map((c) => {
+              const done = sec >= c.at;
+              return (
+                <div
+                  key={c.label}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 16,
+                    padding: '14px 20px',
+                    borderRadius: 16,
+                    backgroundColor: done ? '#DCFCE7' : '#E2E8F0',
+                    border: `2px solid ${done ? '#22C55E' : '#CBD5E1'}`,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: 10,
+                      backgroundColor: done ? '#22C55E' : '#94A3B8',
+                      color: '#FFFFFF',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: 22,
+                      fontWeight: 900,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {done ? '✓' : ' '}
+                  </div>
+                  <div style={{ fontSize: 26, fontWeight: 800, color: '#0F172A' }}>{c.label}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 03: LANGKAH 1 — KUNCI ALUR PENGGUNA (USER FLOW) (5.63s) ---------- */
+/* ---------- SCENE 3: LANGKAH 2 — DESAIN UI KILAT (0:15–0:23 · 8.0s) ---------- */
 export const VibeSceneSolution: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const steps = [
-    { num: '01', title: 'Pilih Barang', sub: 'Cari menu & masuk keranjang', color: '#38BDF8', at: 2.05 },
-    { num: '02', title: 'Hitung Total', sub: 'Harga × qty + diskon otomatis', color: '#22D3EE', at: 2.7 },
-    { num: '03', title: 'Bayar', sub: 'Pilih tunai / QRIS & validasi', color: '#FACC15', at: 3.3 },
-    { num: '04', title: 'Struk Keluar ✓', sub: 'Simpan transaksi & potong stok', color: '#34D399', at: 3.85 },
-  ];
-
-  // Sinyal cahaya berjalan sepanjang pipeline (2.05s -> 4.10s)
-  const signalRatio = interpolate(sec, [2.05, 4.1], [0, 1], {
+  const snippetSlide = interpolate(sec, [0.6, 1.8], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const bottomReady = sec >= 4.45;
-  const bottomPop = spring({
-    frame: Math.max(0, frame - Math.round(4.45 * fps)),
-    fps,
-    config: { damping: 11, stiffness: 270, mass: 0.58 },
-  });
+
+  const blocks = [
+    { label: 'NAVBAR RESPONSIVE', h: 52, at: 2.3, color: '#38BDF8' },
+    { label: 'HERO SECTION + CTA', h: 120, at: 3.3, color: '#22C55E' },
+    { label: 'GRID FITUR 3 KOLOM', h: 102, at: 4.5, color: '#38BDF8' },
+  ];
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <PreVibeProgressBar activeIndex={0} beatPulse={beatPulse} />
-
-      <div
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 940,
-          padding: '28px 30px',
-          borderRadius: 30,
-          backgroundColor: 'rgba(15, 23, 42, 0.96)',
-          border: '3px solid #38BDF8',
-          boxShadow: '0 24px 62px rgba(56, 189, 248, 0.24)',
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: 16,
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 22,
-                fontWeight: 900,
-                color: '#38BDF8',
-              }}
-            >
-              LANGKAH 01 · KUNCI USER FLOW
-            </div>
-            <div style={{ fontSize: 42, fontWeight: 900, color: '#F8FAFC', lineHeight: 1.1 }}>
-              Peta Alur Dari Awal Sampai Akhir
-            </div>
-          </div>
-          <div
-            style={{
-              padding: '10px 16px',
-              borderRadius: 14,
-              backgroundColor: 'rgba(56, 189, 248, 0.16)',
-              border: '1.5px solid #38BDF8',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 19,
-              fontWeight: 800,
-              color: '#BAE6FD',
-            }}
-          >
-            CONTOH: KASIR
+        <div style={{ textAlign: 'center', marginBottom: 22 }}>
+          <StepChip text="LANGKAH 02 / 06 · DESAIN UI KILAT" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Ubah PRD Jadi UI Modern
           </div>
         </div>
 
-        {/* Jalur Alur Beranimasi */}
+        {/* Top Half: PRD.md snippets sliding into Figma & Stitch */}
         <div
           style={{
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 12,
-            marginBottom: 20,
+            width: '100%',
+            maxWidth: 920,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 20,
+            marginBottom: 22,
           }}
         >
-          {/* Garis Jalur Vertikal Kiri dengan Sinyal Cahaya */}
-          <div
-            style={{
-              position: 'absolute',
-              left: 34,
-              top: 28,
-              bottom: 28,
-              width: 6,
-              borderRadius: 99,
-              backgroundColor: 'rgba(148, 163, 184, 0.2)',
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                height: `${signalRatio * 100}%`,
-                borderRadius: 99,
-                background: 'linear-gradient(180deg, #38BDF8, #34D399)',
-                boxShadow: '0 0 18px rgba(56, 189, 248, 0.8)',
-              }}
-            />
-          </div>
-
-          {steps.map((s) => {
-            const lit = sec >= s.at;
-            const pop = spring({
-              frame: Math.max(0, frame - Math.round(s.at * fps)),
-              fps,
-              config: { damping: 11, stiffness: 270, mass: 0.56 },
-            });
+          {[
+            { name: 'Figma', Logo: FigmaLogo, tag: 'Wireframe & Prototype', border: '#A259FF' },
+            { name: 'Stitch', Logo: StitchLogo, tag: 'AI UI by Google', border: '#38BDF8' },
+          ].map((tool) => {
+            const Logo = tool.Logo;
             return (
               <div
-                key={s.num}
+                key={tool.name}
                 style={{
-                  position: 'relative',
+                  padding: '22px 24px',
+                  borderRadius: 24,
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  border: `2.5px solid ${tool.border}`,
+                  boxShadow: `0 0 36px ${tool.border}32`,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 20,
-                  padding: '16px 22px',
-                  borderRadius: 20,
-                  backgroundColor: lit ? `${s.color}18` : 'rgba(9, 17, 30, 0.72)',
-                  border: `2.5px solid ${lit ? s.color : 'rgba(148,163,184,0.16)'}`,
-                  transform: `translateX(${lit ? interpolate(pop, [0, 1], [-18, 0]) : -6}px) scale(${lit ? 1 + beatPulse * 0.015 : 0.98})`,
-                  opacity: lit ? 1 : 0.35,
+                  gap: 18,
+                  transform: `translateY(${interpolate(snippetSlide, [0, 1], [-24, 0])}px)`,
                 }}
               >
-                <div
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 999,
-                    backgroundColor: lit ? s.color : '#1E293B',
-                    color: '#091322',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 22,
-                    fontWeight: 900,
-                    flexShrink: 0,
-                    boxShadow: lit ? `0 0 20px ${s.color}70` : 'none',
-                  }}
-                >
-                  {s.num}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 31, fontWeight: 900, color: '#F8FAFC' }}>{s.title}</div>
-                  <div style={{ fontSize: 20, fontWeight: 600, color: '#CBD5E1' }}>{s.sub}</div>
-                </div>
-                <div
-                  style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 20,
-                    fontWeight: 900,
-                    color: lit ? s.color : '#475569',
-                  }}
-                >
-                  {lit ? 'TERKUNCI ✓' : 'MENUNGGU'}
+                <Logo size={62} />
+                <div>
+                  <div style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
+                    {tool.name}
+                  </div>
+                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 17, fontWeight: 800, color: '#BAE6FD', marginTop: 4 }}>
+                    {tool.tag}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* Bottom Insight */}
+        {/* Bottom Half: Website UI Rendering Block by Block */}
         <div
           style={{
-            padding: '16px 24px',
-            borderRadius: 18,
-            backgroundColor: bottomReady ? 'rgba(52, 211, 153, 0.18)' : 'rgba(9, 17, 30, 0.7)',
-            border: `2.5px solid ${bottomReady ? '#34D399' : 'rgba(148,163,184,0.16)'}`,
-            textAlign: 'center',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 24,
-            fontWeight: 900,
-            color: bottomReady ? '#34D399' : '#64748B',
-            transform: `scale(${bottomReady ? interpolate(bottomPop, [0, 1], [0.92, 1]) * (1 + beatPulse * 0.025) : 0.98})`,
+            width: '100%',
+            maxWidth: 920,
+            padding: '26px 28px',
+            borderRadius: 28,
+            backgroundColor: 'rgba(11, 15, 25, 0.96)',
+            border: '3px solid #38BDF8',
+            boxShadow: '0 0 54px rgba(56, 189, 248, 0.28)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
           }}
         >
-          ALUR JELAS = AI NGGAK NEBAK URUTAN LOGIKA!
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 900, color: '#38BDF8' }}>
+              LIVE UI PREVIEW · RESPONSIVE
+            </span>
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 900, color: '#22C55E' }}>
+              {sec >= 5.5 ? 'UI SELESAI ✓' : 'MERENDER...'}
+            </span>
+          </div>
+
+          {blocks.map((b) => {
+            const lit = sec >= b.at;
+            const pop = spring({
+              frame: Math.max(0, frame - Math.round(b.at * fps)),
+              fps,
+              config: { damping: 11, stiffness: 260, mass: 0.56 },
+            });
+            return (
+              <div
+                key={b.label}
+                style={{
+                  height: b.h,
+                  borderRadius: 18,
+                  border: `2.5px solid ${lit ? b.color : 'rgba(148,163,184,0.16)'}`,
+                  backgroundColor: lit ? `${b.color}1E` : 'rgba(15, 23, 42, 0.55)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '0 24px',
+                  boxShadow: lit ? `0 0 28px ${b.color}36` : 'none',
+                  transform: `scale(${lit ? interpolate(pop, [0, 1], [0.9, 1]) * (1 + beatPulse * 0.02) : 0.96})`,
+                  opacity: lit ? 1 : 0.22,
+                }}
+              >
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>
+                  {b.label}
+                </span>
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 900, color: lit ? b.color : '#64748B' }}>
+                  {lit ? 'RENDERED ✓' : '...'}
+                </span>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 04: LANGKAH 2 — DATA & BATASAN ANTI-MISFUNGSI (7.12s) ---------- */
+/* ---------- SCENE 4: LANGKAH 3 — NGODING DI AI EDITOR (0:23–0:32 · 9.0s) ---------- */
 export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const schemaFields = [
-    { name: 'produk', detail: 'id, nama, harga', at: 0.85 },
-    { name: 'stok', detail: 'qty_tersedia >= 0', at: 1.4 },
-    { name: 'transaksi', detail: 'items, total, status', at: 1.95 },
-  ];
+  const prompt = 'Kerjakan Fitur #1 saja';
+  const typedLen = Math.min(
+    prompt.length,
+    Math.floor(interpolate(sec, [1.2, 3.6], [0, prompt.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))
+  );
 
-  const guardrails = [
-    { rule: 'Stok = 0 → Dilarang Checkout!', at: 2.55, color: '#34D399' },
-    { rule: 'Harga < 0 → Tolak Input!', at: 3.55, color: '#38BDF8' },
-    { rule: 'Keranjang Kosong → Nonaktif Bayar', at: 4.55, color: '#FACC15' },
-  ];
-
-  const warningVisible = sec >= 5.25;
+  const barProgress = interpolate(sec, [3.9, 7.0], [0, 100], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <PreVibeProgressBar activeIndex={1} beatPulse={beatPulse} />
-
-      <div
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 940,
-          padding: '28px 30px',
-          borderRadius: 30,
-          backgroundColor: 'rgba(15, 23, 42, 0.96)',
-          border: '3px solid #F59E0B',
-          boxShadow: '0 24px 62px rgba(245, 158, 11, 0.24)',
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <div style={{ marginBottom: 18 }}>
-          <div
-            style={{
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 22,
-              fontWeight: 900,
-              color: '#FBBF24',
-            }}
-          >
-            LANGKAH 02 · DATA &amp; BATASAN (EDGE CASES)
-          </div>
-          <div style={{ fontSize: 40, fontWeight: 900, color: '#F8FAFC', lineHeight: 1.1 }}>
-            Kunci Struktur Data &amp; Aturan Anti-Rusak
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <StepChip text="LANGKAH 03 / 06 · AI CODE EDITOR" />
+          <div style={{ fontSize: 50, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Eksekusi Satu Fitur Per Chat
           </div>
         </div>
 
-        {/* 2 Panel Blueprint Berdampingan */}
+        {/* Minimalist Dark Code Editor Window */}
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: '0.92fr 1.18fr',
-            gap: 18,
-            marginBottom: 18,
+            width: '100%',
+            maxWidth: 940,
+            borderRadius: 30,
+            backgroundColor: '#0F172A',
+            border: '3px solid #38BDF8',
+            boxShadow: '0 0 58px rgba(56, 189, 248, 0.28)',
+            overflow: 'hidden',
           }}
         >
-          {/* Kiri: Struktur Data */}
+          {/* Editor Header with Antigravity & Cursor */}
           <div
             style={{
-              padding: '20px 20px',
-              borderRadius: 22,
-              backgroundColor: '#09111E',
-              border: '2px solid rgba(56, 189, 248, 0.35)',
               display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '18px 26px',
+              backgroundColor: '#090D16',
+              borderBottom: '2px solid rgba(56, 189, 248, 0.25)',
             }}
           >
-            <div
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 19,
-                fontWeight: 900,
-                color: '#38BDF8',
-              }}
-            >
-              🗄 STRUKTUR DATA
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <AntigravityLogo size={42} />
+                <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Antigravity</span>
+              </div>
+              <span style={{ color: '#475569', fontSize: 22, fontWeight: 800 }}>/</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <CursorLogo size={42} />
+                <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Cursor</span>
+              </div>
             </div>
-            {schemaFields.map((f) => {
-              const lit = sec >= f.at;
-              return (
-                <div
-                  key={f.name}
-                  style={{
-                    padding: '13px 16px',
-                    borderRadius: 14,
-                    backgroundColor: lit ? 'rgba(56, 189, 248, 0.14)' : 'rgba(15, 23, 42, 0.6)',
-                    border: `1.5px solid ${lit ? '#38BDF8' : 'rgba(148,163,184,0.16)'}`,
-                    opacity: lit ? 1 : 0.35,
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 22,
-                      fontWeight: 900,
-                      color: '#F8FAFC',
-                    }}
-                  >
-                    {f.name}
-                  </div>
-                  <div
-                    style={{
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 17,
-                      color: '#94A3B8',
-                      marginTop: 2,
-                    }}
-                  >
-                    {f.detail}
-                  </div>
-                </div>
-              );
-            })}
+            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 17, fontWeight: 800, color: '#22C55E' }}>
+              MODE AGENT
+            </div>
           </div>
 
-          {/* Kanan: Guardrails Anti-Misfungsi */}
-          <div
-            style={{
-              padding: '20px 20px',
-              borderRadius: 22,
-              backgroundColor: '#09111E',
-              border: '2px solid rgba(245, 158, 11, 0.45)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-            }}
-          >
+          {/* Editor Body: Sidebar + Prompt + Progress */}
+          <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr', minHeight: 370 }}>
+            {/* Left Sidebar */}
             <div
               style={{
+                padding: '22px 18px',
+                backgroundColor: 'rgba(11, 15, 25, 0.9)',
+                borderRight: '2px solid rgba(148, 163, 184, 0.14)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
                 fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 19,
-                fontWeight: 900,
-                color: '#FBBF24',
+                fontSize: 18,
               }}
             >
-              🛡 BATASAN ANTI-MISFUNGSI
+              <div style={{ color: '#64748B', fontSize: 15, fontWeight: 900 }}>EXPLORER</div>
+              <div
+                style={{
+                  padding: '10px 12px',
+                  borderRadius: 12,
+                  backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                  border: '2px solid #22C55E',
+                  color: '#4ADE80',
+                  fontWeight: 900,
+                  boxShadow: '0 0 22px rgba(34, 197, 94, 0.35)',
+                }}
+              >
+                ★ PRD.md
+              </div>
+              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>src/App.tsx</div>
+              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>src/pages/</div>
+              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>package.json</div>
             </div>
-            {guardrails.map((g) => {
-              const lit = sec >= g.at;
-              const pop = spring({
-                frame: Math.max(0, frame - Math.round(g.at * fps)),
-                fps,
-                config: { damping: 11, stiffness: 280, mass: 0.56 },
-              });
-              return (
-                <div
-                  key={g.rule}
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: 14,
-                    backgroundColor: lit ? `${g.color}1C` : 'rgba(15, 23, 42, 0.6)',
-                    border: `2px solid ${lit ? g.color : 'rgba(148,163,184,0.16)'}`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 10,
-                    transform: `scale(${lit ? interpolate(pop, [0, 1], [0.9, 1]) : 0.97})`,
-                    opacity: lit ? 1 : 0.35,
-                  }}
-                >
-                  <span style={{ fontSize: 22, fontWeight: 800, color: '#F8FAFC' }}>{g.rule}</span>
+
+            {/* Right Pane */}
+            <div style={{ padding: '28px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22 }}>
+              <div
+                style={{
+                  padding: '22px 24px',
+                  borderRadius: 18,
+                  backgroundColor: '#0B0F19',
+                  border: '2px solid #38BDF8',
+                  fontFamily: 'JetBrains Mono, monospace',
+                  fontSize: 27,
+                  fontWeight: 800,
+                  color: '#FFFFFF',
+                }}
+              >
+                <span style={{ color: '#22C55E' }}>@PRD.md </span>
+                {prompt.slice(0, typedLen)}
+                <span style={{ color: '#38BDF8', opacity: Math.floor(sec * 4) % 2 === 0 ? 1 : 0 }}>|</span>
+              </div>
+
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+                  <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 800, color: '#CBD5E1' }}>
+                    Membangun Fitur #1...
+                  </span>
                   <span
                     style={{
-                      padding: '4px 10px',
-                      borderRadius: 8,
-                      backgroundColor: lit ? g.color : '#1E293B',
-                      color: '#091322',
                       fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 15,
+                      fontSize: 28,
                       fontWeight: 900,
-                      flexShrink: 0,
+                      color: '#22C55E',
+                      transform: `scale(${1 + (barProgress >= 100 ? beatPulse * 0.05 : 0)})`,
                     }}
                   >
-                    {lit ? 'GUARD ON' : 'OFF'}
+                    {Math.round(barProgress)}%
                   </span>
                 </div>
-              );
-            })}
+                <div
+                  style={{
+                    width: '100%',
+                    height: 36,
+                    borderRadius: 999,
+                    backgroundColor: '#1E293B',
+                    padding: 4,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${barProgress}%`,
+                      height: '100%',
+                      borderRadius: 999,
+                      background: 'linear-gradient(90deg, #16A34A, #22C55E, #4ADE80)',
+                      boxShadow: '0 0 28px rgba(34, 197, 94, 0.72)',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Warning Kontras Bawah */}
-        <div
-          style={{
-            padding: '15px 22px',
-            borderRadius: 18,
-            backgroundColor: warningVisible ? 'rgba(244, 63, 94, 0.2)' : 'rgba(9, 17, 30, 0.65)',
-            border: `2px solid ${warningVisible ? '#FB7185' : 'rgba(148,163,184,0.16)'}`,
-            textAlign: 'center',
-            fontSize: 24,
-            fontWeight: 900,
-            color: warningVisible ? '#FDA4AF' : '#64748B',
-            transform: `scale(${warningVisible ? 1 + beatPulse * 0.025 : 0.98})`,
-          }}
-        >
-          Tanpa aturan ini: UI kelihatan jadi → PAS DITES LANGSUNG RUSAK!
-        </div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 05: LANGKAH 3 — BUNGKUS JADI PRD.md + ATURAN MAIN AI (6.60s) ---------- */
+/* ---------- SCENE 5: LANGKAH 4 — DATABASE SUPABASE (0:32–0:39 · 7.0s) ---------- */
 export const VibeScenePrd: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const floatY = Math.sin(sec * 2.8) * 6;
-  const cardPop = spring({
-    frame: Math.max(0, frame - Math.round(0.15 * fps)),
+  const lineProgress = interpolate(sec, [0.7, 2.5], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const readyShow = sec >= 2.8;
+  const readyPop = spring({
+    frame: Math.max(0, frame - Math.round(2.8 * fps)),
     fps,
-    config: { damping: 11, stiffness: 250, mass: 0.6 },
+    config: { damping: 9, stiffness: 300, mass: 0.54 },
   });
 
-  const checks = [
-    { label: 'Alur & Fitur Utama', at: 1.15, sub: 'User flow kasir dari awal sampai struk' },
-    { label: 'Struktur Data & Batasan', at: 2.25, sub: 'Skema produk, stok >= 0, anti-input minus' },
-  ];
-
-  const rulesShow = sec >= 3.4;
-  const ruleItems = [
-    { text: '✓ Tech Stack Terkunci (React / TS / DB)', at: 3.8 },
-    { text: '✕ Dilarang Ubah File Lain Sembarangan!', at: 4.7 },
-  ];
-
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <PreVibeProgressBar activeIndex={2} beatPulse={beatPulse} />
-
-      {/* Kartu Utama PRD.md + AI Rules */}
-      <div
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 920,
-          borderRadius: 30,
-          backgroundColor: 'rgba(15, 23, 42, 0.97)',
-          border: '3px solid #34D399',
-          boxShadow: '0 28px 68px rgba(52, 211, 153, 0.28)',
-          padding: '28px 32px',
-          transform: `translateY(${floatY}px) scale(${interpolate(cardPop, [0, 1], [0.9, 1])})`,
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
+        <div style={{ textAlign: 'center', marginBottom: 26 }}>
+          <StepChip text="LANGKAH 04 / 06 · DATABASE & AUTH" color="#22C55E" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Sambungkan ke Supabase
+          </div>
+        </div>
+
+        {/* Top: Website UI Icon Card */}
         <div
           style={{
+            width: '100%',
+            maxWidth: 700,
+            padding: '28px 34px',
+            borderRadius: 26,
+            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+            border: '3px solid #38BDF8',
+            boxShadow: '0 0 42px rgba(56, 189, 248, 0.28)',
             display: 'flex',
-            justifyContent: 'space-between',
             alignItems: 'center',
-            paddingBottom: 16,
-            marginBottom: 18,
-            borderBottom: '2px solid rgba(52, 211, 153, 0.25)',
+            justifyContent: 'center',
+            gap: 20,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <PrdDocLogo size={58} />
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="#38BDF8" strokeWidth="2.2" />
+            <line x1="3" y1="9" x2="21" y2="9" stroke="#38BDF8" strokeWidth="2" />
+            <circle cx="7" cy="6.5" r="1" fill="#38BDF8" />
+            <circle cx="10.5" cy="6.5" r="1" fill="#38BDF8" />
+          </svg>
+          <div>
+            <div style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF' }}>Website UI Kamu</div>
+            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 800, color: '#7DD3FC' }}>
+              Users · Orders · Products
+            </div>
+          </div>
+        </div>
+
+        {/* Pulsing Neon Green Data Lines Connecting Downward */}
+        <svg width="460" height="130" viewBox="0 0 460 130" fill="none">
+          {[110, 230, 350].map((x, idx) => (
+            <g key={x}>
+              <line
+                x1={x}
+                y1={0}
+                x2={x}
+                y2={125 * lineProgress}
+                stroke="#22C55E"
+                strokeWidth="5"
+                strokeDasharray="10 10"
+                strokeDashoffset={-(sec * 70 + idx * 14)}
+                style={{ filter: 'drop-shadow(0 0 12px rgba(34, 197, 94, 0.9))' }}
+              />
+              {lineProgress >= 0.9 && (
+                <circle
+                  cx={x}
+                  cy={(sec * 120 + idx * 35) % 120}
+                  r="6"
+                  fill="#BBF7D0"
+                />
+              )}
+            </g>
+          ))}
+        </svg>
+
+        {/* Bottom: Supabase Card + DATABASE READY */}
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            maxWidth: 740,
+            padding: '38px 36px',
+            borderRadius: 30,
+            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+            border: `3.5px solid ${readyShow ? '#22C55E' : 'rgba(62, 207, 142, 0.45)'}`,
+            boxShadow: readyShow ? '0 0 60px rgba(34, 197, 94, 0.36)' : 'none',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 20,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <SupabaseLogo size={76} />
             <div>
-              <div
-                style={{
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 44,
-                  fontWeight: 900,
-                  color: '#34D399',
-                  lineHeight: 1,
-                }}
-              >
-                PRD.md
+              <div style={{ fontSize: 48, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
+                Supabase
               </div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: '#CBD5E1', marginTop: 4 }}>
-                Cetak Biru Tunggal Biar AI Nggak Amnesia
+              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 800, color: '#86EFAC', marginTop: 4 }}>
+                PostgreSQL + Auth + Storage
               </div>
             </div>
           </div>
+
           <div
             style={{
-              padding: '8px 14px',
-              borderRadius: 12,
-              backgroundColor: 'rgba(250, 204, 21, 0.16)',
-              border: '1.5px solid #FACC15',
+              padding: '14px 34px',
+              borderRadius: 999,
+              backgroundColor: readyShow ? '#22C55E' : '#1E293B',
+              color: readyShow ? '#052E16' : '#64748B',
               fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 19,
+              fontSize: 26,
               fontWeight: 900,
-              color: '#FACC15',
+              letterSpacing: '0.07em',
+              boxShadow: readyShow ? '0 0 36px rgba(34, 197, 94, 0.65)' : 'none',
+              transform: `scale(${readyShow ? interpolate(readyPop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.04) : 0.95})`,
             }}
           >
-            LANGKAH 03
+            {readyShow ? 'DATABASE READY ✓' : 'MENGHUBUNGKAN...'}
           </div>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 18 }}>
-          {checks.map((c) => {
-            const done = sec >= c.at;
-            const pop = spring({
-              frame: Math.max(0, frame - Math.round(c.at * fps)),
-              fps,
-              config: { damping: 11, stiffness: 270, mass: 0.58 },
-            });
-            return (
-              <div
-                key={c.label}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 18,
-                  padding: '16px 22px',
-                  borderRadius: 18,
-                  backgroundColor: done ? 'rgba(52, 211, 153, 0.15)' : 'rgba(9, 17, 30, 0.72)',
-                  border: `2px solid ${done ? '#34D399' : 'rgba(148,163,184,0.18)'}`,
-                  transform: `scale(${done ? interpolate(pop, [0, 1], [0.92, 1]) : 0.98})`,
-                  opacity: done ? 1 : 0.38,
-                }}
-              >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 12,
-                    backgroundColor: done ? '#34D399' : '#1E293B',
-                    color: done ? '#091322' : '#64748B',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 24,
-                    fontWeight: 900,
-                    flexShrink: 0,
-                  }}
-                >
-                  {done ? '✓' : ' '}
-                </div>
-                <div>
-                  <div style={{ fontSize: 30, fontWeight: 900, color: '#F8FAFC' }}>
-                    [x] {c.label}
-                  </div>
-                  <div style={{ fontSize: 20, fontWeight: 600, color: '#CBD5E1', marginTop: 2 }}>
-                    {c.sub}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Seksi Aturan Main AI (.cursorrules) */}
-        <div
-          style={{
-            padding: '18px 22px',
-            borderRadius: 20,
-            backgroundColor: rulesShow ? 'rgba(56, 189, 248, 0.14)' : 'rgba(9, 17, 30, 0.7)',
-            border: `2.5px solid ${rulesShow ? '#38BDF8' : 'rgba(148,163,184,0.18)'}`,
-            opacity: rulesShow ? 1 : 0.35,
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: 10,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 20,
-                fontWeight: 900,
-                color: '#38BDF8',
-              }}
-            >
-              ⚙ ATURAN MAIN AI (.cursorrules / System Rules)
-            </span>
-            <span
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 17,
-                fontWeight: 800,
-                color: '#FACC15',
-              }}
-            >
-              WAJIB ADA
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {ruleItems.map((r) => {
-              const lit = sec >= r.at;
-              return (
-                <div
-                  key={r.text}
-                  style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 22,
-                    fontWeight: 800,
-                    color: lit ? '#F8FAFC' : '#64748B',
-                    opacity: lit ? 1 : 0.4,
-                  }}
-                >
-                  {r.text}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 06: LANGKAH 4 — PECAH TUGAS KECIL: 1 FITUR = 1 CHAT + TES (6.36s) ---------- */
+/* ---------- SCENE 6: LANGKAH 5 — CEK BUG & GITHUB (0:39–0:46 · 7.0s) ---------- */
 export const VibeSceneCursor: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const tasks = [
-    {
-      chat: 'CHAT #1',
-      prompt: '@PRD.md Kerjakan Keranjang & Hitung Total',
-      at: 1.85,
-      testAt: 2.65,
-    },
-    {
-      chat: 'CHAT #2',
-      prompt: '@PRD.md Tambah Validasi Stok & Bayar',
-      at: 3.15,
-      testAt: 3.9,
-    },
-    {
-      chat: 'CHAT #3',
-      prompt: '@PRD.md Buat Cetak Struk Transaksi',
-      at: 4.4,
-      testAt: 5.1,
-    },
-  ];
+  const glassX = interpolate(sec, [0.3, 1.5, 2.5], [-90, 90, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const glassY = interpolate(sec, [0.3, 1.5, 2.5], [-60, 40, -10], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+
+  const zeroErrShow = sec >= 2.35;
+  const zeroPop = spring({
+    frame: Math.max(0, frame - Math.round(2.35 * fps)),
+    fps,
+    config: { damping: 9, stiffness: 300, mass: 0.54 },
+  });
+
+  const flyProgress = interpolate(sec, [3.4, 5.1], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <PreVibeProgressBar activeIndex={3} beatPulse={beatPulse} />
-
-      <div
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 940,
-          padding: '28px 30px',
-          borderRadius: 30,
-          backgroundColor: 'rgba(15, 23, 42, 0.96)',
-          border: '3px solid #A78BFA',
-          boxShadow: '0 24px 62px rgba(167, 139, 250, 0.25)',
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        {/* Header + Anti-Pattern */}
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <StepChip text="LANGKAH 05 / 06 · CEK BUG & BACKUP" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Scan Error &amp; Simpan ke GitHub
+          </div>
+        </div>
+
         <div
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
+            width: '100%',
+            maxWidth: 920,
+            display: 'grid',
+            gridTemplateColumns: '0.9fr 0.25fr 1fr',
             alignItems: 'center',
-            marginBottom: 16,
+            gap: 12,
           }}
         >
-          <div>
+          {/* Left: Smartphone Mockup + Magnifying Glass + 0 ERRORS */}
+          <div
+            style={{
+              position: 'relative',
+              height: 440,
+              borderRadius: 42,
+              backgroundColor: 'rgba(15, 23, 42, 0.96)',
+              border: `4px solid ${zeroErrShow ? '#22C55E' : '#38BDF8'}`,
+              boxShadow: zeroErrShow ? '0 0 46px rgba(34, 197, 94, 0.3)' : '0 0 36px rgba(56, 189, 248, 0.24)',
+              padding: '26px 22px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+              overflow: 'hidden',
+            }}
+          >
+            <div style={{ width: 76, height: 8, borderRadius: 99, backgroundColor: '#334155', alignSelf: 'center', marginBottom: 8 }} />
+            <div style={{ height: 42, borderRadius: 12, backgroundColor: 'rgba(56,189,248,0.2)', border: '1.5px solid #38BDF8' }} />
+            <div style={{ height: 96, borderRadius: 14, backgroundColor: 'rgba(56,189,248,0.12)' }} />
+            <div style={{ height: 44, borderRadius: 12, backgroundColor: '#22C55E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, color: '#052E16' }}>
+              BELI SEKARANG
+            </div>
+            <div style={{ height: 44, borderRadius: 12, backgroundColor: 'rgba(148,163,184,0.2)' }} />
+
+            {/* Magnifying Glass */}
             <div
               style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 22,
-                fontWeight: 900,
-                color: '#C4B5FD',
+                position: 'absolute',
+                left: '50%',
+                top: '48%',
+                transform: `translate(calc(-50% + ${glassX}px), calc(-50% + ${glassY}px))`,
+                filter: 'drop-shadow(0 0 22px rgba(56, 189, 248, 0.8))',
               }}
             >
-              LANGKAH 04 · EKSEKUSI BERTAHAP
+              <svg width="96" height="96" viewBox="0 0 24 24" fill="none">
+                <circle cx="10.5" cy="10.5" r="7" fill="rgba(56,189,248,0.16)" stroke="#38BDF8" strokeWidth="2.3" />
+                <path d="M16 16L21.5 21.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+              </svg>
             </div>
-            <div style={{ fontSize: 40, fontWeight: 900, color: '#F8FAFC', lineHeight: 1.1 }}>
-              1 Fitur = 1 Chat, Langsung Tes!
-            </div>
-          </div>
-          <CursorLogo size={54} />
-        </div>
 
-        {/* Larangan Sekaligus */}
-        <div
-          style={{
-            padding: '12px 20px',
-            borderRadius: 14,
-            backgroundColor: 'rgba(244, 63, 94, 0.16)',
-            border: '2px solid rgba(251, 113, 133, 0.55)',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 22,
-            fontWeight: 900,
-            color: '#FDA4AF',
-            textDecoration: 'line-through',
-            marginBottom: 18,
-            textAlign: 'center',
-          }}
-        >
-          ✕ JANGAN MINTA SEMUA FITUR SEKALIGUS DALAM 1 CHAT!
-        </div>
-
-        {/* 3 Tugas Kecil Berurutan + Tes Pass */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {tasks.map((t) => {
-            const lit = sec >= t.at;
-            const tested = sec >= t.testAt;
-            const pop = spring({
-              frame: Math.max(0, frame - Math.round(t.at * fps)),
-              fps,
-              config: { damping: 11, stiffness: 270, mass: 0.56 },
-            });
-            const testPop = spring({
-              frame: Math.max(0, frame - Math.round(t.testAt * fps)),
-              fps,
-              config: { damping: 10, stiffness: 300, mass: 0.52 },
-            });
-            return (
+            {zeroErrShow && (
               <div
-                key={t.chat}
                 style={{
-                  padding: '18px 22px',
-                  borderRadius: 20,
-                  backgroundColor: lit ? 'rgba(30, 41, 59, 0.94)' : 'rgba(9, 17, 30, 0.65)',
-                  border: `2.5px solid ${tested ? '#34D399' : lit ? '#A78BFA' : 'rgba(148,163,184,0.16)'}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 16,
-                  transform: `translateX(${lit ? interpolate(pop, [0, 1], [-18, 0]) : -6}px)`,
-                  opacity: lit ? 1 : 0.35,
+                  position: 'absolute',
+                  left: '50%',
+                  bottom: 24,
+                  padding: '10px 22px',
+                  borderRadius: 999,
+                  backgroundColor: '#22C55E',
+                  color: '#052E16',
+                  fontFamily: 'JetBrains Mono, monospace',
+                  fontSize: 22,
+                  fontWeight: 900,
+                  whiteSpace: 'nowrap',
+                  boxShadow: '0 0 30px rgba(34, 197, 94, 0.72)',
+                  transform: `translateX(-50%) scale(${interpolate(zeroPop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.04)})`,
                 }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 18,
-                      fontWeight: 900,
-                      color: '#C4B5FD',
-                      marginBottom: 4,
-                    }}
-                  >
-                    {t.chat} · MODE AGENT
-                  </div>
-                  <div style={{ fontSize: 25, fontWeight: 800, color: '#F8FAFC' }}>
-                    {t.prompt}
-                  </div>
-                </div>
+                0 ERRORS ✓
+              </div>
+            )}
+          </div>
+
+          {/* Flying Folder Icons */}
+          <div style={{ position: 'relative', height: 220, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', alignItems: 'center' }}>
+            {[0, 1, 2].map((i) => {
+              const p = Math.max(0, Math.min(1, flyProgress * 1.4 - i * 0.2));
+              return (
                 <div
+                  key={i}
                   style={{
-                    padding: '10px 16px',
-                    borderRadius: 12,
-                    backgroundColor: tested ? '#34D399' : '#1E293B',
-                    color: tested ? '#052E16' : '#64748B',
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 20,
-                    fontWeight: 900,
-                    flexShrink: 0,
-                    transform: `scale(${tested ? interpolate(testPop, [0, 1], [0.75, 1]) * (1 + beatPulse * 0.03) : 0.95})`,
+                    transform: `translateX(${interpolate(p, [0, 1], [-36, 36])}px) scale(${0.7 + p * 0.3})`,
+                    opacity: sec >= 3.2 ? (p > 0 && p < 1 ? 1 : 0.45) : 0.15,
                   }}
                 >
-                  {tested ? 'TES PASS ✓' : 'PROSES...'}
+                  <svg width="42" height="36" viewBox="0 0 24 20" fill="none">
+                    <path d="M2 3C2 1.9 2.9 1 4 1H9L11 3H20C21.1 3 22 3.9 22 5V17C22 18.1 21.1 19 20 19H4C2.9 19 2 18.1 2 17V3Z" fill="#38BDF8" stroke="#BAE6FD" strokeWidth="1.5" />
+                  </svg>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          {/* Right: GitHub Card */}
+          <div
+            style={{
+              padding: '38px 28px',
+              borderRadius: 30,
+              backgroundColor: 'rgba(15, 23, 42, 0.96)',
+              border: `3.5px solid ${flyProgress >= 0.7 ? '#22C55E' : '#8B949E'}`,
+              boxShadow: flyProgress >= 0.7 ? '0 0 50px rgba(34, 197, 94, 0.34)' : 'none',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 18,
+            }}
+          >
+            <GithubLogo size={88} />
+            <div style={{ fontSize: 42, fontWeight: 900, color: '#FFFFFF' }}>GitHub</div>
+            <div
+              style={{
+                padding: '10px 20px',
+                borderRadius: 12,
+                backgroundColor: flyProgress >= 0.7 ? 'rgba(34, 197, 94, 0.2)' : 'rgba(148,163,184,0.14)',
+                border: `2px solid ${flyProgress >= 0.7 ? '#22C55E' : '#475569'}`,
+                fontFamily: 'JetBrains Mono, monospace',
+                fontSize: 18,
+                fontWeight: 900,
+                color: flyProgress >= 0.7 ? '#4ADE80' : '#94A3B8',
+              }}
+            >
+              {flyProgress >= 0.7 ? 'PUSHED · AMAN ✓' : 'MENUNGGU PUSH...'}
+            </div>
+          </div>
         </div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 07: HASIL — KODE BERSIH, NOL MISFUNGSI & UI KERJA (5.87s) ---------- */
+/* ---------- SCENE 7: LANGKAH 6 — DEPLOY LIVE VERCEL (0:46–0:54 · 8.0s) ---------- */
 export const VibeSceneResult: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const doneItems = [
-    { label: 'Kode Bersih & Rapi', at: 0.7 },
-    { label: '0 Misfungsi Fitur', at: 1.6 },
-    { label: 'Titik Bug Jelas Dilacak', at: 2.5 },
-  ];
-  const uiReady = sec >= 3.3;
-  const uiPop = spring({
-    frame: Math.max(0, frame - Math.round(3.3 * fps)),
+  // Cursor glides down and clicks DEPLOY at 2.8s
+  const cursorX = interpolate(sec, [0.8, 2.5], [220, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cursorY = interpolate(sec, [0.8, 2.5], [-160, 12], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const clicked = sec >= 2.75;
+  const pressScale = sec >= 2.7 && sec < 3.0 ? 0.91 : 1;
+
+  const liveShow = sec >= 3.45;
+  const livePop = spring({
+    frame: Math.max(0, frame - Math.round(3.45 * fps)),
     fps,
-    config: { damping: 11, stiffness: 260, mass: 0.58 },
+    config: { damping: 9, stiffness: 280, mass: 0.56 },
   });
-  const bannerShow = sec >= 4.15;
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <div style={{ textAlign: 'center', marginBottom: 22 }}>
-        <div
-          style={{
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 25,
-            fontWeight: 900,
-            color: '#34D399',
-          }}
-        >
-          HASILNYA SETELAH 4 LANGKAH TADI
-        </div>
-        <div style={{ fontSize: 58, fontWeight: 900, color: '#F8FAFC', marginTop: 4 }}>
-          Nol Misfungsi &amp; Terkendali!
-        </div>
-      </div>
-
-      {/* Kode Bersih */}
-      <div
+    <AbsoluteFill>
+      <BlueprintBackdrop />
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 920,
-          padding: '20px 26px',
-          borderRadius: 24,
-          backgroundColor: 'rgba(9, 17, 30, 0.96)',
-          border: '2px solid rgba(52, 211, 153, 0.45)',
-          marginBottom: 18,
-          fontFamily: 'JetBrains Mono, monospace',
-          fontSize: 21,
-          lineHeight: 1.5,
-          color: '#94A3B8',
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <div>
-          <span style={{ color: '#C084FC' }}>if</span> (item.stok &lt; qty){' '}
-          <span style={{ color: '#38BDF8' }}>throw</span>{' '}
-          <span style={{ color: '#34D399' }}>&apos;Stok tidak cukup!&apos;</span>;
-        </div>
-        <div>
-          <span style={{ color: '#C084FC' }}>return</span> hitungTotal(items);{' '}
-          <span style={{ color: '#34D399' }}>// 4/4 Flow Tests Passed ✓</span>
-        </div>
-      </div>
-
-      {/* Checklist Hijau + Preview UI Kasir Normal */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 920,
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 18,
-          marginBottom: 18,
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {doneItems.map((item) => {
-            const lit = sec >= item.at;
-            const pop = spring({
-              frame: Math.max(0, frame - Math.round(item.at * fps)),
-              fps,
-              config: { damping: 11, stiffness: 280, mass: 0.55 },
-            });
-            return (
-              <div
-                key={item.label}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 14,
-                  padding: '16px 20px',
-                  borderRadius: 18,
-                  backgroundColor: lit ? 'rgba(52, 211, 153, 0.16)' : 'rgba(15,23,42,0.75)',
-                  border: `2.5px solid ${lit ? '#34D399' : 'rgba(148,163,184,0.18)'}`,
-                  transform: `scale(${lit ? interpolate(pop, [0, 1], [0.88, 1]) * (1 + beatPulse * 0.025) : 0.96})`,
-                  opacity: lit ? 1 : 0.35,
-                }}
-              >
-                <span
-                  style={{
-                    fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 26,
-                    fontWeight: 900,
-                    color: '#34D399',
-                  }}
-                >
-                  ✓
-                </span>
-                <span style={{ fontSize: 26, fontWeight: 900, color: '#F8FAFC' }}>
-                  {item.label}
-                </span>
-              </div>
-            );
-          })}
+        <div style={{ textAlign: 'center', marginBottom: 26 }}>
+          <StepChip text="LANGKAH 06 / 06 · DEPLOY LIVE" color="#22C55E" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
+            Online dalam Sekejap!
+          </div>
         </div>
 
+        {/* Vercel Card */}
         <div
           style={{
-            padding: '22px 24px',
-            borderRadius: 24,
-            backgroundColor: 'rgba(16, 27, 46, 0.96)',
-            border: `2.5px solid ${uiReady ? '#38BDF8' : 'rgba(148,163,184,0.2)'}`,
-            boxShadow: uiReady ? '0 20px 48px rgba(56,189,248,0.24)' : 'none',
-            transform: `scale(${uiReady ? interpolate(uiPop, [0, 1], [0.9, 1]) : 0.96})`,
-            opacity: uiReady ? 1 : 0.35,
+            position: 'relative',
+            width: '100%',
+            maxWidth: 840,
+            padding: '44px 40px',
+            borderRadius: 34,
+            backgroundColor: 'rgba(15, 23, 42, 0.96)',
+            border: `3.5px solid ${liveShow ? '#22C55E' : '#FFFFFF'}`,
+            boxShadow: liveShow ? '0 0 64px rgba(34, 197, 94, 0.36)' : '0 22px 60px rgba(0, 0, 0, 0.55)',
             display: 'flex',
             flexDirection: 'column',
-            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 28,
+            marginBottom: 28,
           }}
         >
-          <div>
-            <div
-              style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 19,
-                fontWeight: 800,
-                color: '#38BDF8',
-                marginBottom: 10,
-              }}
-            >
-              UI KASIR NORMAL · 0 BUG
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: 22,
-                fontWeight: 700,
-                color: '#E2E8F0',
-                paddingBottom: 8,
-                borderBottom: '1px solid rgba(148,163,184,0.2)',
-              }}
-            >
-              <span>Kopi Susu ×2 (Stok 12 ✓)</span>
-              <span>Rp 36.000</span>
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: 26,
-                fontWeight: 900,
-                color: '#34D399',
-                marginTop: 10,
-              }}
-            >
-              <span>Total Valid</span>
-              <span>Rp 36.000</span>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <VercelLogo size={74} />
+            <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF' }}>Vercel</div>
           </div>
+
+          {/* Glowing Neon Green DEPLOY Pill Button */}
           <div
             style={{
-              marginTop: 14,
-              padding: '12px 16px',
-              borderRadius: 14,
-              backgroundColor: '#34D399',
+              position: 'relative',
+              padding: '22px 72px',
+              borderRadius: 999,
+              background: 'linear-gradient(135deg, #16A34A 0%, #22C55E 100%)',
+              border: '3px solid #BBF7D0',
               color: '#052E16',
-              textAlign: 'center',
-              fontSize: 23,
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 36,
               fontWeight: 900,
+              letterSpacing: '0.1em',
+              boxShadow: clicked ? '0 0 58px rgba(34, 197, 94, 0.85)' : '0 0 32px rgba(34, 197, 94, 0.5)',
+              transform: `scale(${pressScale * (1 + (liveShow ? beatPulse * 0.03 : 0))})`,
             }}
           >
-            BAYAR BERHASIL ✓
+            {liveShow ? 'DEPLOYED ✓' : 'DEPLOY'}
+
+            {/* Minimalist Pointer Cursor */}
+            {sec < 3.6 && (
+              <svg
+                width="54"
+                height="54"
+                viewBox="0 0 24 24"
+                fill="none"
+                style={{
+                  position: 'absolute',
+                  right: 22,
+                  bottom: -18,
+                  transform: `translate(${cursorX}px, ${cursorY}px)`,
+                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.65))',
+                }}
+              >
+                <path d="M4 2L20 11L12 13L9 21L4 2Z" fill="#FFFFFF" stroke="#0B0F19" strokeWidth="1.6" strokeLinejoin="round" />
+              </svg>
+            )}
           </div>
         </div>
-      </div>
 
-      {/* Bottom Punch */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 920,
-          padding: '14px 24px',
-          borderRadius: 16,
-          backgroundColor: bannerShow ? 'rgba(250, 204, 21, 0.18)' : 'rgba(15, 23, 42, 0.6)',
-          border: `2px solid ${bannerShow ? '#FACC15' : 'rgba(148,163,184,0.16)'}`,
-          textAlign: 'center',
-          fontFamily: 'JetBrains Mono, monospace',
-          fontSize: 23,
-          fontWeight: 900,
-          color: bannerShow ? '#FACC15' : '#64748B',
-        }}
-      >
-        HEMAT WAKTU · TIDAK MUTER-MUTER BENERIN ERROR!
-      </div>
+        {/* Success Notification URL Pill */}
+        {liveShow && (
+          <div
+            style={{
+              padding: '22px 38px',
+              borderRadius: 999,
+              backgroundColor: 'rgba(6, 78, 59, 0.96)',
+              border: '3.5px solid #22C55E',
+              boxShadow: '0 0 48px rgba(34, 197, 94, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 16,
+              transform: `scale(${interpolate(livePop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.035)})`,
+            }}
+          >
+            <div style={{ width: 16, height: 16, borderRadius: 99, backgroundColor: '#4ADE80', boxShadow: '0 0 16px #4ADE80' }} />
+            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 30, fontWeight: 900, color: '#FFFFFF' }}>
+              websitekamu.vercel.app
+            </span>
+          </div>
+        )}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- BABAK 08: STANDALONE CTA — SAVE & KOMEN "PRD" (6.73s) ---------- */
+/* ---------- SCENE 8: PENUTUP "SELAMAT" — WARM GOLD (0:54–1:00 · 6.0s) ---------- */
 export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
   handle,
   beatPulse,
@@ -1865,198 +1248,185 @@ export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const stickerPop = spring({
-    frame: Math.max(0, frame - Math.round(1.9 * fps)),
-    fps,
-    config: { damping: 10, stiffness: 280, mass: 0.58 },
+  const zoomOut = interpolate(sec, [0, 2.2], [1.14, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
   });
-  const saveCardPop = spring({
-    frame: Math.max(0, frame - Math.round(3.6 * fps)),
+  const textPop = spring({
+    frame: Math.max(0, frame - Math.round(0.35 * fps)),
     fps,
-    config: { damping: 11, stiffness: 260, mass: 0.6 },
+    config: { damping: 11, stiffness: 220, mass: 0.62 },
   });
+  const pulse = 1 + Math.sin(sec * 4.2) * 0.025 + beatPulse * 0.02;
 
-  const showSticker = sec >= 1.9;
-  const showSaveCard = sec >= 3.6;
-
-  const checklist = [
-    { key: '01', title: 'Kunci User Flow', color: '#38BDF8', at: 0.15 },
-    { key: '02', title: 'Data & Batasan', color: '#F59E0B', at: 0.45 },
-    { key: '03', title: 'PRD.md + AI Rules', color: '#34D399', at: 0.75 },
-    { key: '04', title: '1 Fitur = 1 Chat', color: '#A78BFA', at: 1.05 },
+  const particles = [
+    { x: 120, y: 260, r: 9, sp: 1.8 },
+    { x: 920, y: 240, r: 11, sp: 2.3 },
+    { x: 200, y: 690, r: 8, sp: 2.1 },
+    { x: 860, y: 640, r: 10, sp: 1.6 },
+    { x: 420, y: 210, r: 7, sp: 2.6 },
+    { x: 680, y: 220, r: 8, sp: 1.9 },
+    { x: 150, y: 480, r: 6, sp: 2.4 },
+    { x: 930, y: 460, r: 8, sp: 2.0 },
   ];
 
   return (
-    <AbsoluteFill
-      style={{
-        padding: '130px 56px 500px 56px',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <div
-        style={{
-          fontFamily: 'JetBrains Mono, monospace',
-          fontSize: 24,
-          fontWeight: 900,
-          color: '#38BDF8',
-          marginBottom: 14,
-        }}
-      >
-        CEKLIST WAJIB PRA-VIBE CODING
-      </div>
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop gold />
 
-      {/* Ringkasan 4 Langkah */}
-      <div
+      {/* Soft Floating Golden Particles */}
+      {particles.map((p, idx) => (
+        <div
+          key={idx}
+          style={{
+            position: 'absolute',
+            left: p.x,
+            top: p.y + Math.sin(sec * p.sp + idx) * 24,
+            width: p.r * 2,
+            height: p.r * 2,
+            borderRadius: 999,
+            backgroundColor: '#FACC15',
+            boxShadow: '0 0 22px rgba(250, 204, 21, 0.9)',
+            opacity: 0.45 + Math.sin(sec * 3 + idx) * 0.3,
+            pointerEvents: 'none',
+          }}
+        />
+      ))}
+
+      <AbsoluteFill
         style={{
-          width: '100%',
-          maxWidth: 900,
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: 14,
-          marginBottom: 22,
+          padding: '130px 54px 500px 54px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          transform: `scale(${zoomOut})`,
         }}
       >
-        {checklist.map((item) => {
-          const lit = sec >= item.at;
-          const pop = spring({
-            frame: Math.max(0, frame - Math.round(item.at * fps)),
-            fps,
-            config: { damping: 12, stiffness: 270, mass: 0.58 },
-          });
-          return (
+        {/* Laptop & Smartphone Live Website Mockups */}
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            maxWidth: 820,
+            height: 360,
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            marginBottom: 42,
+          }}
+        >
+          {/* Minimalist Laptop */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: 52 }}>
             <div
-              key={item.key}
               style={{
+                width: 480,
+                height: 290,
+                borderRadius: '22px 22px 8px 8px',
+                backgroundColor: '#0F172A',
+                border: '4px solid #FACC15',
+                boxShadow: '0 0 64px rgba(250, 204, 21, 0.38)',
+                padding: 18,
                 display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                padding: '16px 20px',
-                borderRadius: 20,
-                backgroundColor: `${item.color}1C`,
-                border: `2.5px solid ${item.color}`,
-                transform: `scale(${lit ? interpolate(pop, [0, 1], [0.88, 1]) : 0.94})`,
-                opacity: lit ? 1 : 0.35,
+                flexDirection: 'column',
+                gap: 12,
               }}
             >
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 12,
-                  backgroundColor: item.color,
-                  color: '#091322',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 22,
-                  fontWeight: 900,
-                  flexShrink: 0,
-                }}
-              >
-                {item.key}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 15, fontWeight: 900, color: '#22C55E' }}>
+                  ● LIVE
+                </div>
+                <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 14, color: '#FDE68A' }}>
+                  websitekamu.vercel.app
+                </div>
               </div>
-              <div style={{ fontSize: 26, fontWeight: 900, color: '#F8FAFC' }}>{item.title}</div>
+              <div style={{ flex: 1, borderRadius: 12, background: 'linear-gradient(135deg, rgba(56,189,248,0.22), rgba(34,197,94,0.2))', border: '2px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+                <div style={{ height: 18, width: '62%', borderRadius: 8, backgroundColor: '#FFFFFF' }} />
+                <div style={{ height: 12, width: '48%', borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.55)' }} />
+                <div style={{ marginTop: 6, height: 30, width: 120, borderRadius: 99, backgroundColor: '#22C55E' }} />
+              </div>
             </div>
-          );
-        })}
-      </div>
+            <div
+              style={{
+                width: 560,
+                height: 20,
+                borderRadius: '0 0 18px 18px',
+                backgroundColor: '#FACC15',
+                boxShadow: '0 10px 28px rgba(250, 204, 21, 0.4)',
+              }}
+            />
+          </div>
 
-      {/* Stiker Besar: SAVE & KOMEN "PRD" */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 900,
-          padding: '24px 36px',
-          borderRadius: 26,
-          backgroundColor: '#FACC15',
-          border: '4px solid #FEF08A',
-          boxShadow: '0 22px 54px rgba(250, 204, 21, 0.4)',
-          textAlign: 'center',
-          marginBottom: 20,
-          transform: `rotate(-1.5deg) scale(${
-            showSticker
-              ? interpolate(stickerPop, [0, 1], [0.78, 1]) * (1 + beatPulse * 0.04)
-              : 0.88
-          })`,
-          opacity: showSticker ? 1 : 0.35,
-        }}
-      >
-        <div
-          style={{
-            fontSize: 54,
-            fontWeight: 900,
-            color: '#091322',
-            lineHeight: 1.05,
-            letterSpacing: '0.02em',
-          }}
-        >
-          KOMEN &ldquo;PRD&rdquo;
-        </div>
-        <div
-          style={{
-            fontSize: 23,
-            fontWeight: 800,
-            color: '#1E293B',
-            marginTop: 6,
-          }}
-        >
-          Save Video &amp; Ambil Template Ceklis + Prompt-nya!
-        </div>
-      </div>
-
-      {/* Kartu Penutup Standalone: Save Video + Follow Handle */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 900,
-          padding: '20px 28px',
-          borderRadius: 22,
-          backgroundColor: 'rgba(15, 23, 42, 0.96)',
-          border: `2.5px solid ${showSaveCard ? '#34D399' : 'rgba(148,163,184,0.22)'}`,
-          boxShadow: showSaveCard ? '0 16px 42px rgba(52, 211, 153, 0.28)' : 'none',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 16,
-          transform: `scale(${showSaveCard ? interpolate(saveCardPop, [0, 1], [0.9, 1]) * (1 + beatPulse * 0.025) : 0.96})`,
-          opacity: showSaveCard ? 1 : 0.3,
-        }}
-      >
-        <div>
+          {/* Minimalist Smartphone */}
           <div
             style={{
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 19,
-              fontWeight: 900,
-              color: '#34D399',
+              position: 'absolute',
+              right: 84,
+              bottom: -6,
+              width: 156,
+              height: 268,
+              borderRadius: 28,
+              backgroundColor: '#0F172A',
+              border: '4px solid #FACC15',
+              boxShadow: '0 0 46px rgba(250, 204, 21, 0.48)',
+              padding: '14px 12px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
             }}
           >
-            🔖 SIMPAN SEBELUM NGODING LAGI
-          </div>
-          <div style={{ fontSize: 24, fontWeight: 900, color: '#F8FAFC', marginTop: 2 }}>
-            Biar Proyek Berikutnya Bebas Error &amp; Misfungsi!
+            <div style={{ width: 44, height: 6, borderRadius: 99, backgroundColor: '#FDE047', alignSelf: 'center' }} />
+            <div style={{ flex: 1, borderRadius: 14, background: 'linear-gradient(160deg, rgba(56,189,248,0.24), rgba(34,197,94,0.2))', border: '1.5px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+              <div style={{ height: 12, width: '72%', borderRadius: 6, backgroundColor: '#FFFFFF' }} />
+              <div style={{ height: 9, width: '56%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.55)' }} />
+              <div style={{ marginTop: 6, height: 22, width: 76, borderRadius: 99, backgroundColor: '#22C55E' }} />
+            </div>
           </div>
         </div>
+
+        {/* Large Warm Gold Pulsing Typography */}
         <div
           style={{
-            padding: '10px 18px',
-            borderRadius: 14,
-            backgroundColor: 'rgba(56, 189, 248, 0.16)',
-            border: '2px solid #38BDF8',
-            fontFamily: 'JetBrains Mono, monospace',
-            fontSize: 21,
-            fontWeight: 900,
-            color: '#BAE6FD',
-            flexShrink: 0,
+            textAlign: 'center',
+            transform: `scale(${interpolate(textPop, [0, 1], [0.86, 1]) * pulse})`,
           }}
         >
-          {handle || '@waveno.ai'}
+          <div
+            style={{
+              fontSize: 74,
+              fontWeight: 900,
+              color: '#FACC15',
+              lineHeight: 1.02,
+              textShadow: '0 0 44px rgba(250, 204, 21, 0.72)',
+              marginBottom: 12,
+            }}
+          >
+            SELAMAT!
+          </div>
+          <div
+            style={{
+              fontSize: 44,
+              fontWeight: 900,
+              color: '#FFFFFF',
+              lineHeight: 1.18,
+              maxWidth: 860,
+            }}
+          >
+            ANDA SUDAH BISA MEMBUAT WEBSITE SENDIRI.
+          </div>
+          <div
+            style={{
+              marginTop: 22,
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 22,
+              fontWeight: 800,
+              color: '#FDE68A',
+            }}
+          >
+            {handle || '@waveno.ai'}
+          </div>
         </div>
-      </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };

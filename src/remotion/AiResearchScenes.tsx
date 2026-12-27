@@ -1471,18 +1471,18 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
   const sec = frame / fps;
 
   const stickerPop = spring({
-    frame: Math.max(0, frame - Math.round(1.7 * fps)),
+    frame: Math.max(0, frame - Math.round(1.1 * fps)),
     fps,
     config: { damping: 10, stiffness: 280, mass: 0.58 },
   });
   const saveCardPop = spring({
-    frame: Math.max(0, frame - Math.round(3.4 * fps)),
+    frame: Math.max(0, frame - Math.round(2.1 * fps)),
     fps,
     config: { damping: 11, stiffness: 260, mass: 0.6 },
   });
 
-  const showSticker = sec >= 1.7;
-  const showSaveCard = sec >= 3.4;
+  const showSticker = sec >= 1.1;
+  const showSaveCard = sec >= 2.1;
 
   const tools = [
     {
@@ -1491,7 +1491,7 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
       role: 'Riset Awal',
       color: '#20B8CD',
       Logo: PerplexityLogo,
-      at: 0.15,
+      at: 0.12,
     },
     {
       key: '02',
@@ -1499,7 +1499,7 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
       role: 'Paper Asli',
       color: '#34D399',
       Logo: ElicitLogo,
-      at: 0.5,
+      at: 0.36,
     },
     {
       key: '03',
@@ -1507,7 +1507,7 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
       role: 'Cek Fakta',
       color: '#068EF1',
       Logo: ConsensusLogo,
-      at: 0.85,
+      at: 0.6,
     },
   ];
 
@@ -1593,7 +1593,7 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
         })}
       </div>
 
-      {/* Stiker Besar: KOMEN "JURNAL" */}
+      {/* Stiker Besar: SAVE & FOLLOW */}
       <div
         style={{
           width: '100%',
@@ -1622,21 +1622,21 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
             letterSpacing: '0.02em',
           }}
         >
-          KOMEN &ldquo;JURNAL&rdquo;
+          SAVE &amp; FOLLOW
         </div>
         <div
           style={{
-            fontSize: 23,
+            fontSize: 24,
             fontWeight: 800,
             color: '#1E293B',
             marginTop: 6,
           }}
         >
-          Tulis di Komen Topik Skripsimu Biar Aku Bantu Carikan!
+          Biar Nggak Lupa &amp; Dapat Tips AI Berikutnya!
         </div>
       </div>
 
-      {/* Kartu Penutup Standalone: Save Video + Follow Handle */}
+      {/* Kartu Penutup Standalone: Simpan Video + Follow Handle */}
       <div
         style={{
           width: '100%',
@@ -1682,7 +1682,7 @@ export const ResearchSceneCta: React.FC<{ handle?: string; beatPulse: number }> 
             flexShrink: 0,
           }}
         >
-          {handle || '@waveno.ai'}
+          + FOLLOW {handle || '@waveno.ai'}
         </div>
       </div>
     </AbsoluteFill>
