@@ -111,6 +111,13 @@ import {
   Git6ScenePush,
   Git6SceneStatus,
 } from './AiCampS1Scenes';
+import {
+  AiCampShortSceneBenefits,
+  AiCampShortSceneDates,
+  AiCampShortSceneHook,
+  AiCampShortSceneMission,
+  AiCampShortSceneProgram,
+} from './AiCampShortScenes';
 
 export const DEFAULT_USER_DUBBING_MP3 = '/assets/dubbing-suara-2-expressive.mp3';
 export const DEFAULT_AI_DICODING_DUBBING_MP3 = '/assets/dubbing-ai-dicoding.mp3';
@@ -509,6 +516,37 @@ const AI_CAMP_S1_SFX_CUES: Record<string, SfxCueItem[]> = {
   ],
 };
 
+const AI_CAMP_SHORT_SFX_CUES: Record<string, SfxCueItem[]> = {
+  hook: [
+    { offsetSec: 0.08, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 26 },
+    { offsetSec: 0.95, src: SFX_POP_SPARK_URL, volume: 0.22 },
+  ],
+  shortProgram: [
+    { offsetSec: 0.15, src: SFX_TRANSITION_URL, volume: 0.24, durationFrames: 24 },
+    { offsetSec: 0.9, src: SFX_POP_SPARK_URL, volume: 0.2 },
+    { offsetSec: 1.45, src: SFX_POP_SPARK_URL, volume: 0.2 },
+    { offsetSec: 2.0, src: SFX_POP_SPARK_URL, volume: 0.22 },
+  ],
+  shortBenefits: [
+    { offsetSec: 0.35, src: SFX_POP_SPARK_URL, volume: 0.2 },
+    { offsetSec: 0.95, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 1.55, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 2.15, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+  ],
+  shortDates: [
+    { offsetSec: 0.5, src: SFX_CLICK_TAP_URL, volume: 0.26 },
+    { offsetSec: 1.35, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 40 },
+  ],
+  shortMission: [
+    { offsetSec: 0.45, src: SFX_CLICK_TAP_URL, volume: 0.24 },
+    { offsetSec: 1.3, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+  ],
+  cta: [
+    { offsetSec: 1.6, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 3.0, src: SFX_CHIME_REVEAL_URL, volume: 0.34, durationFrames: 52 },
+  ],
+};
+
 const PROGRAMMING_SFX_CUES: Record<string, SfxCueItem[]> = {
   hook: [
     { offsetSec: 0.08, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 28 },
@@ -603,7 +641,11 @@ export type ProgrammingChapterMode =
   | 'g6Add'
   | 'g6Commit'
   | 'g6Push'
-  | 'g6Pull';
+  | 'g6Pull'
+  | 'shortProgram'
+  | 'shortBenefits'
+  | 'shortDates'
+  | 'shortMission';
 
 export type DubbingClip = {
   chapterId: ProgrammingChapterMode;
@@ -631,7 +673,8 @@ export type ProgrammingBasicsProps = {
     | 'editor-vs-agent'
     | 'free-tier-rp0'
     | 'git-rescue'
-    | 'ai-camp-s1';
+    | 'ai-camp-s1'
+    | 'ai-camp-dbs-short';
   hookTopText: string;
   hookMainText: string;
   hookAccentWord: string;
@@ -1615,6 +1658,77 @@ export const AI_CAMP_S1_CHAPTERS: ProgrammingChapterDef[] = [
 
 export const TOTAL_AI_CAMP_S1_DURATION_SEC = 46.0;
 
+export const AI_CAMP_DBS_SHORT_CHAPTERS: ProgrammingChapterDef[] = [
+  {
+    id: 'hook',
+    index: '01',
+    label: 'Hook: Mahasiswa Belajar AI',
+    startSec: 0.0,
+    endSec: 5.0,
+    timeRange: '00:00 – 00:05',
+    voScript:
+      'Mahasiswa! Mau belajar AI Engineer atau Data Science dari nol, dan 100% gratis?',
+    expression: 'thinking',
+  },
+  {
+    id: 'shortProgram',
+    index: '02',
+    label: 'AI Camp × DBS × Dicoding',
+    startSec: 5.0,
+    endSec: 11.0,
+    timeRange: '00:05 – 00:11',
+    voScript:
+      'Ada beasiswa AI Camp dari DBS Foundation bareng Dicoding, terbuka buat mahasiswa D3, D4, sampai S1 semua jurusan!',
+    expression: 'celebrate',
+  },
+  {
+    id: 'shortBenefits',
+    index: '03',
+    label: '4 Benefit Mahasiswa',
+    startSec: 11.0,
+    endSec: 18.0,
+    timeRange: '00:11 – 00:18',
+    voScript:
+      'Benefitnya mantap banget: 100% gratis, peluang konversi hingga 20 SKS, Capstone Project tim, dan sertifikat siap kerja.',
+    expression: 'thumbsup',
+  },
+  {
+    id: 'shortDates',
+    index: '04',
+    label: 'Deadline 31 Jan 2027',
+    startSec: 18.0,
+    endSec: 24.0,
+    timeRange: '00:18 – 00:24',
+    voScript:
+      'Catat jadwalnya: pendaftaran jalur mahasiswa dibuka sampai 31 Januari 2027, jadi daftar lebih awal ya!',
+    expression: 'coding',
+  },
+  {
+    id: 'shortMission',
+    index: '05',
+    label: 'Link Daftar & Misi 1',
+    startSec: 24.0,
+    endSec: 30.0,
+    timeRange: '00:24 – 00:30',
+    voScript:
+      'Daftar lewat link ini, lalu tuntaskan Misi 1 Financial Literacy dan Inspirational biar langsung aktif!',
+    expression: 'coding',
+  },
+  {
+    id: 'cta',
+    index: '06',
+    label: 'Komen MAU & Save',
+    startSec: 30.0,
+    endSec: 36.0,
+    timeRange: '00:30 – 00:36',
+    voScript:
+      'Komen MAU buat dapat link-nya, terus save video ini biar nggak lupa deadline-nya!',
+    expression: 'celebrate',
+  },
+];
+
+export const TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC = 36.0;
+
 export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   bpm,
   chapterMode,
@@ -1665,7 +1779,9 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                         ? GIT_RESCUE_CHAPTERS
                         : storyPreset === 'ai-camp-s1'
                           ? AI_CAMP_S1_CHAPTERS
-                          : PROGRAMMING_CHAPTERS;
+                          : storyPreset === 'ai-camp-dbs-short'
+                            ? AI_CAMP_DBS_SHORT_CHAPTERS
+                            : PROGRAMMING_CHAPTERS;
 
   const activeChapters = React.useMemo(() => {
     if (!chapterTimings || chapterTimings.length === 0) return baseChapters;
@@ -1676,6 +1792,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   }, [baseChapters, chapterTimings]);
 
   const isAiCamp = storyPreset === 'ai-camp-dbs';
+  const isAiCampShort = storyPreset === 'ai-camp-dbs-short';
   const isAiCampS1 = storyPreset === 'ai-camp-s1';
   const isWavenoPrompt = storyPreset === 'ai-dicoding';
   const isHallucination = storyPreset === 'ai-hallucination';
@@ -2103,6 +2220,42 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
       }
     }
 
+    if (isAiCampShort) {
+      switch (chapterId) {
+        case 'hook':
+          return <AiCampShortSceneHook beatPulse={beatPulse} />;
+        case 'shortProgram':
+          return <AiCampShortSceneProgram beatPulse={beatPulse} />;
+        case 'shortBenefits':
+          return <AiCampShortSceneBenefits beatPulse={beatPulse} />;
+        case 'shortDates':
+          return <AiCampShortSceneDates beatPulse={beatPulse} />;
+        case 'shortMission':
+          return (
+            <AiCampShortSceneMission
+              referralLink={terminalCommand}
+              beatPulse={beatPulse}
+            />
+          );
+        case 'cta':
+        default:
+          return (
+            <WavenoSceneSaveCta
+              variant="aicamp"
+              handle={resolvedOutroHandle}
+              eyebrow={customEyebrow ?? 'MAU LINK PENDAFTARANNYA?'}
+              headline={customHeadline ?? 'KOMEN "MAU" SEKARANG!'}
+              saveTitle={customSaveTitle}
+              saveSubtitle={customSaveSubtitle ?? 'Biar nggak lupa deadline-nya'}
+              tagStrip={customTagStrip ?? 'Komen "MAU" · Saya Kirim Link-nya'}
+              saveDelaySec={1.6}
+              ctaDelaySec={3.0}
+              beatPulse={beatPulse}
+            />
+          );
+      }
+    }
+
     switch (chapterId) {
       case 'hook':
         return (
@@ -2143,7 +2296,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     }
   };
 
-  const useCrimsonBackdrop = isAiCamp;
+  const useCrimsonBackdrop = isAiCamp || isAiCampShort;
   return (
     <AbsoluteFill
       style={{
@@ -2188,7 +2341,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
             storyPreset === 'editor-vs-agent' ||
             storyPreset === 'free-tier-rp0' ||
             storyPreset === 'git-rescue' ||
-            storyPreset === 'ai-camp-s1'
+            storyPreset === 'ai-camp-s1' ||
+            storyPreset === 'ai-camp-dbs-short'
               ? activeChapter.label.toUpperCase()
               : `BABAK ${activeChapter.index}/0${activeChapters.length}`}{' '}
             · {currentSec.toFixed(1)}s · BPM {bpm} · BEAT {(beatIndex % 4) + 1}/4
@@ -2306,7 +2460,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           isEditorBattle ||
           isFreeTierRp0 ||
           isGitRescue ||
-          isAiCampS1) &&
+          isAiCampS1 ||
+          isAiCampShort) &&
         (() => {
           const cuesMap =
             storyPreset === 'programming'
@@ -2327,7 +2482,9 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                             ? GIT_RESCUE_SFX_CUES
                             : isAiCampS1
                               ? AI_CAMP_S1_SFX_CUES
-                              : AI_STUDY_MODES_SFX_CUES;
+                              : isAiCampShort
+                                ? AI_CAMP_SHORT_SFX_CUES
+                                : AI_STUDY_MODES_SFX_CUES;
           const prefix =
             storyPreset === 'programming'
               ? 'prog-sfx'
@@ -2347,7 +2504,9 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                             ? 'gitrescue-sfx'
                             : isAiCampS1
                               ? 'aicamps1-sfx'
-                              : 'study-sfx';
+                              : isAiCampShort
+                                ? 'aicampshort-sfx'
+                                : 'study-sfx';
           return chapterMode === 'all'
             ? activeChapters.flatMap((ch) =>
                 (cuesMap[ch.id] || []).map((cue, idx) => (

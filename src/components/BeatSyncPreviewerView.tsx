@@ -27,6 +27,7 @@ import {
 } from '../remotion/LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_DBS_SHORT_CHAPTERS,
   AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
@@ -53,6 +54,7 @@ import {
   ProgrammingBasicsProps,
   ProgrammingChapterMode,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC,
   TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
@@ -103,7 +105,8 @@ export interface ExternalPresetPayload {
     | 'editor-vs-agent'
     | 'free-tier-rp0'
     | 'git-rescue'
-    | 'ai-camp-s1';
+    | 'ai-camp-s1'
+    | 'ai-camp-dbs-short';
   top: string;
   main: string;
   accent: string;
@@ -201,6 +204,7 @@ type ScriptsByPresetMap = {
   'free-tier-rp0': Record<string, string>;
   'git-rescue': Record<string, string>;
   'ai-camp-s1': Record<string, string>;
+  'ai-camp-dbs-short': Record<string, string>;
 };
 
 const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
@@ -233,6 +237,9 @@ const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
   ),
   'ai-camp-s1': Object.fromEntries(
     AI_CAMP_S1_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-camp-dbs-short': Object.fromEntries(
+    AI_CAMP_DBS_SHORT_CHAPTERS.map((ch) => [ch.id, ch.voScript])
   ),
 });
 
@@ -350,6 +357,12 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
         parsed['ai-camp-s1']?.s1Paths !== undefined
           ? defaults['ai-camp-s1']
           : { ...defaults['ai-camp-s1'], ...(parsed['ai-camp-s1'] || {}) },
+      'ai-camp-dbs-short':
+        !parsed['ai-camp-dbs-short']?.shortProgram ||
+        !parsed['ai-camp-dbs-short']?.shortBenefits ||
+        !parsed['ai-camp-dbs-short']?.hook?.includes('Mahasiswa!')
+          ? defaults['ai-camp-dbs-short']
+          : { ...defaults['ai-camp-dbs-short'], ...(parsed['ai-camp-dbs-short'] || {}) },
     };
   } catch {
     return defaults;
@@ -512,6 +525,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     | 'free-tier-rp0'
     | 'git-rescue'
     | 'ai-camp-s1'
+    | 'ai-camp-dbs-short'
   >('programming');
   const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
     loadInitialScriptsByPreset
@@ -555,6 +569,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'free-tier-rp0': Record<string, GeneratedClipState>;
     'git-rescue': Record<string, GeneratedClipState>;
     'ai-camp-s1': Record<string, GeneratedClipState>;
+    'ai-camp-dbs-short': Record<string, GeneratedClipState>;
   }>({
     programming: {},
     'ai-dicoding': {},
@@ -940,6 +955,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       },
     },
     'ai-camp-s1': {},
+    'ai-camp-dbs-short': {},
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
     null
@@ -961,6 +977,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'free-tier-rp0': { url: string | null; label: string };
     'git-rescue': { url: string | null; label: string };
     'ai-camp-s1': { url: string | null; label: string };
+    'ai-camp-dbs-short': { url: string | null; label: string };
   }>({
     programming: {
       url: DEFAULT_USER_DUBBING_MP3,
@@ -1009,6 +1026,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'ai-camp-s1': {
       url: null,
       label: 'Naskah 9 babak (46d) siap · Tanpa suara VO',
+    },
+    'ai-camp-dbs-short': {
+      url: null,
+      label: 'Naskah 6 babak (36d) siap · Tanpa suara VO',
     },
   });
 
@@ -1082,7 +1103,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'editor-vs-agent'
       | 'free-tier-rp0'
       | 'git-rescue'
-      | 'ai-camp-s1',
+      | 'ai-camp-s1'
+      | 'ai-camp-dbs-short',
     override?: ExternalPresetPayload
   ) => {
     setProjectPreset('programming');
@@ -1232,6 +1254,20 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setBacksoundPreset('tech-spark');
       setBpm(116);
       setBacksoundVolume((v) => (v < 0.16 ? 0.22 : v));
+    } else if (target === 'ai-camp-dbs-short') {
+      setProgTopText('KHUSUS MAHASISWA · D3/D4/S1');
+      setProgMainText('AI Camp × DBS');
+      setProgAccentWord('VERSI SINGKAT');
+      setProgTerminalCmd(savedReferral);
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setIsVoiceStyleLocked(true);
+      setDubbingVoice(LOCKED_VO_VOICE);
+      setDubbingStyle(LOCKED_VO_STYLE);
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(124);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
     } else {
       setProgTopText('DASAR PEMROGRAMAN');
       setProgMainText('BINGUNG MULAI');
@@ -1383,7 +1419,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                         ? GIT_RESCUE_CHAPTERS
                         : storyPreset === 'ai-camp-s1'
                           ? AI_CAMP_S1_CHAPTERS
-                          : PROGRAMMING_CHAPTERS;
+                          : storyPreset === 'ai-camp-dbs-short'
+                            ? AI_CAMP_DBS_SHORT_CHAPTERS
+                            : PROGRAMMING_CHAPTERS;
 
   const hasGeneratedAiClips = Object.keys(generatedClips).length > 0;
   const useDynamicAiTiming = dubbingSourceMode === 'ai' && hasGeneratedAiClips;
@@ -1396,7 +1434,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       storyPreset === 'editor-vs-agent' ||
       storyPreset === 'free-tier-rp0' ||
       storyPreset === 'git-rescue' ||
-      storyPreset === 'ai-camp-s1';
+      storyPreset === 'ai-camp-s1' ||
+      storyPreset === 'ai-camp-dbs-short';
     let cursor = 0;
     return baseChaptersList.map((ch, idx) => {
       const clip = generatedClips[ch.id];
@@ -1410,7 +1449,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 storyPreset === 'ai-research-tools' ||
                 storyPreset === 'free-tier-rp0' ||
                 storyPreset === 'git-rescue' ||
-                storyPreset === 'ai-camp-s1'
+                storyPreset === 'ai-camp-s1' ||
+                storyPreset === 'ai-camp-dbs-short'
               ? 0.35
               : 0.1
           : idx === baseChaptersList.length - 1
@@ -1463,7 +1503,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                         ? TOTAL_GIT_RESCUE_DURATION_SEC
                         : storyPreset === 'ai-camp-s1'
                           ? TOTAL_AI_CAMP_S1_DURATION_SEC
-                          : TOTAL_PROGRAMMING_DURATION_SEC;
+                          : storyPreset === 'ai-camp-dbs-short'
+                            ? TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC
+                            : TOTAL_PROGRAMMING_DURATION_SEC;
 
   const totalPresetDuration =
     useDynamicAiTiming && activeChaptersList.length > 0
@@ -1899,7 +1941,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'editor-vs-agent'
       | 'free-tier-rp0'
       | 'git-rescue'
-      | 'ai-camp-s1' = storyPreset
+      | 'ai-camp-s1'
+      | 'ai-camp-dbs-short' = storyPreset
   ): Promise<boolean> => {
     const text = (scriptsByPreset[targetPreset]?.[chapterId] ?? '').trim();
     if (!text) return false;
@@ -2033,7 +2076,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? GIT_RESCUE_CHAPTERS
                           : targetPreset === 'ai-camp-s1'
                             ? AI_CAMP_S1_CHAPTERS
-                            : PROGRAMMING_CHAPTERS;
+                            : targetPreset === 'ai-camp-dbs-short'
+                              ? AI_CAMP_DBS_SHORT_CHAPTERS
+                              : PROGRAMMING_CHAPTERS;
     setDubbingError(null);
     setBrowserSpeechEnabled(false);
     try {
@@ -2176,7 +2221,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? 'git-vs-github-vs-gitlab'
                           : storyPreset === 'ai-camp-s1'
                             ? '6-perintah-git-pemula'
-                            : 'dasar-pemrograman';
+                            : storyPreset === 'ai-camp-dbs-short'
+                              ? 'ai-camp-dbs-singkat'
+                              : 'dasar-pemrograman';
     const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
     const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
     const url = URL.createObjectURL(wavBlob);
@@ -2636,7 +2683,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? 'animasi-git-vs-github-vs-gitlab'
                           : storyPreset === 'ai-camp-s1'
                             ? 'animasi-6-perintah-git'
-                            : 'animasi-dasar-pemrograman';
+                            : storyPreset === 'ai-camp-dbs-short'
+                              ? 'animasi-ai-camp-dbs-singkat'
+                              : 'animasi-dasar-pemrograman';
     const qualitySuffix =
       exportQuality === 'hd'
         ? '1080p-60fps'
@@ -2805,8 +2854,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                 : storyPreset === 'git-rescue'
                                   ? 'Animasi Video #11: Git vs GitHub vs GitLab untuk Pemula (62 Detik · 6/6 VO Siap)'
                                   : storyPreset === 'ai-camp-s1'
-                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · 9/9 VO Siap)'
-                                    : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
+                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · Tanpa VO)'
+                                    : storyPreset === 'ai-camp-dbs-short'
+                                      ? 'Animasi Video #13: AI Camp × DBS Khusus Mahasiswa (Singkat · 36 Detik)'
+                                      : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
               : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
           </h1>
         </div>
@@ -2947,6 +2998,17 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
           </button>
           <button
             type="button"
+            onClick={() => applyStoryPreset('ai-camp-dbs-short')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-camp-dbs-short'
+                ? 'bg-red-500 text-white font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            13. AI Camp (Singkat)
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setProjectPreset('loka');
               setCurrentFrame(0);
@@ -3007,7 +3069,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 storyPreset === 'editor-vs-agent' ||
                 storyPreset === 'free-tier-rp0' ||
                 storyPreset === 'git-rescue' ||
-                storyPreset === 'ai-camp-s1'
+                storyPreset === 'ai-camp-s1' ||
+                storyPreset === 'ai-camp-dbs-short'
                   ? ch.label
                   : `${ch.index}. ${ch.label}`}
               </button>
@@ -3390,8 +3453,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                       : storyPreset === 'git-rescue'
                                         ? 'Alur 6 babak (62 detik · 6/6 VO siap · Dark-Mode UI Motion): Hook 3 file berantakan disapu jadi 1 folder rapi, Git di laptop (3 save point), Fungsi & Tujuan Git, Simulasi Tanpa Git vs Pakai Git (salah timpa vs balik aman), perbandingan GitHub vs GitLab, ditutup diagram pohon penuh + Save buat pemula!'
                                         : storyPreset === 'ai-camp-s1'
-                                          ? 'Alur 9 babak (46 detik · 9/9 VO siap · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
-                                          : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
+                                          ? 'Alur 9 babak (46 detik · Tanpa VO · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
+                                          : storyPreset === 'ai-camp-dbs-short'
+                                            ? 'Versi singkat & padat 6 babak (36 detik) khusus Mahasiswa (D3/D4/S1): Hook Belajar AI 100% Gratis, Identitas AI Camp × DBS × Dicoding semua jurusan kuliah, 4 Benefit Utama (Rp 0, 20 SKS, Capstone Project, Sertifikat), Deadline 31 Jan 2027, Link Daftar + Misi 1, lalu CTA Komen MAU & Save.'
+                                            : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
                   </p>
                 </div>
                 {activeProgChapter && (
@@ -3406,7 +3471,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     storyPreset === 'editor-vs-agent' ||
                     storyPreset === 'free-tier-rp0' ||
                     storyPreset === 'git-rescue' ||
-                    storyPreset === 'ai-camp-s1'
+                    storyPreset === 'ai-camp-s1' ||
+                    storyPreset === 'ai-camp-dbs-short'
                       ? `Aktif: ${activeProgChapter.label} (${activeProgChapter.timeRange})`
                       : `Aktif: Babak ${activeProgChapter.index} (${activeProgChapter.timeRange})`}
                   </span>
@@ -3684,7 +3750,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             storyPreset !== 'editor-vs-agent' &&
                             storyPreset !== 'free-tier-rp0' &&
                             storyPreset !== 'git-rescue' &&
-                            storyPreset !== 'ai-camp-s1' && (
+                            storyPreset !== 'ai-camp-s1' &&
+                            storyPreset !== 'ai-camp-dbs-short' && (
                               <span className="font-mono text-amber-400 mr-1.5">
                                 {ch.index}.
                               </span>

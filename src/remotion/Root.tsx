@@ -3,6 +3,7 @@ import { Composition } from 'remotion';
 import { LokaComposition, LokaCompositionProps } from './LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_DBS_SHORT_CHAPTERS,
   AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
@@ -20,6 +21,7 @@ import {
   ProgrammingBasicsComposition,
   ProgrammingBasicsProps,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC,
   TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
@@ -99,6 +101,7 @@ export const RemotionRoot: React.FC = () => {
           const isFreeTierRp0 = typed.storyPreset === 'free-tier-rp0';
           const isGitRescue = typed.storyPreset === 'git-rescue';
           const isAiCampS1 = typed.storyPreset === 'ai-camp-s1';
+          const isAiCampShort = typed.storyPreset === 'ai-camp-dbs-short';
           const baseChapters = isAiCamp
             ? AI_CAMP_DBS_CHAPTERS
             : isDicoding
@@ -121,7 +124,9 @@ export const RemotionRoot: React.FC = () => {
                               ? GIT_RESCUE_CHAPTERS
                               : isAiCampS1
                                 ? AI_CAMP_S1_CHAPTERS
-                                : PROGRAMMING_CHAPTERS;
+                                : isAiCampShort
+                                  ? AI_CAMP_DBS_SHORT_CHAPTERS
+                                  : PROGRAMMING_CHAPTERS;
 
           const resolvedChapters =
             typed.chapterTimings && typed.chapterTimings.length > 0
@@ -156,7 +161,9 @@ export const RemotionRoot: React.FC = () => {
                                   ? TOTAL_GIT_RESCUE_DURATION_SEC
                                   : isAiCampS1
                                     ? TOTAL_AI_CAMP_S1_DURATION_SEC
-                                    : TOTAL_PROGRAMMING_DURATION_SEC;
+                                    : isAiCampShort
+                                      ? TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC
+                                      : TOTAL_PROGRAMMING_DURATION_SEC;
 
           if (!typed.chapterMode || typed.chapterMode === 'all') {
             return {
