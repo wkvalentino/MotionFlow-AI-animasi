@@ -471,7 +471,7 @@ async function startServer() {
                     : rawProps.storyPreset === 'editor-vs-agent'
                       ? 'animasi-editor-jadul-vs-ai-agent'
                       : rawProps.storyPreset === 'git-commit-ep13'
-                        ? 'ep13-3-kesalahan-commit'
+                        ? 'ep14-3-kesalahan-commit'
                         : 'animasi-dasar-pemrograman';
     const downloadFilename =
       compositionId === 'DasarPemrograman'
