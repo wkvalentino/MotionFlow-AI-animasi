@@ -86,7 +86,6 @@ const GitDiamondLogo: React.FC<{ size?: number }> = ({ size = 112 }) => (
 /* Reusable compact vertical branch node header + main card wrapper */
 const NodeSceneFrame: React.FC<{
   stepNum: number;
-  transitionLabel?: string;
   color: string;
   glow: string;
   command: string;
@@ -98,7 +97,6 @@ const NodeSceneFrame: React.FC<{
   children: React.ReactNode;
 }> = ({
   stepNum,
-  transitionLabel,
   color,
   glow,
   command,
@@ -216,7 +214,7 @@ const NodeSceneFrame: React.FC<{
               letterSpacing: '0.08em',
             }}
           >
-            LANGKAH {stepNum} / 6{transitionLabel ? ` · ${transitionLabel}` : ''}
+            LANGKAH {stepNum} / 6
           </span>
         </div>
 
@@ -653,7 +651,6 @@ export const Git6SceneInit: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
   return (
     <NodeSceneFrame
       stepNum={1}
-      transitionLabel="PERTAMA"
       color="#22D3EE"
       glow="rgba(34, 211, 238, 0.52)"
       command="1. git init"
@@ -732,7 +729,6 @@ export const Git6SceneStatus: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
   return (
     <NodeSceneFrame
       stepNum={2}
-      transitionLabel="SELANJUTNYA"
       color="#FACC15"
       glow="rgba(250, 204, 21, 0.5)"
       command="2. git status"
@@ -813,7 +809,6 @@ export const Git6SceneAdd: React.FC<{ beatPulse: number }> = ({ beatPulse }) => 
   return (
     <NodeSceneFrame
       stepNum={3}
-      transitionLabel="LANJUT LAGI"
       color="#F59E0B"
       glow="rgba(245, 158, 11, 0.52)"
       command="3. git add ."
@@ -897,7 +892,6 @@ export const Git6SceneCommit: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
   return (
     <NodeSceneFrame
       stepNum={4}
-      transitionLabel="BERIKUTNYA"
       color="#10B981"
       glow="rgba(16, 185, 129, 0.62)"
       command="4. git commit -m"
@@ -966,7 +960,6 @@ export const Git6ScenePush: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
   return (
     <NodeSceneFrame
       stepNum={5}
-      transitionLabel="TERUS"
       color="#2DD4BF"
       glow="rgba(45, 212, 191, 0.55)"
       command="5. git push"
@@ -1034,7 +1027,6 @@ export const Git6ScenePull: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
   return (
     <NodeSceneFrame
       stepNum={6}
-      transitionLabel="TERAKHIR"
       color="#38BDF8"
       glow="rgba(56, 189, 248, 0.56)"
       command="6. git pull"

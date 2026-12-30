@@ -112,12 +112,13 @@ import {
   Git6SceneStatus,
 } from './AiCampS1Scenes';
 import {
-  AiCampShortSceneBenefits,
-  AiCampShortSceneDates,
-  AiCampShortSceneHook,
-  AiCampShortSceneMission,
-  AiCampShortSceneProgram,
-} from './AiCampShortScenes';
+  Ep13SceneBadMessage,
+  Ep13SceneBigCommit,
+  Ep13SceneForgetStatus,
+  Ep13SceneHook,
+  Ep13SceneOutroIkhlas,
+  Ep13ScenePlotTwist,
+} from './GitCommitEp13Scenes';
 
 export const DEFAULT_USER_DUBBING_MP3 = '/assets/dubbing-suara-2-expressive.mp3';
 export const DEFAULT_AI_DICODING_DUBBING_MP3 = '/assets/dubbing-ai-dicoding.mp3';
@@ -516,35 +517,35 @@ const AI_CAMP_S1_SFX_CUES: Record<string, SfxCueItem[]> = {
   ],
 };
 
-const AI_CAMP_SHORT_SFX_CUES: Record<string, SfxCueItem[]> = {
+// SFX snap/pop UI ringan khusus Episode 13 (0-28 detik saja; 28-44 detik sengaja hening/galau)
+const GIT_COMMIT_EP13_SFX_CUES: Record<string, SfxCueItem[]> = {
   hook: [
-    { offsetSec: 0.08, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 26 },
-    { offsetSec: 0.95, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 0.12, src: SFX_CLICK_TAP_URL, volume: 0.2, durationFrames: 18 },
+    { offsetSec: 1.5, src: SFX_POP_SPARK_URL, volume: 0.16, durationFrames: 16 },
+    { offsetSec: 1.9, src: SFX_POP_SPARK_URL, volume: 0.16, durationFrames: 16 },
+    { offsetSec: 2.3, src: SFX_POP_SPARK_URL, volume: 0.18, durationFrames: 16 },
   ],
-  shortProgram: [
-    { offsetSec: 0.15, src: SFX_TRANSITION_URL, volume: 0.24, durationFrames: 24 },
-    { offsetSec: 0.9, src: SFX_POP_SPARK_URL, volume: 0.2 },
-    { offsetSec: 1.45, src: SFX_POP_SPARK_URL, volume: 0.2 },
-    { offsetSec: 2.0, src: SFX_POP_SPARK_URL, volume: 0.22 },
+  errMsg: [
+    { offsetSec: 0.35, src: SFX_CLICK_TAP_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 0.85, src: SFX_CLICK_TAP_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 1.35, src: SFX_CLICK_TAP_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 3.4, src: SFX_CHIME_REVEAL_URL, volume: 0.24, durationFrames: 42 },
   ],
-  shortBenefits: [
-    { offsetSec: 0.35, src: SFX_POP_SPARK_URL, volume: 0.2 },
-    { offsetSec: 0.95, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 1.55, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 2.15, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+  errBig: [
+    { offsetSec: 0.36, src: SFX_IMPACT_BOOM_URL, volume: 0.2, durationFrames: 22 },
+    { offsetSec: 3.6, src: SFX_POP_SPARK_URL, volume: 0.2, durationFrames: 16 },
+    { offsetSec: 4.05, src: SFX_POP_SPARK_URL, volume: 0.2, durationFrames: 16 },
+    { offsetSec: 4.5, src: SFX_CHIME_REVEAL_URL, volume: 0.24, durationFrames: 42 },
   ],
-  shortDates: [
-    { offsetSec: 0.5, src: SFX_CLICK_TAP_URL, volume: 0.26 },
-    { offsetSec: 1.35, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 40 },
+  errStatus: [
+    { offsetSec: 0.45, src: SFX_CLICK_TAP_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 0.95, src: SFX_GLITCH_OOPS_URL, volume: 0.18, durationFrames: 20 },
+    { offsetSec: 3.3, src: SFX_POP_SPARK_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 4.05, src: SFX_POP_SPARK_URL, volume: 0.18, durationFrames: 16 },
+    { offsetSec: 4.95, src: SFX_CHIME_REVEAL_URL, volume: 0.24, durationFrames: 42 },
   ],
-  shortMission: [
-    { offsetSec: 0.45, src: SFX_CLICK_TAP_URL, volume: 0.24 },
-    { offsetSec: 1.3, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
-  ],
-  cta: [
-    { offsetSec: 1.6, src: SFX_POP_SPARK_URL, volume: 0.26 },
-    { offsetSec: 3.0, src: SFX_CHIME_REVEAL_URL, volume: 0.34, durationFrames: 52 },
-  ],
+  twistGalau: [],
+  outroIkhlas: [],
 };
 
 const PROGRAMMING_SFX_CUES: Record<string, SfxCueItem[]> = {
@@ -642,10 +643,11 @@ export type ProgrammingChapterMode =
   | 'g6Commit'
   | 'g6Push'
   | 'g6Pull'
-  | 'shortProgram'
-  | 'shortBenefits'
-  | 'shortDates'
-  | 'shortMission';
+  | 'errMsg'
+  | 'errBig'
+  | 'errStatus'
+  | 'twistGalau'
+  | 'outroIkhlas';
 
 export type DubbingClip = {
   chapterId: ProgrammingChapterMode;
@@ -674,7 +676,7 @@ export type ProgrammingBasicsProps = {
     | 'free-tier-rp0'
     | 'git-rescue'
     | 'ai-camp-s1'
-    | 'ai-camp-dbs-short';
+    | 'git-commit-ep13';
   hookTopText: string;
   hookMainText: string;
   hookAccentWord: string;
@@ -691,6 +693,10 @@ export type ProgrammingBasicsProps = {
   masterDubbingUrl?: string | null;
   backsoundUrl?: string | null;
   backsoundVolume?: number;
+  plotTwistAudioUrl?: string | null;
+  plotTwistAudioVolume?: number;
+  plotTwistStartSec?: number;
+  plotTwistOffsetSec?: number;
   enableSfx?: boolean;
   exportFps?: number;
   outroTemplate?: Partial<OutroTemplateConfig>;
@@ -1658,76 +1664,76 @@ export const AI_CAMP_S1_CHAPTERS: ProgrammingChapterDef[] = [
 
 export const TOTAL_AI_CAMP_S1_DURATION_SEC = 46.0;
 
-export const AI_CAMP_DBS_SHORT_CHAPTERS: ProgrammingChapterDef[] = [
+export const GIT_COMMIT_EP13_CHAPTERS: ProgrammingChapterDef[] = [
   {
     id: 'hook',
     index: '01',
-    label: 'Hook: Mahasiswa Belajar AI',
+    label: 'Pembuka Normal',
     startSec: 0.0,
-    endSec: 5.0,
-    timeRange: '00:00 – 00:05',
+    endSec: 6.0,
+    timeRange: '00:00 – 00:06',
     voScript:
-      'Mahasiswa! Mau belajar AI Engineer atau Data Science dari nol, dan 100% gratis?',
+      'Apa kamu tahu? Tiga kesalahan kecil saat melakukan git commit ini sering bikin proyekmu berantakan.',
+    expression: 'neutral',
+  },
+  {
+    id: 'errMsg',
+    index: '02',
+    label: '1. Pesan Nggak Jelas',
+    startSec: 6.0,
+    endSec: 12.5,
+    timeRange: '00:06 – 00:13',
+    voScript:
+      "Pertama, pesan commit yang nggak jelas kayak 'fix' atau 'update'. Biasakan tulis singkat tapi pasti.",
     expression: 'thinking',
   },
   {
-    id: 'shortProgram',
-    index: '02',
-    label: 'AI Camp × DBS × Dicoding',
-    startSec: 5.0,
-    endSec: 11.0,
-    timeRange: '00:05 – 00:11',
-    voScript:
-      'Ada beasiswa AI Camp dari DBS Foundation bareng Dicoding, terbuka buat mahasiswa D3, D4, sampai S1 semua jurusan!',
-    expression: 'celebrate',
-  },
-  {
-    id: 'shortBenefits',
+    id: 'errBig',
     index: '03',
-    label: '4 Benefit Mahasiswa',
-    startSec: 11.0,
-    endSec: 18.0,
-    timeRange: '00:11 – 00:18',
+    label: '2. Menumpuk Perubahan',
+    startSec: 12.5,
+    endSec: 19.5,
+    timeRange: '00:13 – 00:20',
     voScript:
-      'Benefitnya mantap banget: 100% gratis, peluang konversi hingga 20 SKS, Capstone Project tim, dan sertifikat siap kerja.',
-    expression: 'thumbsup',
+      'Kedua, menumpuk terlalu banyak perubahan dalam satu commit. Pecah jadi kecil biar gampang diperbaiki.',
+    expression: 'coding',
   },
   {
-    id: 'shortDates',
+    id: 'errStatus',
     index: '04',
-    label: 'Deadline 31 Jan 2027',
-    startSec: 18.0,
-    endSec: 24.0,
-    timeRange: '00:18 – 00:24',
+    label: '3. Lupa Cek File',
+    startSec: 19.5,
+    endSec: 27.0,
+    timeRange: '00:20 – 00:27',
     voScript:
-      'Catat jadwalnya: pendaftaran jalur mahasiswa dibuka sampai 31 Januari 2027, jadi daftar lebih awal ya!',
-    expression: 'coding',
+      'Ketiga, lupa mengecek git status sebelum commit, akhirnya hal yang seharusnya dibuang malah ikut tersimpan.',
+    expression: 'shocked',
   },
   {
-    id: 'shortMission',
+    id: 'twistGalau',
     index: '05',
-    label: 'Link Daftar & Misi 1',
-    startSec: 24.0,
-    endSec: 30.0,
-    timeRange: '00:24 – 00:30',
+    label: 'Plot Twist Galau',
+    startSec: 27.0,
+    endSec: 41.8,
+    timeRange: '00:27 – 00:42',
     voScript:
-      'Daftar lewat link ini, lalu tuntaskan Misi 1 Financial Literacy dan Inspirational biar langsung aktif!',
-    expression: 'coding',
+      'Sama kayak hubunganmu yang kemarin, kan? Sudah kasih pesan commit yang jelas, sudah commit tiap hari, bahkan sudah siap commit selamanya… tapi ternyata dia malah pindah ke branch orang lain.',
+    expression: 'galau',
   },
   {
-    id: 'cta',
+    id: 'outroIkhlas',
     index: '06',
-    label: 'Komen MAU & Save',
-    startSec: 30.0,
-    endSec: 36.0,
-    timeRange: '00:30 – 00:36',
+    label: 'Penutup: Ikhlas',
+    startSec: 41.8,
+    endSec: 57.0,
+    timeRange: '00:42 – 00:57',
     voScript:
-      'Komen MAU buat dapat link-nya, terus save video ini biar nggak lupa deadline-nya!',
-    expression: 'celebrate',
+      'Kalau di Git… kamu masih bisa revert. Kalau di hati… nggak ada tombol kembali. Paling mentok ya cuma bisa… git commit… ikhlas.',
+    expression: 'galau',
   },
 ];
 
-export const TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC = 36.0;
+export const TOTAL_GIT_COMMIT_EP13_DURATION_SEC = 57.0;
 
 export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   bpm,
@@ -1749,6 +1755,10 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   masterDubbingUrl,
   backsoundUrl,
   backsoundVolume = 0.16,
+  plotTwistAudioUrl,
+  plotTwistAudioVolume = 0.36,
+  plotTwistStartSec = 27.0,
+  plotTwistOffsetSec = 30,
   enableSfx = true,
   outroTemplate,
 }) => {
@@ -1779,8 +1789,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                         ? GIT_RESCUE_CHAPTERS
                         : storyPreset === 'ai-camp-s1'
                           ? AI_CAMP_S1_CHAPTERS
-                          : storyPreset === 'ai-camp-dbs-short'
-                            ? AI_CAMP_DBS_SHORT_CHAPTERS
+                          : storyPreset === 'git-commit-ep13'
+                            ? GIT_COMMIT_EP13_CHAPTERS
                             : PROGRAMMING_CHAPTERS;
 
   const activeChapters = React.useMemo(() => {
@@ -1792,8 +1802,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   }, [baseChapters, chapterTimings]);
 
   const isAiCamp = storyPreset === 'ai-camp-dbs';
-  const isAiCampShort = storyPreset === 'ai-camp-dbs-short';
   const isAiCampS1 = storyPreset === 'ai-camp-s1';
+  const isGitCommitEp13 = storyPreset === 'git-commit-ep13';
   const isWavenoPrompt = storyPreset === 'ai-dicoding';
   const isHallucination = storyPreset === 'ai-hallucination';
   const isStudyModes = storyPreset === 'ai-study-modes';
@@ -1902,6 +1912,36 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     }
     if (storyPreset === 'ai-camp-s1' && activeChapter?.id === 'hook') {
       return chapterElapsedSec < 1.45 ? 'shocked' : 'celebrate';
+    }
+    if (storyPreset === 'git-commit-ep13') {
+      switch (activeChapter?.id) {
+        case 'hook':
+          return chapterElapsedSec < 1.8
+            ? 'thumbsup'
+            : chapterElapsedSec < 3.6
+              ? 'thinking'
+              : 'shocked';
+        case 'errMsg':
+          return chapterElapsedSec < 3.35 ? 'shocked' : 'thumbsup';
+        case 'errBig':
+          return chapterElapsedSec < 3.55
+            ? 'shocked'
+            : chapterElapsedSec < 5.3
+              ? 'coding'
+              : 'celebrate';
+        case 'errStatus':
+          return chapterElapsedSec < 2.2
+            ? 'shocked'
+            : chapterElapsedSec < 4.9
+              ? 'coding'
+              : 'thumbsup';
+        case 'twistGalau':
+          return 'galau';
+        case 'outroIkhlas':
+          return chapterElapsedSec < 12.2 ? 'galau' : 'neutral';
+        default:
+          return 'neutral';
+      }
     }
     return activeChapter?.expression ?? 'neutral';
   };
@@ -2220,39 +2260,21 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
       }
     }
 
-    if (isAiCampShort) {
+    if (isGitCommitEp13) {
       switch (chapterId) {
         case 'hook':
-          return <AiCampShortSceneHook beatPulse={beatPulse} />;
-        case 'shortProgram':
-          return <AiCampShortSceneProgram beatPulse={beatPulse} />;
-        case 'shortBenefits':
-          return <AiCampShortSceneBenefits beatPulse={beatPulse} />;
-        case 'shortDates':
-          return <AiCampShortSceneDates beatPulse={beatPulse} />;
-        case 'shortMission':
-          return (
-            <AiCampShortSceneMission
-              referralLink={terminalCommand}
-              beatPulse={beatPulse}
-            />
-          );
-        case 'cta':
+          return <Ep13SceneHook beatPulse={beatPulse} />;
+        case 'errMsg':
+          return <Ep13SceneBadMessage beatPulse={beatPulse} />;
+        case 'errBig':
+          return <Ep13SceneBigCommit beatPulse={beatPulse} />;
+        case 'errStatus':
+          return <Ep13SceneForgetStatus beatPulse={beatPulse} />;
+        case 'twistGalau':
+          return <Ep13ScenePlotTwist />;
+        case 'outroIkhlas':
         default:
-          return (
-            <WavenoSceneSaveCta
-              variant="aicamp"
-              handle={resolvedOutroHandle}
-              eyebrow={customEyebrow ?? 'MAU LINK PENDAFTARANNYA?'}
-              headline={customHeadline ?? 'KOMEN "MAU" SEKARANG!'}
-              saveTitle={customSaveTitle}
-              saveSubtitle={customSaveSubtitle ?? 'Biar nggak lupa deadline-nya'}
-              tagStrip={customTagStrip ?? 'Komen "MAU" · Saya Kirim Link-nya'}
-              saveDelaySec={1.6}
-              ctaDelaySec={3.0}
-              beatPulse={beatPulse}
-            />
-          );
+          return <Ep13SceneOutroIkhlas />;
       }
     }
 
@@ -2296,7 +2318,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     }
   };
 
-  const useCrimsonBackdrop = isAiCamp || isAiCampShort;
+  const useCrimsonBackdrop = isAiCamp;
   return (
     <AbsoluteFill
       style={{
@@ -2342,7 +2364,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
             storyPreset === 'free-tier-rp0' ||
             storyPreset === 'git-rescue' ||
             storyPreset === 'ai-camp-s1' ||
-            storyPreset === 'ai-camp-dbs-short'
+            storyPreset === 'git-commit-ep13'
               ? activeChapter.label.toUpperCase()
               : `BABAK ${activeChapter.index}/0${activeChapters.length}`}{' '}
             · {currentSec.toFixed(1)}s · BPM {bpm} · BEAT {(beatIndex % 4) + 1}/4
@@ -2375,7 +2397,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
         renderChapterScene(chapterMode)
       )}
 
-      {/* Lapisan Backsound Musik dengan Auto-Ducking Dinamis di Bawah Suara VO */}
+      {/* Lapisan Backsound Musik dengan Auto-Ducking Dinamis (Hard Cut di 28d untuk Ep 13) */}
       {backsoundUrl && (
         <Audio
           src={resolveMediaSrc(backsoundUrl)}
@@ -2383,7 +2405,34 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           volume={(f) => {
             const base = Math.max(0, Math.min(0.8, backsoundVolume));
             const sec = f / fps;
+            const absSec =
+              chapterMode === 'all' ? sec : activeChapter.startSec + sec;
             const totalSec = durationInFrames / fps;
+
+            // Ep 13: turunkan musik lo-fi dengan halus menuju Plot Twist (27.0d)
+            if (isGitCommitEp13) {
+              const hardCutSec =
+                activeChapters.find((c) => c.id === 'twistGalau')?.startSec ?? 27.0;
+              if (absSec >= hardCutSec) return 0;
+              const smoothFadeOutRaw =
+                absSec > hardCutSec - 0.9
+                  ? interpolate(absSec, [hardCutSec - 0.9, hardCutSec], [1, 0], {
+                      extrapolateLeft: 'clamp',
+                      extrapolateRight: 'clamp',
+                    })
+                  : 1;
+              const cutAntiClick =
+                smoothFadeOutRaw * smoothFadeOutRaw * (3 - 2 * smoothFadeOutRaw);
+              const ep13FadeIn = interpolate(absSec, [0, 0.35], [0, 1], {
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+              });
+              const hasVoice =
+                hasMasterAudio || Boolean(dubbingClips && dubbingClips.length > 0);
+              const duck = hasVoice ? 0.56 : 1.0;
+              return Math.min(0.85, base * ep13FadeIn * cutAntiClick * duck);
+            }
+
             const fadeIn = interpolate(sec, [0, 0.45], [0, 1], {
               extrapolateLeft: 'clamp',
               extrapolateRight: 'clamp',
@@ -2400,8 +2449,6 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
             let duckGain = 1.0;
 
             if (hasVoiceLayer) {
-              const absSec =
-                chapterMode === 'all' ? sec : activeChapter.startSec + sec;
               const chNow =
                 activeChapters.find(
                   (c) => absSec >= c.startSec && absSec < c.endSec
@@ -2429,27 +2476,95 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
         />
       )}
 
+      {/* Slot Audio Eksternal Ep 13: Reff Akustik/Slowed "Korban Janji" (setelah hard cut + hening 0.8d, mendukung lagu full lewat plotTwistOffsetSec) */}
+      {isGitCommitEp13 && plotTwistAudioUrl && chapterMode === 'all' && (() => {
+        const hardCutSec =
+          activeChapters.find((c) => c.id === 'twistGalau')?.startSec ?? 27.0;
+        const effectiveStart = Math.max(hardCutSec, plotTwistStartSec);
+        const startFrame = Math.round(effectiveStart * fps);
+        const durFrames = Math.max(30, durationInFrames - startFrame);
+        const trimStartFrame = Math.round(Math.max(0, plotTwistOffsetSec) * fps);
+        const totalVideoSec = durationInFrames / fps;
+        return (
+          <Sequence from={startFrame} durationInFrames={durFrames}>
+            <Audio
+              src={resolveMediaSrc(plotTwistAudioUrl)}
+              startFrom={trimStartFrame}
+              volume={(localFrame) => {
+                const base = Math.max(0, Math.min(0.95, plotTwistAudioVolume));
+                const absSec = effectiveStart + localFrame / fps;
+                const fadeInRaw = interpolate(localFrame / fps, [0, 1.2], [0, 1], {
+                  extrapolateLeft: 'clamp',
+                  extrapolateRight: 'clamp',
+                });
+                const fadeIn = fadeInRaw * fadeInRaw * (3 - 2 * fadeInRaw);
+                // Pelan di bawah VO, lalu naik perlahan saat tahan & fade to black
+                const swell = interpolate(
+                  absSec,
+                  [Math.max(effectiveStart, totalVideoSec - 3.6), totalVideoSec - 1.1],
+                  [0.26, 1.0],
+                  {
+                    extrapolateLeft: 'clamp',
+                    extrapolateRight: 'clamp',
+                  }
+                );
+                const endTaper = interpolate(
+                  absSec,
+                  [totalVideoSec - 0.5, totalVideoSec],
+                  [1, 0],
+                  {
+                    extrapolateLeft: 'clamp',
+                    extrapolateRight: 'clamp',
+                  }
+                );
+                return Math.min(0.95, base * fadeIn * swell * endTaper);
+              }}
+            />
+          </Sequence>
+        );
+      })()}
+
       {/* Lapisan SFX Transisi Antar Babak (Whoosh + Pop) */}
       {enableSfx &&
         (chapterMode === 'all' ? (
           activeChapters.map((ch) => {
+            // Ep 13: matikan whoosh transisi di detik 28 (hard cut hening) & 38 (fade galau)
+            if (
+              isGitCommitEp13 &&
+              (ch.id === 'twistGalau' || ch.id === 'outroIkhlas')
+            ) {
+              return null;
+            }
             const fromFrame = Math.round(ch.startSec * fps);
             return (
               <Sequence key={`sfx-${ch.id}`} from={fromFrame} durationInFrames={30}>
                 <Audio
                   src={resolveMediaSrc(SFX_TRANSITION_URL)}
-                  volume={ch.id === 'hook' ? 0.18 : 0.26}
+                  volume={
+                    isGitCommitEp13
+                      ? ch.id === 'hook'
+                        ? 0.14
+                        : 0.18
+                      : ch.id === 'hook'
+                        ? 0.18
+                        : 0.26
+                  }
                 />
               </Sequence>
             );
           })
         ) : (
-          <Sequence from={0} durationInFrames={30}>
-            <Audio src={resolveMediaSrc(SFX_TRANSITION_URL)} volume={0.22} />
-          </Sequence>
+          !(
+            isGitCommitEp13 &&
+            (chapterMode === 'twistGalau' || chapterMode === 'outroIkhlas')
+          ) && (
+            <Sequence from={0} durationInFrames={30}>
+              <Audio src={resolveMediaSrc(SFX_TRANSITION_URL)} volume={0.22} />
+            </Sequence>
+          )
         ))}
 
-      {/* Lapisan SFX Aksen Dinamis Khusus Video #1, #3, #5–#12 */}
+      {/* Lapisan SFX Aksen Dinamis Khusus Video #1, #3, #5–#13 */}
       {enableSfx &&
         (storyPreset === 'programming' ||
           isAiCamp ||
@@ -2461,7 +2576,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           isFreeTierRp0 ||
           isGitRescue ||
           isAiCampS1 ||
-          isAiCampShort) &&
+          isGitCommitEp13) &&
         (() => {
           const cuesMap =
             storyPreset === 'programming'
@@ -2482,8 +2597,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                             ? GIT_RESCUE_SFX_CUES
                             : isAiCampS1
                               ? AI_CAMP_S1_SFX_CUES
-                              : isAiCampShort
-                                ? AI_CAMP_SHORT_SFX_CUES
+                              : isGitCommitEp13
+                                ? GIT_COMMIT_EP13_SFX_CUES
                                 : AI_STUDY_MODES_SFX_CUES;
           const prefix =
             storyPreset === 'programming'
@@ -2504,8 +2619,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                             ? 'gitrescue-sfx'
                             : isAiCampS1
                               ? 'aicamps1-sfx'
-                              : isAiCampShort
-                                ? 'aicampshort-sfx'
+                              : isGitCommitEp13
+                                ? 'ep13-sfx'
                                 : 'study-sfx';
           return chapterMode === 'all'
             ? activeChapters.flatMap((ch) =>
@@ -2552,8 +2667,14 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           activeChapters.map((ch) => {
             const clip = dubbingClips.find((c) => c.chapterId === ch.id);
             if (!clip?.audioUrl) return null;
-            const fromFrame = Math.round(ch.startSec * fps);
-            const durFrames = Math.max(30, Math.round((ch.endSec - ch.startSec) * fps));
+            // Ep 13 Scene 5 (twistGalau): beri jeda hening ±0.8 detik setelah hard cut detik 28
+            const voDelaySec =
+              isGitCommitEp13 && ch.id === 'twistGalau' ? 0.8 : 0;
+            const fromFrame = Math.round((ch.startSec + voDelaySec) * fps);
+            const durFrames = Math.max(
+              30,
+              Math.round((ch.endSec - ch.startSec - voDelaySec) * fps)
+            );
             return (
               <Sequence key={ch.id} from={fromFrame} durationInFrames={durFrames}>
                 <Audio src={resolveMediaSrc(clip.audioUrl)} volume={1} />
@@ -2563,9 +2684,18 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
         ) : (
           (() => {
             const singleClip = dubbingClips.find((c) => c.chapterId === chapterMode);
-            return singleClip?.audioUrl ? (
+            if (!singleClip?.audioUrl) return null;
+            const voDelayFrames =
+              isGitCommitEp13 && chapterMode === 'twistGalau'
+                ? Math.round(0.8 * fps)
+                : 0;
+            return voDelayFrames > 0 ? (
+              <Sequence from={voDelayFrames}>
+                <Audio src={resolveMediaSrc(singleClip.audioUrl)} volume={1} />
+              </Sequence>
+            ) : (
               <Audio src={resolveMediaSrc(singleClip.audioUrl)} volume={1} />
-            ) : null;
+            );
           })()
         ))
       )}
@@ -2607,45 +2737,99 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
         </div>
       )}
 
-      {/* Maskot Presenter Diperbesar & Ekspresif */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: isAiCamp ? 24 : 40,
-          left: isAiCamp ? undefined : 0,
-          right: isAiCamp ? 32 : 0,
-          display: 'flex',
-          justifyContent: isAiCamp ? 'flex-end' : 'center',
-          pointerEvents: 'none',
-          zIndex: 20,
-        }}
-      >
-        <MascotCube
-          expression={getActiveExpression()}
-          beatPulse={beatPulse}
-          breathOffset={breathOffset}
-          size={isAiCamp ? 360 : 430}
-          frame={frame}
-          accessory={
-            isHallucination
-              ? activeChapter?.id === 'languages'
-                ? 'puzzle'
-                : activeChapter?.id === 'framework'
-                  ? 'detective'
-                  : 'none'
-              : isWavenoPrompt && activeChapter?.id === 'framework'
-                ? 'detective'
-                : isRtfPrompt && activeChapter?.id === 'rtfBonus'
-                  ? 'detective'
-                  : 'none'
-          }
-          holdingFactBoard={
-            isHallucination &&
-            activeChapter?.id === 'hook' &&
-            chapterElapsedSec >= 4.85
-          }
+      {/* Maskot Presenter (aktif juga di Ep 13 dengan ekspresi dinamis + efek melankolis di Scene 5–6) */}
+      {(() => {
+        const isEp13Galau =
+          isGitCommitEp13 &&
+          (activeChapter?.id === 'twistGalau' ||
+            activeChapter?.id === 'outroIkhlas');
+        const ep13Fade =
+          isGitCommitEp13 && activeChapter?.id === 'outroIkhlas'
+            ? interpolate(chapterElapsedSec, [0, 0.85, 12.9, 15.0], [0.28, 1, 1, 0], {
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+              })
+            : isGitCommitEp13 && activeChapter?.id === 'errStatus'
+              ? interpolate(chapterElapsedSec, [6.5, 7.5], [1, 0.12], {
+                  extrapolateLeft: 'clamp',
+                  extrapolateRight: 'clamp',
+                })
+              : isGitCommitEp13 && activeChapter?.id === 'twistGalau'
+                ? interpolate(chapterElapsedSec, [0, 1.15, 13.85, 14.8], [0.12, 1, 1, 0.28], {
+                    extrapolateLeft: 'clamp',
+                    extrapolateRight: 'clamp',
+                  })
+                : 1;
+        const ep13Size = isEp13Galau ? 320 : 365;
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: isAiCamp ? 24 : isGitCommitEp13 ? 28 : 40,
+              left: isAiCamp ? undefined : 0,
+              right: isAiCamp ? 32 : 0,
+              display: 'flex',
+              justifyContent: isAiCamp ? 'flex-end' : 'center',
+              pointerEvents: 'none',
+              zIndex: 20,
+              opacity: isGitCommitEp13
+                ? (isEp13Galau ? 0.78 : 0.96) * ep13Fade
+                : 1,
+              filter: isEp13Galau
+                ? 'saturate(0.68) brightness(0.82)'
+                : undefined,
+            }}
+          >
+            <MascotCube
+              expression={getActiveExpression()}
+              beatPulse={isEp13Galau ? beatPulse * 0.2 : beatPulse}
+              breathOffset={isEp13Galau ? breathOffset * 0.45 : breathOffset}
+              size={isAiCamp ? 360 : isGitCommitEp13 ? ep13Size : 430}
+              frame={frame}
+              accessory={
+                isHallucination
+                  ? activeChapter?.id === 'languages'
+                    ? 'puzzle'
+                    : activeChapter?.id === 'framework'
+                      ? 'detective'
+                      : 'none'
+                  : isWavenoPrompt && activeChapter?.id === 'framework'
+                    ? 'detective'
+                    : isRtfPrompt && activeChapter?.id === 'rtfBonus'
+                      ? 'detective'
+                      : isGitCommitEp13 &&
+                          activeChapter?.id === 'errStatus' &&
+                          chapterElapsedSec >= 2.4 &&
+                          chapterElapsedSec < 5.2
+                        ? 'detective'
+                        : 'none'
+              }
+              holdingFactBoard={
+                isHallucination &&
+                activeChapter?.id === 'hook' &&
+                chapterElapsedSec >= 4.85
+              }
+            />
+          </div>
+        );
+      })()}
+
+      {/* Lapisan Fade to Black Penuh di Ep 13 (menutup seluruh elemen termasuk maskot) */}
+      {isGitCommitEp13 && activeChapter?.id === 'outroIkhlas' && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#000000',
+            opacity: interpolate(chapterElapsedSec, [12.9, 15.0], [0, 1], {
+              extrapolateLeft: 'clamp',
+              extrapolateRight: 'clamp',
+            }),
+            pointerEvents: 'none',
+            zIndex: 35,
+          }}
         />
-      </div>
+      )}
 
       {/* Garis Progress Bawah */}
       <div
@@ -2655,7 +2839,19 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           left: 0,
           height: 8,
           width: `${Math.min(100, (frame / Math.max(1, durationInFrames - 1)) * 100)}%`,
-          backgroundColor: isAiCamp ? '#FACC15' : '#38BDF8',
+          backgroundColor: isGitCommitEp13
+            ? currentSec >= 27.0
+              ? 'rgba(96, 165, 250, 0.35)'
+              : '#F05032'
+            : isAiCamp
+              ? '#FACC15'
+              : '#38BDF8',
+          opacity: isGitCommitEp13
+            ? interpolate(currentSec, [54.8, 56.8], [1, 0], {
+                extrapolateLeft: 'clamp',
+                extrapolateRight: 'clamp',
+              })
+            : 1,
           zIndex: 40,
         }}
       />

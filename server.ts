@@ -33,8 +33,11 @@ const MIME_TO_EXT: Record<string, string> = {
 
 const RENDER_OUT_DIR = path.join(os.tmpdir(), 'motionforge-renders');
 const TEMP_ASSET_DIR = path.join(os.tmpdir(), 'motionforge-assets');
+const PERSIST_UPLOAD_DIR = path.join(process.cwd(), '.uploads');
+const EP13_META_FILE = path.join(PERSIST_UPLOAD_DIR, 'ep13-plot-twist.json');
 fs.mkdirSync(RENDER_OUT_DIR, { recursive: true });
 fs.mkdirSync(TEMP_ASSET_DIR, { recursive: true });
+fs.mkdirSync(PERSIST_UPLOAD_DIR, { recursive: true });
 
 type RenderJob = {
   id: string;
@@ -303,6 +306,101 @@ async function startServer() {
     res.sendFile(target);
   });
 
+  // Penyimpanan persisten audio plot twist Episode 13 agar tidak hilang saat refresh/restart
+  const readEp13AudioMeta = () => {
+    try {
+      if (!fs.existsSync(EP13_META_FILE)) return null;
+      const meta = JSON.parse(fs.readFileSync(EP13_META_FILE, 'utf8')) as {
+        fileName?: string;
+        mimeType?: string;
+        ext?: string;
+        updatedAt?: number;
+      };
+      if (!meta.ext || !/^(wav|mp3|ogg|webm|m4a)$/.test(meta.ext)) return null;
+      const audioPath = path.join(PERSIST_UPLOAD_DIR, `ep13-plot-twist.${meta.ext}`);
+      if (!fs.existsSync(audioPath)) return null;
+      return { ...meta, ext: meta.ext, audioPath };
+    } catch {
+      return null;
+    }
+  };
+
+  app.get('/api/ep13-plot-twist-audio', (_req, res) => {
+    const meta = readEp13AudioMeta();
+    if (!meta) {
+      res.json({ exists: false });
+      return;
+    }
+    res.json({
+      exists: true,
+      url: `/api/ep13-plot-twist-audio/file?v=${meta.updatedAt || Date.now()}`,
+      fileName: meta.fileName || `audio.${meta.ext}`,
+      mimeType: meta.mimeType || 'audio/mpeg',
+    });
+  });
+
+  app.get('/api/ep13-plot-twist-audio/file', (_req, res) => {
+    const meta = readEp13AudioMeta();
+    if (!meta) {
+      res.status(404).json({ error: 'Audio plot twist belum diunggah.' });
+      return;
+    }
+    if (meta.mimeType) res.setHeader('Content-Type', meta.mimeType);
+    res.sendFile(meta.audioPath);
+  });
+
+  app.post('/api/ep13-plot-twist-audio', express.json({ limit: '50mb' }), (req, res) => {
+    try {
+      const body = req.body as { base64?: unknown; mimeType?: unknown; fileName?: unknown };
+      const rawBase64 = typeof body.base64 === 'string' ? body.base64 : '';
+      const mimeType =
+        typeof body.mimeType === 'string'
+          ? body.mimeType.split(';')[0].trim().toLowerCase()
+          : 'audio/mpeg';
+      const ext = MIME_TO_EXT[mimeType] || 'mp3';
+      const cleanBase64 = rawBase64.includes(',') ? rawBase64.split(',')[1] : rawBase64;
+      if (!cleanBase64) {
+        res.status(400).json({ error: 'Data audio tidak valid.' });
+        return;
+      }
+      const safeName =
+        typeof body.fileName === 'string' && body.fileName.trim()
+          ? path.basename(body.fileName.trim()).slice(0, 140)
+          : `plot-twist.${ext}`;
+
+      for (const oldExt of ['wav', 'mp3', 'ogg', 'webm', 'm4a']) {
+        const oldPath = path.join(PERSIST_UPLOAD_DIR, `ep13-plot-twist.${oldExt}`);
+        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      }
+
+      const buffer = Buffer.from(cleanBase64, 'base64');
+      fs.writeFileSync(path.join(PERSIST_UPLOAD_DIR, `ep13-plot-twist.${ext}`), buffer);
+      const updatedAt = Date.now();
+      fs.writeFileSync(
+        EP13_META_FILE,
+        JSON.stringify({ fileName: safeName, mimeType, ext, updatedAt }),
+        'utf8'
+      );
+      res.json({
+        exists: true,
+        url: `/api/ep13-plot-twist-audio/file?v=${updatedAt}`,
+        fileName: safeName,
+      });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan audio plot twist.';
+      res.status(500).json({ error: msg });
+    }
+  });
+
+  app.delete('/api/ep13-plot-twist-audio', (_req, res) => {
+    for (const oldExt of ['wav', 'mp3', 'ogg', 'webm', 'm4a']) {
+      const oldPath = path.join(PERSIST_UPLOAD_DIR, `ep13-plot-twist.${oldExt}`);
+      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+    }
+    if (fs.existsSync(EP13_META_FILE)) fs.unlinkSync(EP13_META_FILE);
+    res.json({ deleted: true });
+  });
+
   // Mulai pekerjaan render video MP4 di server
   app.post('/api/render-video', express.json({ limit: '5mb' }), (req, res) => {
     cleanupOldFiles(RENDER_OUT_DIR, 30 * 60 * 1000);
@@ -349,6 +447,9 @@ async function startServer() {
       body.inputProps && typeof body.inputProps === 'object' && !Array.isArray(body.inputProps)
         ? { ...(body.inputProps as Record<string, unknown>), exportFps: targetFps }
         : { exportFps: targetFps };
+    if (typeof rawProps.plotTwistAudioUrl === 'string' && rawProps.plotTwistAudioUrl.startsWith('/api/')) {
+      rawProps.plotTwistAudioUrl = `http://127.0.0.1:${port}${rawProps.plotTwistAudioUrl}`;
+    }
 
     const jobId = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     const outputPath = path.join(RENDER_OUT_DIR, `${jobId}.mp4`);
@@ -369,7 +470,9 @@ async function startServer() {
                     ? 'animasi-3-ai-cari-jurnal'
                     : rawProps.storyPreset === 'editor-vs-agent'
                       ? 'animasi-editor-jadul-vs-ai-agent'
-                      : 'animasi-dasar-pemrograman';
+                      : rawProps.storyPreset === 'git-commit-ep13'
+                        ? 'ep13-3-kesalahan-commit'
+                        : 'animasi-dasar-pemrograman';
     const downloadFilename =
       compositionId === 'DasarPemrograman'
         ? `${presetSlug}-${qualitySuffix}.mp4`

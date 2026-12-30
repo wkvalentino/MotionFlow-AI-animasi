@@ -27,7 +27,6 @@ import {
 } from '../remotion/LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
-  AI_CAMP_DBS_SHORT_CHAPTERS,
   AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
@@ -48,13 +47,13 @@ import {
   DubbingClip,
   EDITOR_BATTLE_CHAPTERS,
   FREE_TIER_RP0_CHAPTERS,
+  GIT_COMMIT_EP13_CHAPTERS,
   GIT_RESCUE_CHAPTERS,
   PROGRAMMING_CHAPTERS,
   ProgrammingBasicsComposition,
   ProgrammingBasicsProps,
   ProgrammingChapterMode,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
-  TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC,
   TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
@@ -64,6 +63,7 @@ import {
   TOTAL_AI_VIBE_CODING_DURATION_SEC,
   TOTAL_EDITOR_BATTLE_DURATION_SEC,
   TOTAL_FREE_TIER_RP0_DURATION_SEC,
+  TOTAL_GIT_COMMIT_EP13_DURATION_SEC,
   TOTAL_GIT_RESCUE_DURATION_SEC,
   TOTAL_PROGRAMMING_DURATION_SEC,
 } from '../remotion/ProgrammingBasicsComposition';
@@ -106,7 +106,7 @@ export interface ExternalPresetPayload {
     | 'free-tier-rp0'
     | 'git-rescue'
     | 'ai-camp-s1'
-    | 'ai-camp-dbs-short';
+    | 'git-commit-ep13';
   top: string;
   main: string;
   accent: string;
@@ -204,7 +204,7 @@ type ScriptsByPresetMap = {
   'free-tier-rp0': Record<string, string>;
   'git-rescue': Record<string, string>;
   'ai-camp-s1': Record<string, string>;
-  'ai-camp-dbs-short': Record<string, string>;
+  'git-commit-ep13': Record<string, string>;
 };
 
 const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
@@ -238,8 +238,8 @@ const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
   'ai-camp-s1': Object.fromEntries(
     AI_CAMP_S1_CHAPTERS.map((ch) => [ch.id, ch.voScript])
   ),
-  'ai-camp-dbs-short': Object.fromEntries(
-    AI_CAMP_DBS_SHORT_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  'git-commit-ep13': Object.fromEntries(
+    GIT_COMMIT_EP13_CHAPTERS.map((ch) => [ch.id, ch.voScript])
   ),
 });
 
@@ -351,18 +351,16 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
       'ai-camp-s1':
         !parsed['ai-camp-s1']?.g6Intro ||
         !parsed['ai-camp-s1']?.g6Commit ||
-        !parsed['ai-camp-s1']?.g6Init?.includes('Pertama') ||
         !parsed['ai-camp-s1']?.g6Status?.includes('Selanjutnya') ||
-        !parsed['ai-camp-s1']?.g6Pull?.includes('Terakhir') ||
         parsed['ai-camp-s1']?.s1Paths !== undefined
           ? defaults['ai-camp-s1']
           : { ...defaults['ai-camp-s1'], ...(parsed['ai-camp-s1'] || {}) },
-      'ai-camp-dbs-short':
-        !parsed['ai-camp-dbs-short']?.shortProgram ||
-        !parsed['ai-camp-dbs-short']?.shortBenefits ||
-        !parsed['ai-camp-dbs-short']?.hook?.includes('Mahasiswa!')
-          ? defaults['ai-camp-dbs-short']
-          : { ...defaults['ai-camp-dbs-short'], ...(parsed['ai-camp-dbs-short'] || {}) },
+      'git-commit-ep13':
+        !parsed['git-commit-ep13']?.errMsg ||
+        !parsed['git-commit-ep13']?.twistGalau ||
+        !parsed['git-commit-ep13']?.outroIkhlas
+          ? defaults['git-commit-ep13']
+          : { ...defaults['git-commit-ep13'], ...(parsed['git-commit-ep13'] || {}) },
     };
   } catch {
     return defaults;
@@ -493,14 +491,37 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   const [currentFrame, setCurrentFrame] = useState(0);
 
   // State Tempo, Backsound & Audio bersama
-  const [bpm, setBpm] = useState(120);
+  const [bpm, setBpm] = useState(110);
   const [backsoundPreset, setBacksoundPreset] =
-    useState<BacksoundPreset>('tech-spark');
-  const [backsoundVolume, setBacksoundVolume] = useState(0.26);
+    useState<BacksoundPreset>('lofi');
+  const [backsoundVolume, setBacksoundVolume] = useState(0.24);
+  const [plotTwistAudioUrl, setPlotTwistAudioUrl] = useState<string | null>(null);
+  const [plotTwistAudioLabel, setPlotTwistAudioLabel] = useState<string>('');
+  const [plotTwistAudioVolume, setPlotTwistAudioVolume] = useState(0.42);
+  const [plotTwistStartSec, setPlotTwistStartSec] = useState(27.0);
+  const [plotTwistOffsetSec, setPlotTwistOffsetSec] = useState(30);
+  const [plotTwistDurationSec, setPlotTwistDurationSec] = useState(180);
+  const [isSavingPlotTwist, setIsSavingPlotTwist] = useState(false);
+  const plotTwistInputRef = useRef<HTMLInputElement | null>(null);
+  const plotTwistPreviewAudioRef = useRef<HTMLAudioElement | null>(null);
   const [enableSfx, setEnableSfx] = useState(true);
   const [mascotExpression, setMascotExpression] = useState<
     MascotExpression | 'auto'
   >('auto');
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/ep13-plot-twist-audio')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { exists?: boolean; url?: string; fileName?: string } | null) => {
+        if (cancelled || !data?.exists || !data.url) return;
+        setPlotTwistAudioUrl(data.url);
+        setPlotTwistAudioLabel(data.fileName || 'Audio Plot Twist');
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [showBeatHud, setShowBeatHud] = useState(false);
   const [showSubtitles, setShowSubtitles] = useState(false);
   const [metronomeEnabled, setMetronomeEnabled] = useState(false);
@@ -525,12 +546,15 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     | 'free-tier-rp0'
     | 'git-rescue'
     | 'ai-camp-s1'
-    | 'ai-camp-dbs-short'
-  >('programming');
+    | 'git-commit-ep13'
+  >('git-commit-ep13');
   const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
     loadInitialScriptsByPreset
   );
-  const [isVoiceStyleLocked, setIsVoiceStyleLocked] = useState<boolean>(true);
+  const [isVoiceStyleLocked, setIsVoiceStyleLocked] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem(VO_STYLE_LOCK_STORAGE_KEY) !== 'false';
+  });
   const [dubbingVoice, setDubbingVoice] = useState<DubbingVoice>(LOCKED_VO_VOICE);
   const [dubbingStyle, setDubbingStyle] = useState(LOCKED_VO_STYLE);
 
@@ -569,7 +593,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'free-tier-rp0': Record<string, GeneratedClipState>;
     'git-rescue': Record<string, GeneratedClipState>;
     'ai-camp-s1': Record<string, GeneratedClipState>;
-    'ai-camp-dbs-short': Record<string, GeneratedClipState>;
+    'git-commit-ep13': Record<string, GeneratedClipState>;
   }>({
     programming: {},
     'ai-dicoding': {},
@@ -954,8 +978,115 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
         sourceText: GIT_RESCUE_CHAPTERS[5].voScript,
       },
     },
-    'ai-camp-s1': {},
-    'ai-camp-dbs-short': {},
+    'ai-camp-s1': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-git6-ch01.mp3?v=3',
+        base64Wav: '',
+        durationSec: 5.93,
+        sourceText: AI_CAMP_S1_CHAPTERS[0].voScript,
+      },
+      g6Intro: {
+        chapterId: 'g6Intro',
+        audioUrl: '/assets/clip-git6-ch02.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.52,
+        sourceText: AI_CAMP_S1_CHAPTERS[1].voScript,
+      },
+      g6Init: {
+        chapterId: 'g6Init',
+        audioUrl: '/assets/clip-git6-ch03.mp3?v=2',
+        base64Wav: '',
+        durationSec: 4.99,
+        sourceText: AI_CAMP_S1_CHAPTERS[2].voScript,
+      },
+      g6Status: {
+        chapterId: 'g6Status',
+        audioUrl: '/assets/clip-git6-ch04.mp3?v=2',
+        base64Wav: '',
+        durationSec: 6.26,
+        sourceText: AI_CAMP_S1_CHAPTERS[3].voScript,
+      },
+      g6Add: {
+        chapterId: 'g6Add',
+        audioUrl: '/assets/clip-git6-ch05.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.76,
+        sourceText: AI_CAMP_S1_CHAPTERS[4].voScript,
+      },
+      g6Commit: {
+        chapterId: 'g6Commit',
+        audioUrl: '/assets/clip-git6-ch06.mp3?v=2',
+        base64Wav: '',
+        durationSec: 6.31,
+        sourceText: AI_CAMP_S1_CHAPTERS[5].voScript,
+      },
+      g6Push: {
+        chapterId: 'g6Push',
+        audioUrl: '/assets/clip-git6-ch07.mp3?v=2',
+        base64Wav: '',
+        durationSec: 4.7,
+        sourceText: AI_CAMP_S1_CHAPTERS[6].voScript,
+      },
+      g6Pull: {
+        chapterId: 'g6Pull',
+        audioUrl: '/assets/clip-git6-ch08.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.23,
+        sourceText: AI_CAMP_S1_CHAPTERS[7].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-git6-ch09.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.95,
+        sourceText: AI_CAMP_S1_CHAPTERS[8].voScript,
+      },
+    },
+    'git-commit-ep13': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-ep13-ch01.mp3',
+        base64Wav: '',
+        durationSec: 5.69,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[0].voScript,
+      },
+      errMsg: {
+        chapterId: 'errMsg',
+        audioUrl: '/assets/clip-ep13-ch02.mp3',
+        base64Wav: '',
+        durationSec: 5.81,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[1].voScript,
+      },
+      errBig: {
+        chapterId: 'errBig',
+        audioUrl: '/assets/clip-ep13-ch03.mp3',
+        base64Wav: '',
+        durationSec: 6.29,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[2].voScript,
+      },
+      errStatus: {
+        chapterId: 'errStatus',
+        audioUrl: '/assets/clip-ep13-ch04.mp3',
+        base64Wav: '',
+        durationSec: 6.62,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[3].voScript,
+      },
+      twistGalau: {
+        chapterId: 'twistGalau',
+        audioUrl: '/assets/clip-ep13-ch05.mp3',
+        base64Wav: '',
+        durationSec: 13.34,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[4].voScript,
+      },
+      outroIkhlas: {
+        chapterId: 'outroIkhlas',
+        audioUrl: '/assets/clip-ep13-ch06.mp3',
+        base64Wav: '',
+        durationSec: 12.53,
+        sourceText: GIT_COMMIT_EP13_CHAPTERS[5].voScript,
+      },
+    },
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
     null
@@ -963,7 +1094,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   const [dubbingError, setDubbingError] = useState<string | null>(null);
   const [browserSpeechEnabled, setBrowserSpeechEnabled] = useState(false);
   const [copiedTranscriptKey, setCopiedTranscriptKey] = useState<string | null>(null);
-  const [dubbingSourceMode, setDubbingSourceMode] = useState<'mp3' | 'ai'>('mp3');
+  const [dubbingSourceMode, setDubbingSourceMode] = useState<'mp3' | 'ai'>('ai');
   const [masterAudioByPreset, setMasterAudioByPreset] = useState<{
     programming: { url: string | null; label: string };
     'ai-dicoding': { url: string | null; label: string };
@@ -977,7 +1108,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'free-tier-rp0': { url: string | null; label: string };
     'git-rescue': { url: string | null; label: string };
     'ai-camp-s1': { url: string | null; label: string };
-    'ai-camp-dbs-short': { url: string | null; label: string };
+    'git-commit-ep13': { url: string | null; label: string };
   }>({
     programming: {
       url: DEFAULT_USER_DUBBING_MP3,
@@ -1025,11 +1156,11 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     },
     'ai-camp-s1': {
       url: null,
-      label: 'Naskah 9 babak (46d) siap · Tanpa suara VO',
+      label: '9/9 klip VO siap (Puck · 6 Perintah Git Pemula)',
     },
-    'ai-camp-dbs-short': {
+    'git-commit-ep13': {
       url: null,
-      label: 'Naskah 6 babak (36d) siap · Tanpa suara VO',
+      label: '6/6 klip VO ekspresif siap (Puck · 57d · Sinkron)',
     },
   });
 
@@ -1104,7 +1235,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'free-tier-rp0'
       | 'git-rescue'
       | 'ai-camp-s1'
-      | 'ai-camp-dbs-short',
+      | 'git-commit-ep13',
     override?: ExternalPresetPayload
   ) => {
     setProjectPreset('programming');
@@ -1232,9 +1363,6 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setProgAccentWord('DARI NOL');
       setProgTerminalCmd('Git (Lokal) → GitHub / GitLab (Cloud)');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
-      setIsVoiceStyleLocked(true);
-      setDubbingVoice(LOCKED_VO_VOICE);
-      setDubbingStyle(LOCKED_VO_STYLE);
       setShowBeatHud(false);
       setShowSubtitles(false);
       setBacksoundPreset('tech-spark');
@@ -1246,28 +1374,22 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setProgAccentWord('PALING PENTING');
       setProgTerminalCmd('init · status · add . · commit · push · pull');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
-      setIsVoiceStyleLocked(true);
-      setDubbingVoice(LOCKED_VO_VOICE);
-      setDubbingStyle(LOCKED_VO_STYLE);
       setShowBeatHud(false);
       setShowSubtitles(false);
       setBacksoundPreset('tech-spark');
       setBpm(116);
       setBacksoundVolume((v) => (v < 0.16 ? 0.22 : v));
-    } else if (target === 'ai-camp-dbs-short') {
-      setProgTopText('KHUSUS MAHASISWA · D3/D4/S1');
-      setProgMainText('AI Camp × DBS');
-      setProgAccentWord('VERSI SINGKAT');
-      setProgTerminalCmd(savedReferral);
+    } else if (target === 'git-commit-ep13') {
+      setProgTopText('EPS 13 · GIT COMMIT');
+      setProgMainText('3 KESALAHAN UMUM');
+      setProgAccentWord('SAAT COMMIT');
+      setProgTerminalCmd('git commit -m "ikhlas"');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
-      setIsVoiceStyleLocked(true);
-      setDubbingVoice(LOCKED_VO_VOICE);
-      setDubbingStyle(LOCKED_VO_STYLE);
       setShowBeatHud(false);
       setShowSubtitles(false);
-      setBacksoundPreset('tech-spark');
-      setBpm(124);
-      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+      setBacksoundPreset('lofi');
+      setBpm(110);
+      setBacksoundVolume((v) => (v < 0.18 ? 0.24 : v));
     } else {
       setProgTopText('DASAR PEMROGRAMAN');
       setProgMainText('BINGUNG MULAI');
@@ -1419,23 +1541,25 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                         ? GIT_RESCUE_CHAPTERS
                         : storyPreset === 'ai-camp-s1'
                           ? AI_CAMP_S1_CHAPTERS
-                          : storyPreset === 'ai-camp-dbs-short'
-                            ? AI_CAMP_DBS_SHORT_CHAPTERS
+                          : storyPreset === 'git-commit-ep13'
+                            ? GIT_COMMIT_EP13_CHAPTERS
                             : PROGRAMMING_CHAPTERS;
 
   const hasGeneratedAiClips = Object.keys(generatedClips).length > 0;
   const useDynamicAiTiming = dubbingSourceMode === 'ai' && hasGeneratedAiClips;
 
   const activeChaptersList = useMemo(() => {
-    if (!useDynamicAiTiming) return baseChaptersList;
+    // Ep 13 mengunci timeline eksak (0-6, 6-12.5, 12.5-19.5, 19.5-27, 27-41.8, 41.8-57) agar hard cut 27d & jeda 0.8d presisi
+    if (!useDynamicAiTiming || storyPreset === 'git-commit-ep13') {
+      return baseChaptersList;
+    }
     const isCompactSeries =
       storyPreset === 'ai-vibe-coding' ||
       storyPreset === 'ai-research-tools' ||
       storyPreset === 'editor-vs-agent' ||
       storyPreset === 'free-tier-rp0' ||
       storyPreset === 'git-rescue' ||
-      storyPreset === 'ai-camp-s1' ||
-      storyPreset === 'ai-camp-dbs-short';
+      storyPreset === 'ai-camp-s1';
     let cursor = 0;
     return baseChaptersList.map((ch, idx) => {
       const clip = generatedClips[ch.id];
@@ -1449,8 +1573,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 storyPreset === 'ai-research-tools' ||
                 storyPreset === 'free-tier-rp0' ||
                 storyPreset === 'git-rescue' ||
-                storyPreset === 'ai-camp-s1' ||
-                storyPreset === 'ai-camp-dbs-short'
+                storyPreset === 'ai-camp-s1'
               ? 0.35
               : 0.1
           : idx === baseChaptersList.length - 1
@@ -1503,8 +1626,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                         ? TOTAL_GIT_RESCUE_DURATION_SEC
                         : storyPreset === 'ai-camp-s1'
                           ? TOTAL_AI_CAMP_S1_DURATION_SEC
-                          : storyPreset === 'ai-camp-dbs-short'
-                            ? TOTAL_AI_CAMP_DBS_SHORT_DURATION_SEC
+                          : storyPreset === 'git-commit-ep13'
+                            ? TOTAL_GIT_COMMIT_EP13_DURATION_SEC
                             : TOTAL_PROGRAMMING_DURATION_SEC;
 
   const totalPresetDuration =
@@ -1571,6 +1694,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       masterDubbingUrl: dubbingSourceMode === 'mp3' ? masterMp3Url : null,
       backsoundUrl: activeBacksoundUrl,
       backsoundVolume,
+      plotTwistAudioUrl,
+      plotTwistAudioVolume,
+      plotTwistStartSec,
+      plotTwistOffsetSec,
       enableSfx,
       outroTemplate,
     }),
@@ -1595,6 +1722,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       masterMp3Url,
       activeBacksoundUrl,
       backsoundVolume,
+      plotTwistAudioUrl,
+      plotTwistAudioVolume,
+      plotTwistStartSec,
+      plotTwistOffsetSec,
       enableSfx,
       outroTemplate,
     ]
@@ -1942,17 +2073,19 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'free-tier-rp0'
       | 'git-rescue'
       | 'ai-camp-s1'
-      | 'ai-camp-dbs-short' = storyPreset
+      | 'git-commit-ep13' = storyPreset
   ): Promise<boolean> => {
     const text = (scriptsByPreset[targetPreset]?.[chapterId] ?? '').trim();
     if (!text) return false;
 
     const activeVoice = isVoiceStyleLocked ? LOCKED_VO_VOICE : dubbingVoice;
-    const effectiveStyle = isVoiceStyleLocked
-      ? LOCKED_VO_STYLE
-      : CHAPTER_EXPRESSIVE_CUES[chapterId]
-        ? `${dubbingStyle}. ${CHAPTER_EXPRESSIVE_CUES[chapterId]}`
-        : dubbingStyle;
+    const activeBaseStyle = isVoiceStyleLocked ? LOCKED_VO_STYLE : dubbingStyle;
+    // Ep 13 menggunakan template suara VO persis apa adanya tanpa mengubah karakter/pengaturan
+    const cue =
+      targetPreset === 'git-commit-ep13'
+        ? undefined
+        : CHAPTER_EXPRESSIVE_CUES[chapterId];
+    const effectiveStyle = cue ? `${activeBaseStyle}. ${cue}` : activeBaseStyle;
 
     setDubbingError(null);
     let data: { audioBase64?: string; error?: string } = {};
@@ -2076,8 +2209,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? GIT_RESCUE_CHAPTERS
                           : targetPreset === 'ai-camp-s1'
                             ? AI_CAMP_S1_CHAPTERS
-                            : targetPreset === 'ai-camp-dbs-short'
-                              ? AI_CAMP_DBS_SHORT_CHAPTERS
+                            : targetPreset === 'git-commit-ep13'
+                              ? GIT_COMMIT_EP13_CHAPTERS
                               : PROGRAMMING_CHAPTERS;
     setDubbingError(null);
     setBrowserSpeechEnabled(false);
@@ -2221,8 +2354,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? 'git-vs-github-vs-gitlab'
                           : storyPreset === 'ai-camp-s1'
                             ? '6-perintah-git-pemula'
-                            : storyPreset === 'ai-camp-dbs-short'
-                              ? 'ai-camp-dbs-singkat'
+                            : storyPreset === 'git-commit-ep13'
+                              ? 'ep13-3-kesalahan-commit'
                               : 'dasar-pemrograman';
     const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
     const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
@@ -2683,8 +2816,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? 'animasi-git-vs-github-vs-gitlab'
                           : storyPreset === 'ai-camp-s1'
                             ? 'animasi-6-perintah-git'
-                            : storyPreset === 'ai-camp-dbs-short'
-                              ? 'animasi-ai-camp-dbs-singkat'
+                            : storyPreset === 'git-commit-ep13'
+                              ? 'ep13-3-kesalahan-commit'
                               : 'animasi-dasar-pemrograman';
     const qualitySuffix =
       exportQuality === 'hd'
@@ -2717,6 +2850,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
         const resolvedBacksound = await uploadBlobUrlIfNeeded(
           programmingInputProps.backsoundUrl
         );
+        const resolvedPlotTwistAudio = await uploadBlobUrlIfNeeded(
+          programmingInputProps.plotTwistAudioUrl
+        );
         const resolvedClips = await Promise.all(
           (programmingInputProps.dubbingClips || []).map(async (clip) => ({
             chapterId: clip.chapterId,
@@ -2728,6 +2864,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
           showBeatHud: includeHudInExport,
           masterDubbingUrl: resolvedMaster,
           backsoundUrl: resolvedBacksound,
+          plotTwistAudioUrl: resolvedPlotTwistAudio,
           dubbingClips: resolvedClips,
         };
       } else {
@@ -2854,9 +2991,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                 : storyPreset === 'git-rescue'
                                   ? 'Animasi Video #11: Git vs GitHub vs GitLab untuk Pemula (62 Detik · 6/6 VO Siap)'
                                   : storyPreset === 'ai-camp-s1'
-                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · Tanpa VO)'
-                                    : storyPreset === 'ai-camp-dbs-short'
-                                      ? 'Animasi Video #13: AI Camp × DBS Khusus Mahasiswa (Singkat · 36 Detik)'
+                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · 9/9 VO Siap)'
+                                    : storyPreset === 'git-commit-ep13'
+                                      ? 'Eps 13: 3 Kesalahan Umum Saat Commit · Plot Twist Galau (57 Detik · 6/6 VO Ekspresif)'
                                       : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
               : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
           </h1>
@@ -2998,14 +3135,14 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => applyStoryPreset('ai-camp-dbs-short')}
+            onClick={() => applyStoryPreset('git-commit-ep13')}
             className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-camp-dbs-short'
-                ? 'bg-red-500 text-white font-bold'
+              projectPreset === 'programming' && storyPreset === 'git-commit-ep13'
+                ? 'bg-[#F05032] text-white font-bold'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            13. AI Camp (Singkat)
+            13. 3 Kesalahan Commit
           </button>
           <button
             type="button"
@@ -3070,7 +3207,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 storyPreset === 'free-tier-rp0' ||
                 storyPreset === 'git-rescue' ||
                 storyPreset === 'ai-camp-s1' ||
-                storyPreset === 'ai-camp-dbs-short'
+                storyPreset === 'git-commit-ep13'
                   ? ch.label
                   : `${ch.index}. ${ch.label}`}
               </button>
@@ -3208,13 +3345,25 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
             </div>
 
             {projectPreset === 'programming' && (
-              <button
-                type="button"
-                onClick={() => setShowSubtitles((v) => !v)}
-                className="text-sky-400 hover:text-sky-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
-              >
-                Takarir: {showSubtitles ? 'Tampil' : 'Mati'}
-              </button>
+              <div className="flex items-center gap-3">
+                {storyPreset === 'git-commit-ep13' && (
+                  <button
+                    type="button"
+                    onClick={() => plotTwistInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    {plotTwistAudioUrl ? 'Audio Galau OK' : 'Unggah Audio Eksternal'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowSubtitles((v) => !v)}
+                  className="text-sky-400 hover:text-sky-300 font-medium cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  Takarir: {showSubtitles ? 'Tampil' : 'Mati'}
+                </button>
+              </div>
             )}
           </div>
 
@@ -3422,6 +3571,307 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
             </div>
           )}
 
+          {/* Panel Utama Episode 13: Unggah Audio Eksternal & Ekspresi Karakter */}
+          {projectPreset === 'programming' && storyPreset === 'git-commit-ep13' && (
+            <div className="bg-[#101B2E] border border-sky-400/35 rounded-xl p-6 space-y-5 shadow-lg shadow-sky-950/30">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-slate-50 flex items-center gap-2">
+                    <Music className="w-4 h-4 text-sky-400" />
+                    Unggah Audio Eksternal (Episode 13)
+                  </h2>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Masukkan lagu eksternal untuk plot twist &ldquo;Korban Janji&rdquo; (27.0–57.0d · default mulai detik 30 lagu) serta opsional backsound kustom (0–27.0d).
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 shrink-0 self-start sm:self-auto">
+                  Hard Cut &amp; Masuk 27.0d
+                </span>
+              </div>
+
+              {/* Indikator Alur Audio */}
+              <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+                <div className="px-2.5 py-1.5 rounded-lg bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-center">
+                  0–27.0d · Lo-fi + Pop
+                </div>
+                <div className="px-2.5 py-1.5 rounded-lg bg-rose-500/12 border border-rose-400/30 text-rose-300 text-center">
+                  {plotTwistStartSec <= 27.05
+                    ? '27.0d · Transisi Langsung'
+                    : `27.0–${plotTwistStartSec.toFixed(1)}d · Hening`}
+                </div>
+                <div className="px-2.5 py-1.5 rounded-lg bg-sky-500/12 border border-sky-400/30 text-sky-300 text-center">
+                  {plotTwistStartSec.toFixed(1)}–57.0d · dari {formatClockSec(plotTwistOffsetSec)}
+                </div>
+              </div>
+
+              <input
+                ref={plotTwistInputRef}
+                type="file"
+                accept="audio/*"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  if (plotTwistAudioUrl?.startsWith('blob:')) {
+                    URL.revokeObjectURL(plotTwistAudioUrl);
+                  }
+                  const nextUrl = URL.createObjectURL(file);
+                  setPlotTwistAudioUrl(nextUrl);
+                  setPlotTwistAudioLabel(file.name);
+                  setPlotTwistStartSec(27.0);
+                  toast.success(
+                    'Audio Plot Twist Terpasang',
+                    `${file.name} masuk tepat di detik 27.0 (mulai ${formatClockSec(plotTwistOffsetSec)} lagu) sampai 57.0d.`
+                  );
+                  // Simpan otomatis di server agar tidak hilang saat refresh/restart
+                  setIsSavingPlotTwist(true);
+                  const reader = new FileReader();
+                  reader.onloadend = () => {
+                    fetch('/api/ep13-plot-twist-audio', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        base64: String(reader.result || ''),
+                        mimeType: file.type || 'audio/mpeg',
+                        fileName: file.name,
+                      }),
+                    })
+                      .then((res) => (res.ok ? res.json() : null))
+                      .then((saved: { url?: string; fileName?: string } | null) => {
+                        if (saved?.url) {
+                          URL.revokeObjectURL(nextUrl);
+                          setPlotTwistAudioUrl(saved.url);
+                          setPlotTwistAudioLabel(saved.fileName || file.name);
+                        }
+                      })
+                      .catch(() => {})
+                      .finally(() => setIsSavingPlotTwist(false));
+                  };
+                  reader.readAsDataURL(file);
+                  e.target.value = '';
+                }}
+              />
+
+              {/* Slot 1: Lagu Plot Twist Eksternal ("Korban Janji") */}
+              <div className="p-4 rounded-xl bg-[#09111E] border border-sky-400/25 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-sky-200">
+                      1. Lagu Plot Twist · Reff &ldquo;Korban Janji&rdquo; (Akustik / Slowed)
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">
+                      Bisa unggah <strong className="text-slate-200">lagu full</strong> maupun yang <strong className="text-slate-200">sudah dipotong</strong>. Jika lagu full, cukup geser <em>Mulai dari detik lagu</em> ke awal reff!
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => plotTwistInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer transition-colors"
+                  >
+                    <Upload className="w-4 h-4" />
+                    {plotTwistAudioUrl
+                      ? 'Ganti File Audio Plot Twist'
+                      : 'Unggah Audio Plot Twist (MP3 / WAV / M4A)'}
+                  </button>
+                  {plotTwistAudioUrl && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (plotTwistAudioUrl.startsWith('blob:')) {
+                          URL.revokeObjectURL(plotTwistAudioUrl);
+                        }
+                        setPlotTwistAudioUrl(null);
+                        setPlotTwistAudioLabel('');
+                        setPlotTwistOffsetSec(30);
+                        void fetch('/api/ep13-plot-twist-audio', { method: 'DELETE' }).catch(() => {});
+                      }}
+                      className="px-3 py-2 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-xs text-slate-300 hover:text-rose-200 cursor-pointer transition-colors"
+                    >
+                      Hapus
+                    </button>
+                  )}
+                </div>
+
+                {plotTwistAudioUrl && (
+                  <div className="space-y-2.5 pt-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="font-mono text-emerald-300 truncate">
+                        {isSavingPlotTwist ? 'Menyimpan permanen… ' : 'Terpasang: '}
+                        {plotTwistAudioLabel}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const el = plotTwistPreviewAudioRef.current;
+                          if (!el) return;
+                          el.currentTime = plotTwistOffsetSec;
+                          void el.play().catch(() => {});
+                        }}
+                        className="px-2.5 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold cursor-pointer shrink-0"
+                      >
+                        Uji dari {formatClockSec(plotTwistOffsetSec)}
+                      </button>
+                    </div>
+                    <audio
+                      ref={plotTwistPreviewAudioRef}
+                      src={plotTwistAudioUrl}
+                      controls
+                      onLoadedMetadata={(e) => {
+                        const dur = e.currentTarget.duration;
+                        if (Number.isFinite(dur) && dur > 5) {
+                          const maxDur = Math.floor(dur);
+                          setPlotTwistDurationSec(maxDur);
+                          if (plotTwistOffsetSec >= maxDur - 2) {
+                            setPlotTwistOffsetSec(0);
+                          }
+                        }
+                      }}
+                      className="w-full h-9 rounded-lg"
+                    />
+                  </div>
+                )}
+
+                <div className="space-y-1 pt-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-slate-300">
+                      Mulai dari detik lagu (trim untuk lagu full)
+                    </span>
+                    <span className="font-mono tabular-nums text-amber-300 font-semibold">
+                      {formatClockSec(plotTwistOffsetSec)} ({plotTwistOffsetSec.toFixed(1)}d)
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(10, Math.floor(plotTwistDurationSec - 5))}
+                    step={0.5}
+                    value={Math.min(
+                      plotTwistOffsetSec,
+                      Math.max(10, Math.floor(plotTwistDurationSec - 5))
+                    )}
+                    onChange={(e) => setPlotTwistOffsetSec(Number(e.target.value))}
+                    className="w-full accent-amber-400 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-slate-500">
+                    <span>00:00 (pakai jika sudah dipotong)</span>
+                    <span>{formatClockSec(Math.max(10, plotTwistDurationSec - 5))}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-400">Masuk di Timeline Video</span>
+                      <span className="font-mono tabular-nums text-sky-300 font-semibold">
+                        {plotTwistStartSec.toFixed(1)}d
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={27}
+                      max={32}
+                      step={0.1}
+                      value={plotTwistStartSec}
+                      onChange={(e) => setPlotTwistStartSec(Number(e.target.value))}
+                      className="w-full accent-sky-400 cursor-pointer"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-slate-400">Volume Puncak (fade to black)</span>
+                      <span className="font-mono tabular-nums text-sky-300 font-semibold">
+                        {Math.round(plotTwistAudioVolume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={10}
+                      max={90}
+                      value={Math.round(plotTwistAudioVolume * 100)}
+                      onChange={(e) =>
+                        setPlotTwistAudioVolume(Number(e.target.value) / 100)
+                      }
+                      className="w-full accent-sky-400 cursor-pointer"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Slot 2: Backsound Utama 0-27d (Opsional Kustom) */}
+              <div className="p-4 rounded-xl bg-[#09111E] border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold text-slate-200">
+                    2. Backsound Awal (0–27.0d · opsional ganti file)
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {audioAnalysis
+                      ? `File kustom aktif: ${audioAnalysis.fileName} (${audioAnalysis.estimatedBpm} BPM)`
+                      : 'Default memakai Lo-Fi Tech Minimalis bawaan & otomatis terpotong di 27.0d.'}
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-100 cursor-pointer transition-colors shrink-0">
+                  <Upload className="w-3.5 h-3.5 text-emerald-400" />
+                  {isAnalyzingAudio ? 'Menganalisis...' : 'Unggah Backsound (MP3/WAV)'}
+                  <input
+                    type="file"
+                    accept="audio/*"
+                    onChange={handleAudioUpload}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {/* Kontrol Ekspresi Karakter Mascot */}
+              <div className="pt-2 border-t border-white/10 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-slate-100">
+                    Ekspresi Karakter di Video (7 Pose Aktif · Termasuk Galau)
+                  </p>
+                  <span className="text-[11px] font-mono text-amber-300">
+                    {mascotExpression === 'auto'
+                      ? 'Auto per adegan'
+                      : `Kunci: ${mascotExpression}`}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'auto', label: 'Otomatis' },
+                      { id: 'galau', label: 'Galau' },
+                      { id: 'thumbsup', label: 'Jempol' },
+                      { id: 'thinking', label: 'Mikir' },
+                      { id: 'shocked', label: 'Kaget' },
+                      { id: 'coding', label: 'Ngoding' },
+                      { id: 'celebrate', label: 'Semangat' },
+                      { id: 'neutral', label: 'Kalem' },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setMascotExpression(item.id)}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                        mascotExpression === item.id
+                          ? item.id === 'galau'
+                            ? 'bg-sky-400 text-slate-950 border-sky-300'
+                            : 'bg-amber-400 text-slate-950 border-amber-300'
+                          : 'bg-[#09111E] text-slate-300 border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  Mode Otomatis: Jempol/Mikir/Kaget (Pembuka) → Kaget/Jempol (Kesalahan 1) → Kaget/Ngoding/Semangat (Kesalahan 2) → Detektif git status (Kesalahan 3) → Kaget → <strong className="text-sky-300">Galau berkaca-kaca</strong> (Plot Twist 27–41.8d) → <strong className="text-sky-300">Galau</strong> → Kalem fade out (Ikhlas).
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Blok Dubbing Suara dari Transkrip (Khusus Animasi Dasar Pemrograman) */}
           {projectPreset === 'programming' && (
             <div className="bg-[#101B2E] border border-white/10 rounded-xl p-6 space-y-5">
@@ -3453,9 +3903,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                       : storyPreset === 'git-rescue'
                                         ? 'Alur 6 babak (62 detik · 6/6 VO siap · Dark-Mode UI Motion): Hook 3 file berantakan disapu jadi 1 folder rapi, Git di laptop (3 save point), Fungsi & Tujuan Git, Simulasi Tanpa Git vs Pakai Git (salah timpa vs balik aman), perbandingan GitHub vs GitLab, ditutup diagram pohon penuh + Save buat pemula!'
                                         : storyPreset === 'ai-camp-s1'
-                                          ? 'Alur 9 babak (46 detik · Tanpa VO · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
-                                          : storyPreset === 'ai-camp-dbs-short'
-                                            ? 'Versi singkat & padat 6 babak (36 detik) khusus Mahasiswa (D3/D4/S1): Hook Belajar AI 100% Gratis, Identitas AI Camp × DBS × Dicoding semua jurusan kuliah, 4 Benefit Utama (Rp 0, 20 SKS, Capstone Project, Sertifikat), Deadline 31 Jan 2027, Link Daftar + Misi 1, lalu CTA Komen MAU & Save.'
+                                          ? 'Alur 9 babak (46 detik · 9/9 VO siap · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
+                                          : storyPreset === 'git-commit-ep13'
+                                            ? 'Alur 6 babak (57 detik · 60fps · 6/6 VO ekspresif Puck siap · Dark-Mode Git Branch + Dot-Grid): 0–27d lo-fi tech minimalis & SFX snap/pop UI ringan pada 3 node kesalahan commit, hard cut di 27.0d, lalu tepat di detik 27.0–57.0d lagu eksternal mulai dari detik ke-30 (naik perlahan saat fade to black) bersama animasi branch terpisah "kamu" vs "dia" & terminal git commit -m "ikhlas".'
                                             : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
                   </p>
                 </div>
@@ -3472,7 +3922,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     storyPreset === 'free-tier-rp0' ||
                     storyPreset === 'git-rescue' ||
                     storyPreset === 'ai-camp-s1' ||
-                    storyPreset === 'ai-camp-dbs-short'
+                    storyPreset === 'git-commit-ep13'
                       ? `Aktif: ${activeProgChapter.label} (${activeProgChapter.timeRange})`
                       : `Aktif: Babak ${activeProgChapter.index} (${activeProgChapter.timeRange})`}
                   </span>
@@ -3538,7 +3988,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                       isVoiceStyleLocked ? 'text-emerald-400' : 'text-amber-300'
                     }`}
                   >
-                    {isVoiceStyleLocked ? 'Terkunci · Seragam Semua Babak' : 'Bebas Diubah'}
+                    {isVoiceStyleLocked ? 'Terkunci' : 'Bebas Diubah'}
                   </span>
                 </div>
                 <button
@@ -3751,7 +4201,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             storyPreset !== 'free-tier-rp0' &&
                             storyPreset !== 'git-rescue' &&
                             storyPreset !== 'ai-camp-s1' &&
-                            storyPreset !== 'ai-camp-dbs-short' && (
+                            storyPreset !== 'git-commit-ep13' && (
                               <span className="font-mono text-amber-400 mr-1.5">
                                 {ch.index}.
                               </span>
@@ -4036,6 +4486,12 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   className="w-full accent-emerald-400 cursor-pointer"
                 />
               </div>
+
+              {storyPreset === 'git-commit-ep13' && (
+                <p className="text-[11px] text-sky-300/90 pt-1">
+                  Audio eksternal &ldquo;Korban Janji&rdquo; &amp; kontrol masuknya (27.0–57.0d · mulai detik 30) tersedia di kartu <strong>Unggah Audio Eksternal</strong> di paling atas panel kanan.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">

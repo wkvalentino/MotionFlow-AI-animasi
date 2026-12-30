@@ -7,7 +7,8 @@ export type MascotExpression =
   | 'shocked'
   | 'coding'
   | 'thumbsup'
-  | 'celebrate';
+  | 'celebrate'
+  | 'galau';
 
 export type MascotAccessory = 'none' | 'detective' | 'puzzle';
 
@@ -28,6 +29,7 @@ const MASCOT_SPRITES: Record<MascotExpression, string> = {
   coding: '/assets/mascot-coding.png',
   thumbsup: '/assets/mascot-thumbsup.png',
   celebrate: '/assets/mascot-celebrate.png',
+  galau: '/assets/mascot-galau.png',
 };
 
 function resolveMascotSrc(src: string): string {
@@ -70,7 +72,9 @@ export const MascotCube: React.FC<MascotCubeProps> = ({
             ? 1.5 + beatPulse * 1.2
             : expression === 'coding'
               ? 0.8 + wavePhase * 0.8
-              : wavePhase * 1.1;
+              : expression === 'galau'
+                ? -1.4 + Math.sin(frame * 0.06) * 0.9
+                : wavePhase * 1.1;
 
   // Sesuaikan baseline sprite agar ke-6 ekspresi menapak rata
   const baselineShiftPct = expression === 'thinking' ? 1.5 : 0;
