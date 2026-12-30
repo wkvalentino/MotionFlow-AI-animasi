@@ -344,7 +344,9 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
       'ai-camp-s1':
         !parsed['ai-camp-s1']?.g6Intro ||
         !parsed['ai-camp-s1']?.g6Commit ||
+        !parsed['ai-camp-s1']?.g6Init?.includes('Pertama') ||
         !parsed['ai-camp-s1']?.g6Status?.includes('Selanjutnya') ||
+        !parsed['ai-camp-s1']?.g6Pull?.includes('Terakhir') ||
         parsed['ai-camp-s1']?.s1Paths !== undefined
           ? defaults['ai-camp-s1']
           : { ...defaults['ai-camp-s1'], ...(parsed['ai-camp-s1'] || {}) },
@@ -514,10 +516,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
     loadInitialScriptsByPreset
   );
-  const [isVoiceStyleLocked, setIsVoiceStyleLocked] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return window.localStorage.getItem(VO_STYLE_LOCK_STORAGE_KEY) !== 'false';
-  });
+  const [isVoiceStyleLocked, setIsVoiceStyleLocked] = useState<boolean>(true);
   const [dubbingVoice, setDubbingVoice] = useState<DubbingVoice>(LOCKED_VO_VOICE);
   const [dubbingStyle, setDubbingStyle] = useState(LOCKED_VO_STYLE);
 
@@ -940,71 +939,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
         sourceText: GIT_RESCUE_CHAPTERS[5].voScript,
       },
     },
-    'ai-camp-s1': {
-      hook: {
-        chapterId: 'hook',
-        audioUrl: '/assets/clip-git6-ch01.mp3?v=3',
-        base64Wav: '',
-        durationSec: 5.93,
-        sourceText: AI_CAMP_S1_CHAPTERS[0].voScript,
-      },
-      g6Intro: {
-        chapterId: 'g6Intro',
-        audioUrl: '/assets/clip-git6-ch02.mp3?v=2',
-        base64Wav: '',
-        durationSec: 5.52,
-        sourceText: AI_CAMP_S1_CHAPTERS[1].voScript,
-      },
-      g6Init: {
-        chapterId: 'g6Init',
-        audioUrl: '/assets/clip-git6-ch03.mp3?v=2',
-        base64Wav: '',
-        durationSec: 4.99,
-        sourceText: AI_CAMP_S1_CHAPTERS[2].voScript,
-      },
-      g6Status: {
-        chapterId: 'g6Status',
-        audioUrl: '/assets/clip-git6-ch04.mp3?v=2',
-        base64Wav: '',
-        durationSec: 6.26,
-        sourceText: AI_CAMP_S1_CHAPTERS[3].voScript,
-      },
-      g6Add: {
-        chapterId: 'g6Add',
-        audioUrl: '/assets/clip-git6-ch05.mp3?v=2',
-        base64Wav: '',
-        durationSec: 5.76,
-        sourceText: AI_CAMP_S1_CHAPTERS[4].voScript,
-      },
-      g6Commit: {
-        chapterId: 'g6Commit',
-        audioUrl: '/assets/clip-git6-ch06.mp3?v=2',
-        base64Wav: '',
-        durationSec: 6.31,
-        sourceText: AI_CAMP_S1_CHAPTERS[5].voScript,
-      },
-      g6Push: {
-        chapterId: 'g6Push',
-        audioUrl: '/assets/clip-git6-ch07.mp3?v=2',
-        base64Wav: '',
-        durationSec: 4.7,
-        sourceText: AI_CAMP_S1_CHAPTERS[6].voScript,
-      },
-      g6Pull: {
-        chapterId: 'g6Pull',
-        audioUrl: '/assets/clip-git6-ch08.mp3?v=2',
-        base64Wav: '',
-        durationSec: 5.23,
-        sourceText: AI_CAMP_S1_CHAPTERS[7].voScript,
-      },
-      cta: {
-        chapterId: 'cta',
-        audioUrl: '/assets/clip-git6-ch09.mp3?v=2',
-        base64Wav: '',
-        durationSec: 5.95,
-        sourceText: AI_CAMP_S1_CHAPTERS[8].voScript,
-      },
-    },
+    'ai-camp-s1': {},
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
     null
@@ -1073,7 +1008,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     },
     'ai-camp-s1': {
       url: null,
-      label: '9/9 klip VO siap (Puck · 6 Perintah Git Pemula)',
+      label: 'Naskah 9 babak (46d) siap · Tanpa suara VO',
     },
   });
 
@@ -1275,6 +1210,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setProgAccentWord('DARI NOL');
       setProgTerminalCmd('Git (Lokal) → GitHub / GitLab (Cloud)');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setIsVoiceStyleLocked(true);
+      setDubbingVoice(LOCKED_VO_VOICE);
+      setDubbingStyle(LOCKED_VO_STYLE);
       setShowBeatHud(false);
       setShowSubtitles(false);
       setBacksoundPreset('tech-spark');
@@ -1286,6 +1224,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setProgAccentWord('PALING PENTING');
       setProgTerminalCmd('init · status · add . · commit · push · pull');
       setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setIsVoiceStyleLocked(true);
+      setDubbingVoice(LOCKED_VO_VOICE);
+      setDubbingStyle(LOCKED_VO_STYLE);
       setShowBeatHud(false);
       setShowSubtitles(false);
       setBacksoundPreset('tech-spark');
@@ -1964,9 +1905,11 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     if (!text) return false;
 
     const activeVoice = isVoiceStyleLocked ? LOCKED_VO_VOICE : dubbingVoice;
-    const activeBaseStyle = isVoiceStyleLocked ? LOCKED_VO_STYLE : dubbingStyle;
-    const cue = CHAPTER_EXPRESSIVE_CUES[chapterId];
-    const effectiveStyle = cue ? `${activeBaseStyle}. ${cue}` : activeBaseStyle;
+    const effectiveStyle = isVoiceStyleLocked
+      ? LOCKED_VO_STYLE
+      : CHAPTER_EXPRESSIVE_CUES[chapterId]
+        ? `${dubbingStyle}. ${CHAPTER_EXPRESSIVE_CUES[chapterId]}`
+        : dubbingStyle;
 
     setDubbingError(null);
     let data: { audioBase64?: string; error?: string } = {};
@@ -3529,7 +3472,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                       isVoiceStyleLocked ? 'text-emerald-400' : 'text-amber-300'
                     }`}
                   >
-                    {isVoiceStyleLocked ? 'Terkunci' : 'Bebas Diubah'}
+                    {isVoiceStyleLocked ? 'Terkunci · Seragam Semua Babak' : 'Bebas Diubah'}
                   </span>
                 </div>
                 <button
