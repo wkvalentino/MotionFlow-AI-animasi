@@ -3,6 +3,7 @@ import { Composition } from 'remotion';
 import { LokaComposition, LokaCompositionProps } from './LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
   AI_RESEARCH_TOOLS_CHAPTERS,
@@ -13,10 +14,13 @@ import {
   DEFAULT_BACKSOUND_UPBEAT,
   DEFAULT_USER_DUBBING_MP3,
   EDITOR_BATTLE_CHAPTERS,
+  FREE_TIER_RP0_CHAPTERS,
+  GIT_RESCUE_CHAPTERS,
   PROGRAMMING_CHAPTERS,
   ProgrammingBasicsComposition,
   ProgrammingBasicsProps,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
   TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC,
@@ -24,6 +28,8 @@ import {
   TOTAL_AI_STUDY_MODES_DURATION_SEC,
   TOTAL_AI_VIBE_CODING_DURATION_SEC,
   TOTAL_EDITOR_BATTLE_DURATION_SEC,
+  TOTAL_FREE_TIER_RP0_DURATION_SEC,
+  TOTAL_GIT_RESCUE_DURATION_SEC,
   TOTAL_PROGRAMMING_DURATION_SEC,
 } from './ProgrammingBasicsComposition';
 
@@ -90,6 +96,9 @@ export const RemotionRoot: React.FC = () => {
           const isVibeCoding = typed.storyPreset === 'ai-vibe-coding';
           const isResearchTools = typed.storyPreset === 'ai-research-tools';
           const isEditorBattle = typed.storyPreset === 'editor-vs-agent';
+          const isFreeTierRp0 = typed.storyPreset === 'free-tier-rp0';
+          const isGitRescue = typed.storyPreset === 'git-rescue';
+          const isAiCampS1 = typed.storyPreset === 'ai-camp-s1';
           const baseChapters = isAiCamp
             ? AI_CAMP_DBS_CHAPTERS
             : isDicoding
@@ -106,7 +115,13 @@ export const RemotionRoot: React.FC = () => {
                         ? AI_RESEARCH_TOOLS_CHAPTERS
                         : isEditorBattle
                           ? EDITOR_BATTLE_CHAPTERS
-                          : PROGRAMMING_CHAPTERS;
+                          : isFreeTierRp0
+                            ? FREE_TIER_RP0_CHAPTERS
+                            : isGitRescue
+                              ? GIT_RESCUE_CHAPTERS
+                              : isAiCampS1
+                                ? AI_CAMP_S1_CHAPTERS
+                                : PROGRAMMING_CHAPTERS;
 
           const resolvedChapters =
             typed.chapterTimings && typed.chapterTimings.length > 0
@@ -135,7 +150,13 @@ export const RemotionRoot: React.FC = () => {
                             ? TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC
                             : isEditorBattle
                               ? TOTAL_EDITOR_BATTLE_DURATION_SEC
-                              : TOTAL_PROGRAMMING_DURATION_SEC;
+                              : isFreeTierRp0
+                                ? TOTAL_FREE_TIER_RP0_DURATION_SEC
+                                : isGitRescue
+                                  ? TOTAL_GIT_RESCUE_DURATION_SEC
+                                  : isAiCampS1
+                                    ? TOTAL_AI_CAMP_S1_DURATION_SEC
+                                    : TOTAL_PROGRAMMING_DURATION_SEC;
 
           if (!typed.chapterMode || typed.chapterMode === 'all') {
             return {

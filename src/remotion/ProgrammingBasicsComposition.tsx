@@ -83,6 +83,34 @@ import {
   BattleSceneJadulTools,
   BattleScenePunchlineLoop,
 } from './EditorBattleScenes';
+import {
+  FreeTierSceneAuth,
+  FreeTierSceneBackend,
+  FreeTierSceneCta,
+  FreeTierSceneGrid,
+  FreeTierSceneHook,
+  FreeTierSceneHosting,
+  FreeTierSceneUi,
+} from './FreeTierRp0Scenes';
+import {
+  GitVsHubCloudScene,
+  GitVsHubFlowScene,
+  GitVsHubHookScene,
+  GitVsHubLocalScene,
+  GitVsHubPurposeScene,
+  GitVsHubSimulationScene,
+} from './GitRescueScenes';
+import {
+  Git6SceneAdd,
+  Git6SceneCommit,
+  Git6SceneEnd,
+  Git6SceneHook,
+  Git6SceneInit,
+  Git6SceneIntro,
+  Git6ScenePull,
+  Git6ScenePush,
+  Git6SceneStatus,
+} from './AiCampS1Scenes';
 
 export const DEFAULT_USER_DUBBING_MP3 = '/assets/dubbing-suara-2-expressive.mp3';
 export const DEFAULT_AI_DICODING_DUBBING_MP3 = '/assets/dubbing-ai-dicoding.mp3';
@@ -239,45 +267,41 @@ const AI_RTF_PROMPT_SFX_CUES: Record<string, SfxCueItem[]> = {
 
 const AI_VIBE_CODING_SFX_CUES: Record<string, SfxCueItem[]> = {
   hook: [
-    { offsetSec: 0.2, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 2.1, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 44 },
+    { offsetSec: 0.05, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 26 },
+    { offsetSec: 1.25, src: SFX_TRANSITION_URL, volume: 0.24, durationFrames: 22 },
+    { offsetSec: 1.45, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 2.55, src: SFX_POP_SPARK_URL, volume: 0.26 },
   ],
   problem: [
-    { offsetSec: 0.65, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 1.65, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 4.1, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 44 },
-    { offsetSec: 4.8, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 5.7, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 6.6, src: SFX_POP_SPARK_URL, volume: 0.24 },
-  ],
-  vibeSolution: [
-    { offsetSec: 0.6, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 2.3, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 3.3, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 4.5, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 5.5, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 0.1, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 1.4, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+    { offsetSec: 3.1, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 4.1, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 4.65, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 5.2, src: SFX_POP_SPARK_URL, volume: 0.24 },
   ],
   vibeClaude: [
-    { offsetSec: 1.2, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 3.9, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 7.0, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+    { offsetSec: 0.5, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 2.75, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 3.45, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 4.15, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 4.35, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 42 },
   ],
   vibePrd: [
-    { offsetSec: 0.7, src: SFX_POP_SPARK_URL, volume: 0.24 },
-    { offsetSec: 2.8, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
-  ],
-  vibeCursor: [
-    { offsetSec: 0.3, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
-    { offsetSec: 2.35, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
-    { offsetSec: 3.4, src: SFX_POP_SPARK_URL, volume: 0.22 },
-    { offsetSec: 4.6, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 0.25, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 0.9, src: SFX_CHIME_REVEAL_URL, volume: 0.26, durationFrames: 38 },
+    { offsetSec: 1.9, src: SFX_CLICK_TAP_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 2.55, src: SFX_CHIME_REVEAL_URL, volume: 0.26, durationFrames: 38 },
+    { offsetSec: 3.45, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 4.1, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
   ],
   vibeResult: [
-    { offsetSec: 2.75, src: SFX_CLICK_TAP_URL, volume: 0.26, durationFrames: 22 },
-    { offsetSec: 3.45, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 48 },
+    { offsetSec: 1.5, src: SFX_CLICK_TAP_URL, volume: 0.28, durationFrames: 22 },
+    { offsetSec: 1.85, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 46 },
   ],
   cta: [
-    { offsetSec: 0.35, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 54 },
+    { offsetSec: 0.2, src: SFX_CHIME_REVEAL_URL, volume: 0.34, durationFrames: 50 },
+    { offsetSec: 1.1, src: SFX_POP_SPARK_URL, volume: 0.28 },
   ],
 };
 
@@ -365,6 +389,126 @@ const EDITOR_BATTLE_SFX_CUES: Record<string, SfxCueItem[]> = {
   ],
 };
 
+const FREE_TIER_RP0_SFX_CUES: Record<string, SfxCueItem[]> = {
+  hook: [
+    { offsetSec: 0.08, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 26 },
+    { offsetSec: 1.75, src: SFX_CHIME_REVEAL_URL, volume: 0.34, durationFrames: 48 },
+  ],
+  ftGrid: [
+    { offsetSec: 0.1, src: SFX_TRANSITION_URL, volume: 0.24, durationFrames: 24 },
+    { offsetSec: 0.85, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 1.55, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 2.25, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 2.95, src: SFX_POP_SPARK_URL, volume: 0.24 },
+  ],
+  ftUi: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.28 },
+    { offsetSec: 1.4, src: SFX_CLICK_TAP_URL, volume: 0.24, durationFrames: 22 },
+  ],
+  ftHost: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.28 },
+    { offsetSec: 1.2, src: SFX_TRANSITION_URL, volume: 0.26, durationFrames: 24 },
+    { offsetSec: 1.6, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 40 },
+  ],
+  ftBackend: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.28 },
+    { offsetSec: 1.6, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+  ],
+  ftAuth: [
+    { offsetSec: 0.2, src: SFX_CLICK_TAP_URL, volume: 0.3, durationFrames: 24 },
+    { offsetSec: 1.35, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+  ],
+  cta: [
+    { offsetSec: 0.9, src: SFX_IMPACT_BOOM_URL, volume: 0.34, durationFrames: 28 },
+    { offsetSec: 1.25, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 48 },
+  ],
+};
+
+const GIT_RESCUE_SFX_CUES: Record<string, SfxCueItem[]> = {
+  hook: [
+    { offsetSec: 0.25, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 0.65, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 1.05, src: SFX_GLITCH_OOPS_URL, volume: 0.24, durationFrames: 24 },
+    { offsetSec: 3.25, src: SFX_TRANSITION_URL, volume: 0.3, durationFrames: 28 },
+    { offsetSec: 3.85, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 44 },
+  ],
+  gitLocal: [
+    { offsetSec: 0.15, src: SFX_TRANSITION_URL, volume: 0.22, durationFrames: 24 },
+    { offsetSec: 1.75, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 2.85, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 3.95, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 42 },
+  ],
+  gitPurpose: [
+    { offsetSec: 0.55, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 2.05, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 3.55, src: SFX_POP_SPARK_URL, volume: 0.28 },
+    { offsetSec: 4.95, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 42 },
+  ],
+  gitSim: [
+    { offsetSec: 0.9, src: SFX_POP_SPARK_URL, volume: 0.2 },
+    { offsetSec: 1.75, src: SFX_POP_SPARK_URL, volume: 0.2 },
+    { offsetSec: 2.6, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 3.6, src: SFX_GLITCH_OOPS_URL, volume: 0.28, durationFrames: 26 },
+    { offsetSec: 5.3, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 6.45, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 7.75, src: SFX_TRANSITION_URL, volume: 0.26, durationFrames: 24 },
+    { offsetSec: 8.2, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 44 },
+  ],
+  gitCloud: [
+    { offsetSec: 0.45, src: SFX_TRANSITION_URL, volume: 0.24, durationFrames: 26 },
+    { offsetSec: 1.25, src: SFX_POP_SPARK_URL, volume: 0.26 },
+    { offsetSec: 1.65, src: SFX_POP_SPARK_URL, volume: 0.26 },
+  ],
+  cta: [
+    { offsetSec: 0.2, src: SFX_CHIME_REVEAL_URL, volume: 0.32, durationFrames: 48 },
+    { offsetSec: 1.1, src: SFX_CLICK_TAP_URL, volume: 0.2 },
+  ],
+};
+
+const AI_CAMP_S1_SFX_CUES: Record<string, SfxCueItem[]> = {
+  hook: [
+    { offsetSec: 0.15, src: SFX_GLITCH_OOPS_URL, volume: 0.24, durationFrames: 26 },
+    { offsetSec: 1.45, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 26 },
+    { offsetSec: 1.6, src: SFX_CHIME_REVEAL_URL, volume: 0.28, durationFrames: 42 },
+  ],
+  g6Intro: [
+    { offsetSec: 0.2, src: SFX_TRANSITION_URL, volume: 0.26, durationFrames: 28 },
+    { offsetSec: 0.7, src: SFX_POP_SPARK_URL, volume: 0.18 },
+    { offsetSec: 1.2, src: SFX_POP_SPARK_URL, volume: 0.18 },
+    { offsetSec: 1.7, src: SFX_POP_SPARK_URL, volume: 0.2 },
+  ],
+  g6Init: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 1.1, src: SFX_CLICK_TAP_URL, volume: 0.28 },
+  ],
+  g6Status: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 0.7, src: SFX_CLICK_TAP_URL, volume: 0.2 },
+    { offsetSec: 1.55, src: SFX_CLICK_TAP_URL, volume: 0.22 },
+  ],
+  g6Add: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.24 },
+    { offsetSec: 0.65, src: SFX_TRANSITION_URL, volume: 0.2, durationFrames: 18 },
+    { offsetSec: 1.35, src: SFX_TRANSITION_URL, volume: 0.22, durationFrames: 18 },
+  ],
+  g6Commit: [
+    { offsetSec: 0.15, src: SFX_IMPACT_BOOM_URL, volume: 0.24, durationFrames: 24 },
+    { offsetSec: 1.4, src: SFX_CHIME_REVEAL_URL, volume: 0.3, durationFrames: 44 },
+  ],
+  g6Push: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 0.6, src: SFX_TRANSITION_URL, volume: 0.28, durationFrames: 24 },
+  ],
+  g6Pull: [
+    { offsetSec: 0.15, src: SFX_POP_SPARK_URL, volume: 0.22 },
+    { offsetSec: 1.4, src: SFX_CHIME_REVEAL_URL, volume: 0.26, durationFrames: 40 },
+  ],
+  cta: [
+    { offsetSec: 0.35, src: SFX_IMPACT_BOOM_URL, volume: 0.22, durationFrames: 22 },
+    { offsetSec: 0.45, src: SFX_CHIME_REVEAL_URL, volume: 0.36, durationFrames: 56 },
+  ],
+};
+
 const PROGRAMMING_SFX_CUES: Record<string, SfxCueItem[]> = {
   hook: [
     { offsetSec: 0.08, src: SFX_IMPACT_BOOM_URL, volume: 0.28, durationFrames: 28 },
@@ -443,7 +587,23 @@ export type ProgrammingChapterMode =
   | 'battleJadulTools'
   | 'battleJadulProsCons'
   | 'battleAgentTools'
-  | 'battleAgentProsCons';
+  | 'battleAgentProsCons'
+  | 'ftGrid'
+  | 'ftUi'
+  | 'ftHost'
+  | 'ftBackend'
+  | 'ftAuth'
+  | 'gitLocal'
+  | 'gitPurpose'
+  | 'gitSim'
+  | 'gitCloud'
+  | 'g6Intro'
+  | 'g6Init'
+  | 'g6Status'
+  | 'g6Add'
+  | 'g6Commit'
+  | 'g6Push'
+  | 'g6Pull';
 
 export type DubbingClip = {
   chapterId: ProgrammingChapterMode;
@@ -468,7 +628,10 @@ export type ProgrammingBasicsProps = {
     | 'ai-rtf-prompt'
     | 'ai-vibe-coding'
     | 'ai-research-tools'
-    | 'editor-vs-agent';
+    | 'editor-vs-agent'
+    | 'free-tier-rp0'
+    | 'git-rescue'
+    | 'ai-camp-s1';
   hookTopText: string;
   hookMainText: string;
   hookAccentWord: string;
@@ -997,94 +1160,72 @@ export const AI_VIBE_CODING_CHAPTERS: ProgrammingChapterDef[] = [
   {
     id: 'hook',
     index: '01',
-    label: 'Hook: Pernah Denger Vibe Coding?',
+    label: 'Hook: Nggak Bisa Ngoding?',
     startSec: 0,
-    endSec: 9.26,
-    timeRange: '00:00 – 00:09',
+    endSec: 5.81,
+    timeRange: '00:00 – 00:06',
     voScript:
-      'Eh, pernah denger vibe coding nggak? Singkatnya, kamu bisa bikin website sendiri cukup pakai bahasa sehari-hari. Nggak perlu jago hafalin kode dulu kok.',
+      'Nggak bisa ngoding? Tenang, pakai vibe coding kamu tetap bisa bikin website sendiri!',
     expression: 'shocked',
   },
   {
     id: 'problem',
     index: '02',
-    label: 'Langkah 1: Konsep & PRD.md',
-    startSec: 9.26,
-    endSec: 21.78,
-    timeRange: '00:09 – 00:22',
+    label: '1. Ide, PRD.md & UI',
+    startSec: 5.81,
+    endSec: 14.99,
+    timeRange: '00:06 – 00:15',
     voScript:
-      'Pertama, ngobrol santai dulu sama Claude atau ChatGPT buat matengin idemu. Kalau udah kebayang, minta mereka rangkumin jadi satu catatan panduan namanya PRD.md.',
-    expression: 'thinking',
-  },
-  {
-    id: 'vibeSolution',
-    index: '03',
-    label: 'Langkah 2: Desain UI Kilat',
-    startSec: 21.78,
-    endSec: 31.43,
-    timeRange: '00:22 – 00:31',
-    voScript:
-      'Kedua, kita bikin tampilannya. Masukkan catatan tadi ke Figma atau Google Stitch. Desain website yang rapi langsung kebentuk satu per satu.',
+      'Pertama, matengin ide di Claude atau ChatGPT sampai jadi PRD.md. Lanjut lempar ke Figma atau Google Stitch biar desainnya langsung jadi.',
     expression: 'thumbsup',
   },
   {
     id: 'vibeClaude',
-    index: '04',
-    label: 'Langkah 3: Rakit di AI Editor',
-    startSec: 31.43,
-    endSec: 45.05,
-    timeRange: '00:31 – 00:45',
+    index: '03',
+    label: '2. Rakit di AI Editor',
+    startSec: 14.99,
+    endSec: 22.76,
+    timeRange: '00:15 – 00:23',
     voScript:
-      'Ketiga, baru mulai rakit kodenya di Antigravity atau Cursor. Taruh file PRD.md di samping, terus bilang santai: kerjain fitur pertama dulu ya. Biar hasilnya rapi dan nggak berantakan.',
+      'Kedua, rakit kodenya di Antigravity atau Cursor. Suruh AI fokus satu fitur dulu biar rapi dan minim bug.',
     expression: 'coding',
   },
   {
     id: 'vibePrd',
-    index: '05',
-    label: 'Langkah 4: Database Supabase',
-    startSec: 45.05,
-    endSec: 53.86,
-    timeRange: '00:45 – 00:54',
+    index: '04',
+    label: '3. Data, Cek & GitHub',
+    startSec: 22.76,
+    endSec: 29.27,
+    timeRange: '00:23 – 00:29',
     voScript:
-      'Keempat, biar data pengunjung bisa tersimpan, kita sambungin ke Supabase. Tinggal hubungkan, dan database kamu langsung siap dipakai.',
-    expression: 'coding',
-  },
-  {
-    id: 'vibeCursor',
-    index: '06',
-    label: 'Langkah 5: Cek Bug & GitHub',
-    startSec: 53.86,
-    endSec: 62.65,
-    timeRange: '00:54 – 01:03',
-    voScript:
-      'Kelima, coba cek dulu tampilan HP dan semua tombolnya. Kalau udah aman dan nggak ada error, simpan semua filenya ke GitHub biar ada cadangan.',
+      'Ketiga, sambungin data ke Supabase, cek sampai nol error, lalu amanin semua filenya di GitHub.',
     expression: 'coding',
   },
   {
     id: 'vibeResult',
-    index: '07',
-    label: 'Langkah 6: Deploy Live Vercel',
-    startSec: 62.65,
-    endSec: 71.2,
-    timeRange: '01:03 – 01:11',
+    index: '05',
+    label: '4. Deploy Live Vercel',
+    startSec: 29.27,
+    endSec: 35.5,
+    timeRange: '00:29 – 00:36',
     voScript:
-      'Terakhir, tinggal tayangin pakai Vercel. Klik tombol Deploy sekali, dan link website kamu langsung aktif dan bisa dibuka siapa aja.',
+      'Keempat, buka Vercel, klik Deploy sekali, dan link website kamu langsung aktif!',
     expression: 'celebrate',
   },
   {
     id: 'cta',
-    index: '08',
-    label: 'Penutup: Selamat Website Live!',
-    startSec: 71.2,
-    endSec: 79.56,
-    timeRange: '01:11 – 01:20',
+    index: '06',
+    label: 'Selamat + Save & Follow',
+    startSec: 35.5,
+    endSec: 42.82,
+    timeRange: '00:36 – 00:43',
     voScript:
-      'Selamat! Sekarang kamu sudah bisa membuat website sendiri dari nol sampai live. Save video ini biar nggak lupa langkahnya!',
+      'Selamat, website pertamamu resmi live! Save video ini dan follow buat tips AI selanjutnya ya.',
     expression: 'celebrate',
   },
 ];
 
-export const TOTAL_AI_VIBE_CODING_DURATION_SEC = 79.56;
+export const TOTAL_AI_VIBE_CODING_DURATION_SEC = 42.82;
 
 export const AI_RESEARCH_TOOLS_CHAPTERS: ProgrammingChapterDef[] = [
   {
@@ -1136,15 +1277,15 @@ export const AI_RESEARCH_TOOLS_CHAPTERS: ProgrammingChapterDef[] = [
     index: '05',
     label: 'Save & Follow',
     startSec: 37.57,
-    endSec: 42.57,
-    timeRange: '00:38 – 00:43',
+    endSec: 41.78,
+    timeRange: '00:38 – 00:42',
     voScript:
       'Biar nggak lupa pas ngerjain tugas atau skripsi, langsung save dan follow ya!',
     expression: 'thumbsup',
   },
 ];
 
-export const TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC = 42.57;
+export const TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC = 41.78;
 
 export const EDITOR_BATTLE_CHAPTERS: ProgrammingChapterDef[] = [
   {
@@ -1217,6 +1358,263 @@ export const EDITOR_BATTLE_CHAPTERS: ProgrammingChapterDef[] = [
 
 export const TOTAL_EDITOR_BATTLE_DURATION_SEC = 40.0;
 
+export const FREE_TIER_RP0_CHAPTERS: ProgrammingChapterDef[] = [
+  {
+    id: 'hook',
+    index: '01',
+    label: 'Hook: Rp 2 Juta → Rp 0',
+    startSec: 0.0,
+    endSec: 4.0,
+    timeRange: '00:00 – 00:04',
+    voScript:
+      'Mahasiswa nggak perlu modal jutaan buat deploy project beneran.',
+    expression: 'shocked',
+  },
+  {
+    id: 'ftGrid',
+    index: '02',
+    label: 'Stack Gratis 2026',
+    startSec: 4.0,
+    endSec: 9.0,
+    timeRange: '00:04 – 00:09',
+    voScript:
+      'Pakai kombinasi free tier ini buat tugas, skripsi, sampai portfolio.',
+    expression: 'thinking',
+  },
+  {
+    id: 'ftUi',
+    index: '03',
+    label: '1. Desain: Figma / Stitch',
+    startSec: 9.0,
+    endSec: 17.5,
+    timeRange: '00:09 – 00:17',
+    voScript:
+      'Pertama, rancang tampilan di Figma atau Stitch. Di Figma gratis, ruang tim dibatasi tiga file tapi draft pribadi bebas, tanpa Dev Mode. Sedangkan Google Stitch pakai kredit harian yang direset setiap hari.',
+    expression: 'coding',
+  },
+  {
+    id: 'ftHost',
+    index: '04',
+    label: '2. Hosting: Vercel / Cloudflare',
+    startSec: 17.5,
+    endSec: 26.5,
+    timeRange: '00:17 – 00:26',
+    voScript:
+      'Kedua, deploy kilat pakai Vercel atau Cloudflare. Vercel gratis kasih seratus gigabyte kuota akses per bulan khusus proyek non-komersial. Kalau Cloudflare Pages, aksesnya tanpa batas dengan lima ratus kali build per bulan.',
+    expression: 'celebrate',
+  },
+  {
+    id: 'ftBackend',
+    index: '05',
+    label: '3. Database: Supabase',
+    startSec: 26.5,
+    endSec: 35.0,
+    timeRange: '00:26 – 00:35',
+    voScript:
+      'Ketiga, simpan data rapi dengan Supabase. Paket gratisnya cukup lima ratus megabyte untuk maksimal dua proyek aktif, tapi ingat, proyek otomatis dijeda kalau tidak dipakai selama tujuh hari.',
+    expression: 'coding',
+  },
+  {
+    id: 'ftAuth',
+    index: '06',
+    label: '4. Login & Penyimpanan',
+    startSec: 35.0,
+    endSec: 43.0,
+    timeRange: '00:35 – 00:43',
+    voScript:
+      'Bonusnya, fitur login dan penyimpanan file sudah ikut di dalamnya. Gratis hingga lima puluh ribu pengguna aktif per bulan, plus satu gigabyte penyimpanan dengan batas lima puluh megabyte per file.',
+    expression: 'thumbsup',
+  },
+  {
+    id: 'cta',
+    index: '07',
+    label: 'Total Rp0 & Save',
+    startSec: 43.0,
+    endSec: 49.0,
+    timeRange: '00:43 – 00:49',
+    voScript:
+      'Totalnya nol rupiah per bulan. Simpan video ini sebelum mulai project barumu!',
+    expression: 'celebrate',
+  },
+];
+
+export const TOTAL_FREE_TIER_RP0_DURATION_SEC = 49.0;
+
+export const GIT_RESCUE_CHAPTERS: ProgrammingChapterDef[] = [
+  {
+    id: 'hook',
+    index: '01',
+    label: 'Hook: File Berantakan',
+    startSec: 0.0,
+    endSec: 8.0,
+    timeRange: '00:00 – 00:08',
+    voScript:
+      'Masih suka nyimpan tugas jadi Tugas Final, Revisi dua, sampai Fix Banget? Yuk kenal Git dari nol biar cukup satu folder rapi!',
+    expression: 'shocked',
+  },
+  {
+    id: 'gitLocal',
+    index: '02',
+    label: 'Git = Alat di Laptop',
+    startSec: 8.0,
+    endSec: 18.0,
+    timeRange: '00:08 – 00:18',
+    voScript:
+      'Git itu alat yang dipasang di laptopmu dan bisa dipakai offline. Satu folder saja, tapi kamu bisa bikin banyak save point kapan pun.',
+    expression: 'coding',
+  },
+  {
+    id: 'gitPurpose',
+    index: '03',
+    label: 'Fungsi & Tujuan Git',
+    startSec: 18.0,
+    endSec: 28.0,
+    timeRange: '00:18 – 00:28',
+    voScript:
+      'Tujuan pakai Git itu ada tiga: bisa balik ke versi lama kalau kode rusak, bebas coba fitur baru tanpa takut ngerusak kode utama, dan bikin kerja tim nggak saling bentrok.',
+    expression: 'thumbsup',
+  },
+  {
+    id: 'gitSim',
+    index: '04',
+    label: 'Simulasi: Tanpa vs Pakai Git',
+    startSec: 28.0,
+    endSec: 40.0,
+    timeRange: '00:28 – 00:40',
+    voScript:
+      'Bedanya kelihatan jelas saat simulasi! Tanpa Git, file numpuk terus, sekali salah timpa langsung panik dan susah balik. Pakai Git, cukup simpan titik aman tiap selesai kerja, dan kalau ada error, satu perintah langsung balik rapi!',
+    expression: 'coding',
+  },
+  {
+    id: 'gitCloud',
+    index: '05',
+    label: 'GitHub vs GitLab',
+    startSec: 40.0,
+    endSec: 52.0,
+    timeRange: '00:40 – 00:52',
+    voScript:
+      'Kalau mau simpan di cloud online, ada dua pilihan. GitHub paling populer buat pemula dan portofolio, sedangkan GitLab cocok buat tim, perusahaan, dan bisa dipasang di server sendiri.',
+    expression: 'thinking',
+  },
+  {
+    id: 'cta',
+    index: '06',
+    label: 'Ringkasan & Save',
+    startSec: 52.0,
+    endSec: 62.0,
+    timeRange: '00:52 – 01:02',
+    voScript:
+      'Intinya simpel: Git itu alatnya, sedangkan GitHub dan GitLab itu cloud-nya. Simpan video ini buat bekal belajarmu!',
+    expression: 'celebrate',
+  },
+];
+
+export const TOTAL_GIT_RESCUE_DURATION_SEC = 62.0;
+
+export const AI_CAMP_S1_CHAPTERS: ProgrammingChapterDef[] = [
+  {
+    id: 'hook',
+    index: '01',
+    label: 'Hook: 1 Tombol Ajaib',
+    startSec: 0.0,
+    endSec: 5.0,
+    timeRange: '00:00 – 00:05',
+    voScript:
+      'Eh, kamu tahu nggak? Ada satu alat simpel yang bikin kodinganmu nggak bakal hilang, meski laptopmu tiba-tiba error.',
+    expression: 'shocked',
+  },
+  {
+    id: 'g6Intro',
+    index: '02',
+    label: '6 Perintah Git Penting',
+    startSec: 5.0,
+    endSec: 10.0,
+    timeRange: '00:05 – 00:10',
+    voScript:
+      'Namanya Git. Tenang aja, nggak perlu hafal banyak kok, cukup enam perintah ini aja.',
+    expression: 'coding',
+  },
+  {
+    id: 'g6Init',
+    index: '03',
+    label: '1. git init',
+    startSec: 10.0,
+    endSec: 15.0,
+    timeRange: '00:10 – 00:15',
+    voScript:
+      'Pertama, git init. Ini buat nyalain Git di folder proyekmu.',
+    expression: 'coding',
+  },
+  {
+    id: 'g6Status',
+    index: '04',
+    label: '2. git status',
+    startSec: 15.0,
+    endSec: 20.0,
+    timeRange: '00:15 – 00:20',
+    voScript:
+      'Selanjutnya, git status. Pakai ini buat ngintip file mana aja yang udah berubah.',
+    expression: 'thinking',
+  },
+  {
+    id: 'g6Add',
+    index: '05',
+    label: '3. git add .',
+    startSec: 20.0,
+    endSec: 25.0,
+    timeRange: '00:20 – 00:25',
+    voScript:
+      'Lanjut lagi, git add titik, buat milih semua file yang siap kamu simpan.',
+    expression: 'coding',
+  },
+  {
+    id: 'g6Commit',
+    index: '06',
+    label: '4. git commit -m',
+    startSec: 25.0,
+    endSec: 31.0,
+    timeRange: '00:25 – 00:31',
+    voScript:
+      'Nah, berikutnya, git commit. Ini yang ngunci titik aman lengkap sama catatan singkatnya.',
+    expression: 'thumbsup',
+  },
+  {
+    id: 'g6Push',
+    index: '07',
+    label: '5. git push',
+    startSec: 31.0,
+    endSec: 36.0,
+    timeRange: '00:31 – 00:36',
+    voScript:
+      'Terus, git push, buat ngirim cadangannya biar aman di online.',
+    expression: 'coding',
+  },
+  {
+    id: 'g6Pull',
+    index: '08',
+    label: '6. git pull',
+    startSec: 36.0,
+    endSec: 41.0,
+    timeRange: '00:36 – 00:41',
+    voScript:
+      'Terakhir, git pull, buat ngambil update terbaru dari temen atau tim kamu.',
+    expression: 'thumbsup',
+  },
+  {
+    id: 'cta',
+    index: '09',
+    label: 'Selamat & Save!',
+    startSec: 41.0,
+    endSec: 46.0,
+    timeRange: '00:41 – 00:46',
+    voScript:
+      'Nah, mantap! Sekarang kamu udah resmi paham dasar Git. Jangan lupa save video ini biar nggak lupa, ya!',
+    expression: 'celebrate',
+  },
+];
+
+export const TOTAL_AI_CAMP_S1_DURATION_SEC = 46.0;
+
 export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   bpm,
   chapterMode,
@@ -1261,7 +1659,13 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                   ? AI_RESEARCH_TOOLS_CHAPTERS
                   : storyPreset === 'editor-vs-agent'
                     ? EDITOR_BATTLE_CHAPTERS
-                    : PROGRAMMING_CHAPTERS;
+                    : storyPreset === 'free-tier-rp0'
+                      ? FREE_TIER_RP0_CHAPTERS
+                      : storyPreset === 'git-rescue'
+                        ? GIT_RESCUE_CHAPTERS
+                        : storyPreset === 'ai-camp-s1'
+                          ? AI_CAMP_S1_CHAPTERS
+                          : PROGRAMMING_CHAPTERS;
 
   const activeChapters = React.useMemo(() => {
     if (!chapterTimings || chapterTimings.length === 0) return baseChapters;
@@ -1272,6 +1676,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   }, [baseChapters, chapterTimings]);
 
   const isAiCamp = storyPreset === 'ai-camp-dbs';
+  const isAiCampS1 = storyPreset === 'ai-camp-s1';
   const isWavenoPrompt = storyPreset === 'ai-dicoding';
   const isHallucination = storyPreset === 'ai-hallucination';
   const isStudyModes = storyPreset === 'ai-study-modes';
@@ -1279,6 +1684,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   const isVibeCoding = storyPreset === 'ai-vibe-coding';
   const isResearchTools = storyPreset === 'ai-research-tools';
   const isEditorBattle = storyPreset === 'editor-vs-agent';
+  const isFreeTierRp0 = storyPreset === 'free-tier-rp0';
+  const isGitRescue = storyPreset === 'git-rescue';
 
   const resolvedOutroHandle =
     outroTemplate?.handle?.trim() ||
@@ -1288,7 +1695,10 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     isRtfPrompt ||
     isVibeCoding ||
     isResearchTools ||
-    isEditorBattle
+    isEditorBattle ||
+    isFreeTierRp0 ||
+    isGitRescue ||
+    isAiCampS1
       ? ctaHandle
       : DEFAULT_OUTRO_TEMPLATE.handle);
   const customEyebrow =
@@ -1353,11 +1763,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
       return chapterElapsedSec < 4.2 ? 'shocked' : 'thinking';
     }
     if (storyPreset === 'ai-vibe-coding' && activeChapter?.id === 'hook') {
-      return chapterElapsedSec < 2.1
-        ? 'shocked'
-        : chapterElapsedSec < 3.6
-          ? 'thinking'
-          : 'celebrate';
+      return chapterElapsedSec < 1.45 ? 'shocked' : 'celebrate';
     }
     if (storyPreset === 'ai-research-tools' && activeChapter?.id === 'hook') {
       return chapterElapsedSec < 3.1 ? 'shocked' : 'thinking';
@@ -1367,6 +1773,18 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     }
     if (storyPreset === 'editor-vs-agent' && activeChapter?.id === 'battleAgentProsCons') {
       return chapterElapsedSec < 3.7 ? 'coding' : 'shocked';
+    }
+    if (storyPreset === 'free-tier-rp0' && activeChapter?.id === 'hook') {
+      return chapterElapsedSec < 1.72 ? 'shocked' : 'celebrate';
+    }
+    if (storyPreset === 'free-tier-rp0' && activeChapter?.id === 'cta') {
+      return chapterElapsedSec < 0.9 ? 'thinking' : 'celebrate';
+    }
+    if (storyPreset === 'git-rescue' && activeChapter?.id === 'hook') {
+      return chapterElapsedSec < 3.65 ? 'shocked' : 'thumbsup';
+    }
+    if (storyPreset === 'ai-camp-s1' && activeChapter?.id === 'hook') {
+      return chapterElapsedSec < 1.45 ? 'shocked' : 'celebrate';
     }
     return activeChapter?.expression ?? 'neutral';
   };
@@ -1623,6 +2041,68 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
       }
     }
 
+    if (isFreeTierRp0) {
+      switch (chapterId) {
+        case 'hook':
+          return <FreeTierSceneHook beatPulse={beatPulse} />;
+        case 'ftGrid':
+          return <FreeTierSceneGrid beatPulse={beatPulse} />;
+        case 'ftUi':
+          return <FreeTierSceneUi beatPulse={beatPulse} />;
+        case 'ftHost':
+          return <FreeTierSceneHosting beatPulse={beatPulse} />;
+        case 'ftBackend':
+          return <FreeTierSceneBackend beatPulse={beatPulse} />;
+        case 'ftAuth':
+          return <FreeTierSceneAuth beatPulse={beatPulse} />;
+        case 'cta':
+        default:
+          return <FreeTierSceneCta handle={resolvedOutroHandle} beatPulse={beatPulse} />;
+      }
+    }
+
+    if (isGitRescue) {
+      switch (chapterId) {
+        case 'hook':
+          return <GitVsHubHookScene beatPulse={beatPulse} />;
+        case 'gitLocal':
+          return <GitVsHubLocalScene beatPulse={beatPulse} />;
+        case 'gitPurpose':
+          return <GitVsHubPurposeScene beatPulse={beatPulse} />;
+        case 'gitSim':
+          return <GitVsHubSimulationScene beatPulse={beatPulse} />;
+        case 'gitCloud':
+          return <GitVsHubCloudScene beatPulse={beatPulse} />;
+        case 'cta':
+        default:
+          return <GitVsHubFlowScene handle={resolvedOutroHandle} beatPulse={beatPulse} />;
+      }
+    }
+
+    if (isAiCampS1) {
+      switch (chapterId) {
+        case 'hook':
+          return <Git6SceneHook beatPulse={beatPulse} />;
+        case 'g6Intro':
+          return <Git6SceneIntro beatPulse={beatPulse} />;
+        case 'g6Init':
+          return <Git6SceneInit beatPulse={beatPulse} />;
+        case 'g6Status':
+          return <Git6SceneStatus beatPulse={beatPulse} />;
+        case 'g6Add':
+          return <Git6SceneAdd beatPulse={beatPulse} />;
+        case 'g6Commit':
+          return <Git6SceneCommit beatPulse={beatPulse} />;
+        case 'g6Push':
+          return <Git6ScenePush beatPulse={beatPulse} />;
+        case 'g6Pull':
+          return <Git6ScenePull beatPulse={beatPulse} />;
+        case 'cta':
+        default:
+          return <Git6SceneEnd handle={resolvedOutroHandle} beatPulse={beatPulse} />;
+      }
+    }
+
     switch (chapterId) {
       case 'hook':
         return (
@@ -1663,22 +2143,23 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
     }
   };
 
+  const useCrimsonBackdrop = isAiCamp;
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: isAiCamp ? '#060508' : '#091322',
-        backgroundImage: isAiCamp
+        backgroundColor: useCrimsonBackdrop ? '#060508' : '#091322',
+        backgroundImage: useCrimsonBackdrop
           ? undefined
           : `radial-gradient(circle at 50% 18%, rgba(56, 189, 248, ${
               0.12 + beatPulse * 0.08
             }), transparent 55%), linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px)`,
-        backgroundSize: isAiCamp ? undefined : '100% 100%, 48px 48px, 48px 48px',
+        backgroundSize: useCrimsonBackdrop ? undefined : '100% 100%, 48px 48px, 48px 48px',
         fontFamily: 'Plus Jakarta Sans, sans-serif',
         color: '#F8FAFC',
         overflow: 'hidden',
       }}
     >
-      {isAiCamp && <AiCampBackdrop beatPulse={beatPulse} />}
+      {useCrimsonBackdrop && <AiCampBackdrop beatPulse={beatPulse} />}
 
       {showBeatHud && (
         <div
@@ -1704,7 +2185,10 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
             storyPreset === 'ai-rtf-prompt' ||
             storyPreset === 'ai-vibe-coding' ||
             storyPreset === 'ai-research-tools' ||
-            storyPreset === 'editor-vs-agent'
+            storyPreset === 'editor-vs-agent' ||
+            storyPreset === 'free-tier-rp0' ||
+            storyPreset === 'git-rescue' ||
+            storyPreset === 'ai-camp-s1'
               ? activeChapter.label.toUpperCase()
               : `BABAK ${activeChapter.index}/0${activeChapters.length}`}{' '}
             · {currentSec.toFixed(1)}s · BPM {bpm} · BEAT {(beatIndex % 4) + 1}/4
@@ -1811,7 +2295,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           </Sequence>
         ))}
 
-      {/* Lapisan SFX Aksen Dinamis Khusus Video #1, #3, #5, #6, #7, #8 & #9 */}
+      {/* Lapisan SFX Aksen Dinamis Khusus Video #1, #3, #5–#12 */}
       {enableSfx &&
         (storyPreset === 'programming' ||
           isAiCamp ||
@@ -1819,7 +2303,10 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
           isRtfPrompt ||
           isVibeCoding ||
           isResearchTools ||
-          isEditorBattle) &&
+          isEditorBattle ||
+          isFreeTierRp0 ||
+          isGitRescue ||
+          isAiCampS1) &&
         (() => {
           const cuesMap =
             storyPreset === 'programming'
@@ -1834,7 +2321,13 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                       ? AI_RESEARCH_TOOLS_SFX_CUES
                       : isEditorBattle
                         ? EDITOR_BATTLE_SFX_CUES
-                        : AI_STUDY_MODES_SFX_CUES;
+                        : isFreeTierRp0
+                          ? FREE_TIER_RP0_SFX_CUES
+                          : isGitRescue
+                            ? GIT_RESCUE_SFX_CUES
+                            : isAiCampS1
+                              ? AI_CAMP_S1_SFX_CUES
+                              : AI_STUDY_MODES_SFX_CUES;
           const prefix =
             storyPreset === 'programming'
               ? 'prog-sfx'
@@ -1848,7 +2341,13 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                       ? 'research-sfx'
                       : isEditorBattle
                         ? 'battle-sfx'
-                        : 'study-sfx';
+                        : isFreeTierRp0
+                          ? 'freetier-sfx'
+                          : isGitRescue
+                            ? 'gitrescue-sfx'
+                            : isAiCampS1
+                              ? 'aicamps1-sfx'
+                              : 'study-sfx';
           return chapterMode === 'all'
             ? activeChapters.flatMap((ch) =>
                 (cuesMap[ch.id] || []).map((cue, idx) => (

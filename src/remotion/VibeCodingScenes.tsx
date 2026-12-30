@@ -21,27 +21,34 @@ import {
 } from './ToolLogos';
 
 /* ------------------------------------------------------------------
- * Adegan Khusus Animasi Video #7:
- * Vibe Coding — Dari Ide ke Website Live (8 Babak · 60 Detik)
+ * Animasi Video #7 (High-Retention Edition · 6 Babak Cepat & Padat)
+ * Vibe Coding: Dari Nol Sampai Website Live (~38–44 Detik)
  * Master Style: #0B0F19 navy-black blueprint, #38BDF8 cyan grid,
- * #22C55E neon green success/live/deploy, #FACC15 warm gold (Scene 8 only)
+ * #22C55E neon green success/live/deploy, #FACC15 warm gold (Scene 6)
  * Area aman visual: padding top 130px, bottom 500px (ruang Maskot & Takarir)
  * ------------------------------------------------------------------ */
 
-const BlueprintBackdrop: React.FC<{ gold?: boolean }> = ({ gold = false }) => (
-  <AbsoluteFill
-    style={{
-      background: gold
-        ? 'radial-gradient(circle at 50% 40%, rgba(250, 204, 21, 0.22) 0%, #0B0F19 66%)'
-        : 'radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.14) 0%, #0B0F19 68%)',
-      backgroundImage: gold
-        ? 'linear-gradient(rgba(250, 204, 21, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(250, 204, 21, 0.08) 1px, transparent 1px)'
-        : 'linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px)',
-      backgroundSize: '64px 64px',
-      pointerEvents: 'none',
-    }}
-  />
-);
+const BlueprintBackdrop: React.FC<{ gold?: boolean; pulse?: number }> = ({
+  gold = false,
+  pulse = 0,
+}) => {
+  const frame = useCurrentFrame();
+  const drift = (frame * 1.15) % 64;
+  return (
+    <AbsoluteFill
+      style={{
+        backgroundColor: '#0B0F19',
+        backgroundImage: gold
+          ? 'radial-gradient(circle at 50% 42%, rgba(250, 204, 21, 0.28) 0%, rgba(11, 15, 25, 0) 62%), linear-gradient(rgba(250, 204, 21, 0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(250, 204, 21, 0.09) 1px, transparent 1px)'
+          : 'radial-gradient(circle at 50% 38%, rgba(56, 189, 248, 0.18) 0%, rgba(11, 15, 25, 0) 60%), linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 64px 64px, 64px 64px',
+        backgroundPosition: `0 0, 0 ${drift}px, ${drift * 0.5}px 0`,
+        opacity: 0.94 + pulse * 0.06,
+        pointerEvents: 'none',
+      }}
+    />
+  );
+};
 
 const StepChip: React.FC<{ text: string; color?: string }> = ({
   text,
@@ -49,10 +56,12 @@ const StepChip: React.FC<{ text: string; color?: string }> = ({
 }) => (
   <div
     style={{
-      display: 'inline-block',
-      padding: '8px 20px',
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 10,
+      padding: '8px 22px',
       borderRadius: 999,
-      backgroundColor: `${color}1C`,
+      backgroundColor: `${color}22`,
       border: `2px solid ${color}`,
       fontFamily: 'JetBrains Mono, monospace',
       fontSize: 19,
@@ -60,54 +69,77 @@ const StepChip: React.FC<{ text: string; color?: string }> = ({
       color,
       letterSpacing: '0.09em',
       marginBottom: 14,
+      boxShadow: `0 0 22px ${color}33`,
     }}
   >
+    <span
+      style={{
+        width: 9,
+        height: 9,
+        borderRadius: 99,
+        backgroundColor: color,
+        boxShadow: `0 0 12px ${color}`,
+      }}
+    />
     {text}
   </div>
 );
 
-/* ---------- SCENE 1: HOOK (0:00–0:06 · 6.0s) ---------- */
+/* ---------- SCENE 1: HOOK PATTERN INTERRUPT (0:00–0:05.5) ---------- */
 export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const titlePop = spring({
+  const titleSlam = spring({
     frame,
     fps,
-    config: { damping: 12, stiffness: 220, mass: 0.65 },
+    config: { damping: 10, stiffness: 280, mass: 0.55 },
   });
 
-  // Smooth camera zoom-in across scene
-  const camZoom = interpolate(sec, [0, 6], [0.96, 1.05], {
+  // Fast kinetic flash on opening impact
+  const impactFlash = interpolate(sec, [0, 0.25], [0.42, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // Red messy code lines dissolve 1.6 -> 3.0s, cyan wireframe morphs in 2.1 -> 3.8s
-  const redOpacity = interpolate(sec, [1.6, 3.0], [1, 0], {
+  // Red error lines whip & shatter quickly at 1.25s -> 1.85s
+  const redOpacity = interpolate(sec, [1.25, 1.85], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const wireProgress = interpolate(sec, [2.1, 3.8], [0, 1], {
+  const wireProgress = spring({
+    frame: Math.max(0, frame - Math.round(1.45 * fps)),
+    fps,
+    config: { damping: 10, stiffness: 260, mass: 0.58 },
+  });
+  const showWire = sec >= 1.45;
+  const liveBadgePop = spring({
+    frame: Math.max(0, frame - Math.round(2.55 * fps)),
+    fps,
+    config: { damping: 9, stiffness: 300, mass: 0.5 },
+  });
+
+  const camZoom = interpolate(sec, [0, 5.5], [0.97, 1.06], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
+
+  const scanY = ((sec * 240) % 340) + 12;
 
   const redLines = [
-    'TypeError: Cannot read properties of undefined',
-    'const x = () => { if(err) throw null; } // ???',
-    'SyntaxError: Unexpected token } at line 412',
-    'export default brokenLayout(NaN, NaN);',
-    'FATAL: hydration mismatch in <Header />',
+    'SyntaxError: Unexpected token }',
+    'TypeError: undefined is not a function',
+    'FATAL: build failed in 4.2s',
   ];
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
-      <BlueprintBackdrop />
+      <BlueprintBackdrop pulse={beatPulse} />
+
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -118,40 +150,51 @@ export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
         <div
           style={{
             textAlign: 'center',
-            marginBottom: 42,
-            transform: `scale(${interpolate(titlePop, [0, 1], [0.82, 1])})`,
+            marginBottom: 34,
+            transform: `scale(${interpolate(titleSlam, [0, 1], [1.22, 1])})`,
           }}
         >
-          <StepChip text="VIBE CODING · ROADMAP 2026" color="#38BDF8" />
+          <StepChip text="VIBE CODING · 4 LANGKAH CEPAT" color="#38BDF8" />
           <div
             style={{
-              fontSize: 64,
+              fontSize: 66,
               fontWeight: 900,
-              lineHeight: 1.06,
+              lineHeight: 1.04,
               color: '#FFFFFF',
-              textShadow: '0 8px 34px rgba(56, 189, 248, 0.35)',
+              textShadow: '0 8px 36px rgba(56, 189, 248, 0.4)',
             }}
           >
-            APAKAH KAMU TAHU
-            <span style={{ display: 'block', color: '#38BDF8', marginTop: 6 }}>
-              VIBE CODING?
-            </span>
+            {showWire ? (
+              <>
+                BIKIN WEBSITE
+                <span style={{ display: 'block', color: '#22C55E', marginTop: 6 }}>
+                  SENDIRI!
+                </span>
+              </>
+            ) : (
+              <>
+                NGGAK BISA
+                <span style={{ display: 'block', color: '#FB7185', marginTop: 6 }}>
+                  NGODING?
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Morph Stage: Red Messy Code -> Cyan Website Wireframe */}
+        {/* Fast Morph Stage */}
         <div
           style={{
             position: 'relative',
             width: '100%',
             maxWidth: 900,
-            height: 410,
+            height: 390,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          {/* Messy Floating Red Code Lines */}
+          {/* Glitching Red Error Lines */}
           {redOpacity > 0 && (
             <div
               style={{
@@ -160,9 +203,9 @@ export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
-                gap: 16,
+                gap: 20,
                 opacity: redOpacity,
-                transform: `scale(${interpolate(redOpacity, [0, 1], [0.88, 1])})`,
+                transform: `scale(${interpolate(redOpacity, [0, 1], [0.82, 1])}) translateX(${Math.sin(sec * 42) * 5 * redOpacity}px)`,
               }}
             >
               {redLines.map((line, i) => (
@@ -170,74 +213,98 @@ export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
                   key={line}
                   style={{
                     alignSelf: i % 2 === 0 ? 'flex-start' : 'flex-end',
-                    padding: '14px 22px',
-                    borderRadius: 14,
-                    backgroundColor: 'rgba(136, 19, 55, 0.5)',
-                    border: '2px solid rgba(244, 63, 94, 0.72)',
+                    padding: '18px 26px',
+                    borderRadius: 16,
+                    backgroundColor: 'rgba(136, 19, 55, 0.65)',
+                    border: '2.5px solid #FB7185',
                     fontFamily: 'JetBrains Mono, monospace',
-                    fontSize: 21,
-                    fontWeight: 700,
-                    color: '#FDA4AF',
-                    transform: `translateY(${Math.sin(sec * 3.5 + i) * 7}px) rotate(${(i % 2 === 0 ? -1 : 1) * 1.4}deg)`,
+                    fontSize: 25,
+                    fontWeight: 900,
+                    color: '#FFE4E6',
+                    boxShadow: '0 0 30px rgba(244, 63, 94, 0.4)',
                   }}
                 >
-                  {line}
+                  ✕ {line}
                 </div>
               ))}
             </div>
           )}
 
-          {/* Glowing Cyan Modern Website Wireframe */}
-          {wireProgress > 0 && (
+          {/* Glowing Cyan Live Website Wireframe with Animated Scanline */}
+          {showWire && (
             <div
               style={{
+                position: 'relative',
                 width: '100%',
-                height: 390,
+                height: 375,
                 borderRadius: 28,
-                backgroundColor: 'rgba(11, 15, 25, 0.94)',
-                border: '3px solid #38BDF8',
-                boxShadow: '0 0 56px rgba(56, 189, 248, 0.34)',
+                backgroundColor: 'rgba(11, 15, 25, 0.96)',
+                border: '3.5px solid #38BDF8',
+                boxShadow: '0 0 60px rgba(56, 189, 248, 0.38)',
                 padding: '22px 26px',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 18,
-                opacity: wireProgress,
-                transform: `scale(${interpolate(wireProgress, [0, 1], [0.85, 1]) * (1 + beatPulse * 0.02)})`,
+                gap: 16,
+                overflow: 'hidden',
+                transform: `scale(${interpolate(wireProgress, [0, 1], [0.76, 1]) * (1 + beatPulse * 0.025)})`,
               }}
             >
-              {/* Browser Top Bar */}
+              {/* Moving Scan Beam */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: scanY,
+                  height: 3,
+                  background: 'linear-gradient(90deg, transparent, #22C55E, #38BDF8, transparent)',
+                  boxShadow: '0 0 18px #38BDF8',
+                  opacity: 0.78,
+                  pointerEvents: 'none',
+                }}
+              />
+
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#38BDF8' }} />
-                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: 'rgba(56,189,248,0.45)' }} />
-                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: 'rgba(56,189,248,0.28)' }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#FB7185' }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#FACC15' }} />
+                  <div style={{ width: 14, height: 14, borderRadius: 99, backgroundColor: '#22C55E' }} />
                 </div>
                 <div
                   style={{
-                    height: 22,
-                    width: 300,
+                    padding: '4px 18px',
                     borderRadius: 99,
-                    border: '1.5px solid rgba(56, 189, 248, 0.5)',
-                    backgroundColor: 'rgba(56, 189, 248, 0.08)',
+                    border: '1.5px solid rgba(56, 189, 248, 0.55)',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: 16,
+                    fontWeight: 800,
+                    color: '#BAE6FD',
                   }}
-                />
-                <div style={{ width: 70, height: 22, borderRadius: 8, backgroundColor: 'rgba(34, 197, 94, 0.45)' }} />
+                >
+                  websitekamu.vercel.app
+                </div>
+                <div
+                  style={{
+                    padding: '4px 14px',
+                    borderRadius: 99,
+                    backgroundColor: '#22C55E',
+                    color: '#052E16',
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: 15,
+                    fontWeight: 900,
+                    transform: `scale(${sec >= 2.55 ? interpolate(liveBadgePop, [0, 1], [0.6, 1]) : 0})`,
+                  }}
+                >
+                  ● LIVE
+                </div>
               </div>
 
-              {/* Wireframe Hero */}
-              <div
-                style={{
-                  flex: 1,
-                  display: 'grid',
-                  gridTemplateColumns: '1.1fr 0.9fr',
-                  gap: 18,
-                }}
-              >
+              <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1.15fr 0.85fr', gap: 16 }}>
                 <div
                   style={{
                     borderRadius: 18,
-                    border: '2px dashed rgba(56, 189, 248, 0.55)',
-                    backgroundColor: 'rgba(56, 189, 248, 0.07)',
+                    border: '2px solid rgba(56, 189, 248, 0.45)',
+                    backgroundColor: 'rgba(56, 189, 248, 0.08)',
                     padding: 20,
                     display: 'flex',
                     flexDirection: 'column',
@@ -245,25 +312,41 @@ export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
                     gap: 12,
                   }}
                 >
-                  <div style={{ height: 28, width: '85%', borderRadius: 8, backgroundColor: 'rgba(56,189,248,0.55)' }} />
-                  <div style={{ height: 18, width: '95%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.26)' }} />
-                  <div style={{ height: 18, width: '70%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.26)' }} />
+                  <div style={{ height: 28, width: '86%', borderRadius: 8, backgroundColor: '#38BDF8' }} />
+                  <div style={{ height: 16, width: '94%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.38)' }} />
+                  <div style={{ height: 16, width: '68%', borderRadius: 6, backgroundColor: 'rgba(56,189,248,0.28)' }} />
                   <div
                     style={{
-                      marginTop: 8,
-                      height: 40,
-                      width: 170,
+                      marginTop: 10,
+                      height: 42,
+                      width: 190,
                       borderRadius: 12,
                       backgroundColor: '#22C55E',
-                      boxShadow: '0 0 22px rgba(34, 197, 94, 0.55)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontFamily: 'JetBrains Mono, monospace',
+                      fontSize: 18,
+                      fontWeight: 900,
+                      color: '#052E16',
+                      boxShadow: '0 0 24px rgba(34, 197, 94, 0.6)',
                     }}
-                  />
+                  >
+                    PAKAI AI →
+                  </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  <div style={{ flex: 1, borderRadius: 16, border: '2px solid rgba(56,189,248,0.45)', backgroundColor: 'rgba(56,189,248,0.1)' }} />
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, height: 84 }}>
-                    <div style={{ borderRadius: 14, border: '2px solid rgba(56,189,248,0.35)', backgroundColor: 'rgba(56,189,248,0.08)' }} />
-                    <div style={{ borderRadius: 14, border: '2px solid rgba(34,197,94,0.45)', backgroundColor: 'rgba(34,197,94,0.12)' }} />
+                  <div
+                    style={{
+                      flex: 1,
+                      borderRadius: 16,
+                      border: '2px solid rgba(34,197,94,0.5)',
+                      background: 'linear-gradient(135deg, rgba(56,189,248,0.18), rgba(34,197,94,0.16))',
+                    }}
+                  />
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, height: 78 }}>
+                    <div style={{ borderRadius: 14, border: '2px solid rgba(56,189,248,0.45)', backgroundColor: 'rgba(56,189,248,0.12)' }} />
+                    <div style={{ borderRadius: 14, border: '2px solid rgba(250,204,21,0.55)', backgroundColor: 'rgba(250,204,21,0.12)' }} />
                   </div>
                 </div>
               </div>
@@ -271,282 +354,95 @@ export const VibeSceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
           )}
         </div>
       </AbsoluteFill>
+
+      {impactFlash > 0 && (
+        <AbsoluteFill style={{ backgroundColor: '#38BDF8', opacity: impactFlash, pointerEvents: 'none' }} />
+      )}
     </AbsoluteFill>
   );
 };
 
-/* ---------- SCENE 2: LANGKAH 1 — KONSEP & PRD.md (0:06–0:15 · 9.0s) ---------- */
+/* ---------- SCENE 2: IDE + PRD.md + DESAIN UI (0:05.5–0:14) ---------- */
 export const VibeSceneProblem: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const cardsPop = spring({
-    frame,
-    fps,
-    config: { damping: 12, stiffness: 220, mass: 0.62 },
-  });
-
-  // Bubbles fold downward into PRD.md starting at 3.4s
-  const foldProgress = interpolate(sec, [3.4, 4.4], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
+  const ideaPop = spring({ frame, fps, config: { damping: 11, stiffness: 260, mass: 0.56 } });
   const prdPop = spring({
-    frame: Math.max(0, frame - Math.round(4.1 * fps)),
+    frame: Math.max(0, frame - Math.round(1.4 * fps)),
     fps,
-    config: { damping: 10, stiffness: 250, mass: 0.58 },
+    config: { damping: 10, stiffness: 280, mass: 0.54 },
   });
-
-  const checks = [
-    { label: 'Tujuan & Target Pengguna', at: 4.8 },
-    { label: 'Daftar Fitur Utama', at: 5.7 },
-    { label: 'Alur Halaman & Database', at: 6.6 },
-  ];
-
-  return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
-      <AbsoluteFill
-        style={{
-          padding: '130px 54px 500px 54px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <StepChip text="LANGKAH 01 / 06 · KONSEP & PRD.md" />
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Matangkan Ide Jadi PRD.md
-          </div>
-        </div>
-
-        {/* Top: Claude & ChatGPT Cards with Fast Chat Bubbles */}
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 920,
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: 20,
-            marginBottom: 18,
-            transform: `scale(${interpolate(cardsPop, [0, 1], [0.88, 1])})`,
-          }}
-        >
-          {[
-            { name: 'Claude', Logo: ClaudeLogo, msg1: 'Apa fitur intinya?', msg2: 'Oke, aku susun alurnya!', border: '#FDBA74' },
-            { name: 'ChatGPT', Logo: ChatGptLogo, msg1: 'Tambah validasi user?', msg2: 'Siap dirangkum ke PRD!', border: '#6EE7B7' },
-          ].map((tool, i) => {
-            const Logo = tool.Logo;
-            const b1 = sec >= 0.65 + i * 0.35;
-            const b2 = sec >= 1.65 + i * 0.35;
-            return (
-              <div
-                key={tool.name}
-                style={{
-                  padding: '22px 22px',
-                  borderRadius: 24,
-                  backgroundColor: 'rgba(15, 23, 42, 0.94)',
-                  border: `2.5px solid ${tool.border}`,
-                  boxShadow: `0 0 32px ${tool.border}28`,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 14 }}>
-                  <Logo size={52} />
-                  <div style={{ fontSize: 32, fontWeight: 900, color: '#FFFFFF' }}>{tool.name}</div>
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 10,
-                    transform: `translateY(${foldProgress * 42}px) scale(${1 - foldProgress * 0.25})`,
-                    opacity: 1 - foldProgress,
-                  }}
-                >
-                  <div
-                    style={{
-                      padding: '10px 14px',
-                      borderRadius: 12,
-                      backgroundColor: 'rgba(56, 189, 248, 0.16)',
-                      fontSize: 19,
-                      fontWeight: 700,
-                      color: '#E0F2FE',
-                      opacity: b1 ? 1 : 0.15,
-                    }}
-                  >
-                    {tool.msg1}
-                  </div>
-                  <div
-                    style={{
-                      padding: '10px 14px',
-                      borderRadius: 12,
-                      backgroundColor: 'rgba(34, 197, 94, 0.18)',
-                      fontSize: 19,
-                      fontWeight: 700,
-                      color: '#BBF7D0',
-                      opacity: b2 ? 1 : 0.15,
-                    }}
-                  >
-                    {tool.msg2}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Arrow Down Morph */}
-        <svg width="48" height="44" viewBox="0 0 48 44" fill="none" style={{ marginBottom: 12, opacity: 0.3 + foldProgress * 0.7 }}>
-          <path d="M24 4V36M10 24L24 38L38 24" stroke="#22C55E" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-
-        {/* Bottom: Crisp White-and-Neon-Bordered PRD.md Card */}
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 860,
-            padding: '28px 34px',
-            borderRadius: 28,
-            backgroundColor: '#F8FAFC',
-            border: '4px solid #22C55E',
-            boxShadow: '0 0 54px rgba(34, 197, 94, 0.4)',
-            transform: `scale(${sec >= 4.0 ? interpolate(prdPop, [0, 1], [0.78, 1]) * (1 + beatPulse * 0.025) : 0.88})`,
-            opacity: sec >= 3.8 ? 1 : 0.25,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 20 }}>
-            <PrdDocLogo size={58} />
-            <div>
-              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 40, fontWeight: 900, color: '#0B0F19', lineHeight: 1 }}>
-                PRD.md
-              </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: '#475569', marginTop: 4 }}>
-                Peta Jalan Resmi Website Kamu
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {checks.map((c) => {
-              const done = sec >= c.at;
-              return (
-                <div
-                  key={c.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 16,
-                    padding: '14px 20px',
-                    borderRadius: 16,
-                    backgroundColor: done ? '#DCFCE7' : '#E2E8F0',
-                    border: `2px solid ${done ? '#22C55E' : '#CBD5E1'}`,
-                  }}
-                >
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 10,
-                      backgroundColor: done ? '#22C55E' : '#94A3B8',
-                      color: '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 22,
-                      fontWeight: 900,
-                      flexShrink: 0,
-                    }}
-                  >
-                    {done ? '✓' : ' '}
-                  </div>
-                  <div style={{ fontSize: 26, fontWeight: 800, color: '#0F172A' }}>{c.label}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- SCENE 3: LANGKAH 2 — DESAIN UI KILAT (0:15–0:23 · 8.0s) ---------- */
-export const VibeSceneSolution: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const sec = frame / fps;
-
-  const snippetSlide = interpolate(sec, [0.6, 1.8], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
+  const uiPop = spring({
+    frame: Math.max(0, frame - Math.round(3.1 * fps)),
+    fps,
+    config: { damping: 10, stiffness: 260, mass: 0.56 },
   });
 
   const blocks = [
-    { label: 'NAVBAR RESPONSIVE', h: 52, at: 2.3, color: '#38BDF8' },
-    { label: 'HERO SECTION + CTA', h: 120, at: 3.3, color: '#22C55E' },
-    { label: 'GRID FITUR 3 KOLOM', h: 102, at: 4.5, color: '#38BDF8' },
+    { label: 'NAVBAR', at: 4.1, color: '#38BDF8' },
+    { label: 'HERO + CTA', at: 4.65, color: '#22C55E' },
+    { label: 'GRID FITUR', at: 5.2, color: '#A855F7' },
   ];
 
   return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop pulse={beatPulse} />
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: 18,
         }}
       >
-        <div style={{ textAlign: 'center', marginBottom: 22 }}>
-          <StepChip text="LANGKAH 02 / 06 · DESAIN UI KILAT" />
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Ubah PRD Jadi UI Modern
+        <div style={{ textAlign: 'center', marginBottom: 4 }}>
+          <StepChip text="LANGKAH 01 / 04 · IDE → DESAIN" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.06 }}>
+            Catat Ide, Langsung Jadi UI
           </div>
         </div>
 
-        {/* Top Half: PRD.md snippets sliding into Figma & Stitch */}
+        {/* Row 1: Claude & ChatGPT */}
         <div
           style={{
             width: '100%',
             maxWidth: 920,
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
-            gap: 20,
-            marginBottom: 22,
+            gap: 18,
+            transform: `scale(${interpolate(ideaPop, [0, 1], [0.86, 1])})`,
           }}
         >
           {[
-            { name: 'Figma', Logo: FigmaLogo, tag: 'Wireframe & Prototype', border: '#A259FF' },
-            { name: 'Stitch', Logo: StitchLogo, tag: 'AI UI by Google', border: '#38BDF8' },
-          ].map((tool) => {
-            const Logo = tool.Logo;
+            { name: 'Claude', sub: 'Susun Alur & Ide', Logo: ClaudeLogo, color: '#FDBA74' },
+            { name: 'ChatGPT', sub: 'Rangkum Fitur', Logo: ChatGptLogo, color: '#6EE7B7' },
+          ].map((t) => {
+            const Logo = t.Logo;
             return (
               <div
-                key={tool.name}
+                key={t.name}
                 style={{
-                  padding: '22px 24px',
-                  borderRadius: 24,
+                  padding: '20px 22px',
+                  borderRadius: 22,
                   backgroundColor: 'rgba(15, 23, 42, 0.95)',
-                  border: `2.5px solid ${tool.border}`,
-                  boxShadow: `0 0 36px ${tool.border}32`,
+                  border: `2.5px solid ${t.color}`,
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 18,
-                  transform: `translateY(${interpolate(snippetSlide, [0, 1], [-24, 0])}px)`,
+                  gap: 14,
+                  boxShadow: `0 0 28px ${t.color}28`,
                 }}
               >
-                <Logo size={62} />
+                <Logo size={54} />
                 <div>
-                  <div style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
-                    {tool.name}
+                  <div style={{ fontSize: 30, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
+                    {t.name}
                   </div>
-                  <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 17, fontWeight: 800, color: '#BAE6FD', marginTop: 4 }}>
-                    {tool.tag}
+                  <div style={{ fontSize: 18, fontWeight: 700, color: '#CBD5E1', marginTop: 3 }}>
+                    {t.sub}
                   </div>
                 </div>
               </div>
@@ -554,60 +450,135 @@ export const VibeSceneSolution: React.FC<{ beatPulse: number }> = ({ beatPulse }
           })}
         </div>
 
-        {/* Bottom Half: Website UI Rendering Block by Block */}
+        {/* Arrow + PRD.md Core Pill */}
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 700,
+            padding: '16px 30px',
+            borderRadius: 999,
+            backgroundColor: '#F8FAFC',
+            border: '4px solid #22C55E',
+            boxShadow: '0 0 46px rgba(34, 197, 94, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 16,
+            transform: `scale(${sec >= 1.4 ? interpolate(prdPop, [0, 1], [0.75, 1]) * (1 + beatPulse * 0.03) : 0.85})`,
+            opacity: sec >= 1.3 ? 1 : 0.25,
+          }}
+        >
+          <PrdDocLogo size={48} />
+          <span
+            style={{
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 34,
+              fontWeight: 900,
+              color: '#0B0F19',
+            }}
+          >
+            PRD.md
+          </span>
+          <span
+            style={{
+              padding: '5px 14px',
+              borderRadius: 99,
+              backgroundColor: '#22C55E',
+              color: '#052E16',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: 18,
+              fontWeight: 900,
+            }}
+          >
+            SIAP ✓
+          </span>
+        </div>
+
+        {/* Arrow Down */}
+        <svg width="40" height="28" viewBox="0 0 40 28" fill="none" style={{ opacity: sec >= 2.7 ? 1 : 0.25 }}>
+          <path d="M20 2V22M8 12L20 24L32 12" stroke="#38BDF8" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+        {/* Row 2: Figma & Google Stitch */}
         <div
           style={{
             width: '100%',
             maxWidth: 920,
-            padding: '26px 28px',
-            borderRadius: 28,
-            backgroundColor: 'rgba(11, 15, 25, 0.96)',
-            border: '3px solid #38BDF8',
-            boxShadow: '0 0 54px rgba(56, 189, 248, 0.28)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 16,
+            display: 'grid',
+            gridTemplateColumns: '1fr 1fr',
+            gap: 18,
+            transform: `scale(${sec >= 3.1 ? interpolate(uiPop, [0, 1], [0.82, 1]) : 0.9})`,
+            opacity: sec >= 3.0 ? 1 : 0.22,
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 900, color: '#38BDF8' }}>
-              LIVE UI PREVIEW · RESPONSIVE
-            </span>
-            <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 900, color: '#22C55E' }}>
-              {sec >= 5.5 ? 'UI SELESAI ✓' : 'MERENDER...'}
-            </span>
-          </div>
+          {[
+            { name: 'Figma', sub: 'Wireframe & Layout', Logo: FigmaLogo, color: '#A259FF' },
+            { name: 'Stitch', sub: 'AI UI by Google', Logo: StitchLogo, color: '#38BDF8' },
+          ].map((t) => {
+            const Logo = t.Logo;
+            return (
+              <div
+                key={t.name}
+                style={{
+                  padding: '20px 22px',
+                  borderRadius: 22,
+                  backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                  border: `2.5px solid ${t.color}`,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 14,
+                  boxShadow: `0 0 28px ${t.color}28`,
+                }}
+              >
+                <Logo size={54} />
+                <div>
+                  <div style={{ fontSize: 30, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
+                    {t.name}
+                  </div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: '#CBD5E1', marginTop: 3 }}>
+                    {t.sub}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
+        {/* Fast UI Blocks Strip */}
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 920,
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 14,
+          }}
+        >
           {blocks.map((b) => {
             const lit = sec >= b.at;
             const pop = spring({
               frame: Math.max(0, frame - Math.round(b.at * fps)),
               fps,
-              config: { damping: 11, stiffness: 260, mass: 0.56 },
+              config: { damping: 9, stiffness: 300, mass: 0.5 },
             });
             return (
               <div
                 key={b.label}
                 style={{
-                  height: b.h,
-                  borderRadius: 18,
-                  border: `2.5px solid ${lit ? b.color : 'rgba(148,163,184,0.16)'}`,
-                  backgroundColor: lit ? `${b.color}1E` : 'rgba(15, 23, 42, 0.55)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '0 24px',
-                  boxShadow: lit ? `0 0 28px ${b.color}36` : 'none',
-                  transform: `scale(${lit ? interpolate(pop, [0, 1], [0.9, 1]) * (1 + beatPulse * 0.02) : 0.96})`,
-                  opacity: lit ? 1 : 0.22,
+                  padding: '16px 14px',
+                  borderRadius: 16,
+                  textAlign: 'center',
+                  backgroundColor: lit ? `${b.color}22` : 'rgba(15,23,42,0.5)',
+                  border: `2.5px solid ${lit ? b.color : 'rgba(148,163,184,0.2)'}`,
+                  fontFamily: 'JetBrains Mono, monospace',
+                  fontSize: 20,
+                  fontWeight: 900,
+                  color: lit ? '#FFFFFF' : '#64748B',
+                  boxShadow: lit ? `0 0 26px ${b.color}36` : 'none',
+                  transform: `scale(${lit ? interpolate(pop, [0, 1], [0.8, 1]) * (1 + beatPulse * 0.03) : 0.94})`,
                 }}
               >
-                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>
-                  {b.label}
-                </span>
-                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 900, color: lit ? b.color : '#64748B' }}>
-                  {lit ? 'RENDERED ✓' : '...'}
-                </span>
+                {lit ? `✓ ${b.label}` : b.label}
               </div>
             );
           })}
@@ -617,29 +588,39 @@ export const VibeSceneSolution: React.FC<{ beatPulse: number }> = ({ beatPulse }
   );
 };
 
-/* ---------- SCENE 4: LANGKAH 3 — NGODING DI AI EDITOR (0:23–0:32 · 9.0s) ---------- */
+/* ---------- Legacy export kept for import compatibility ---------- */
+export const VibeSceneSolution: React.FC<{ beatPulse: number }> = VibeSceneProblem;
+
+/* ---------- SCENE 3: AI CODE EDITOR — ANTIGRAVITY & CURSOR ---------- */
 export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const prompt = 'Kerjakan Fitur #1 saja';
+  const editorPop = spring({ frame, fps, config: { damping: 11, stiffness: 250, mass: 0.56 } });
+  const prompt = 'Bikin fitur #1 dulu ya';
   const typedLen = Math.min(
     prompt.length,
-    Math.floor(interpolate(sec, [1.2, 3.6], [0, prompt.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))
+    Math.floor(interpolate(sec, [0.5, 2.1], [0, prompt.length], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }))
   );
 
-  const barProgress = interpolate(sec, [3.9, 7.0], [0, 100], {
+  const barProgress = interpolate(sec, [2.2, 4.35], [0, 100], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
+  const milestones = [
+    { label: 'Navbar', at: 2.75 },
+    { label: 'Hero', at: 3.45 },
+    { label: 'Logic', at: 4.15 },
+  ];
+
   return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop pulse={beatPulse} />
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -647,13 +628,12 @@ export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <StepChip text="LANGKAH 03 / 06 · AI CODE EDITOR" />
-          <div style={{ fontSize: 50, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Eksekusi Satu Fitur Per Chat
+          <StepChip text="LANGKAH 02 / 04 · AI CODE EDITOR" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.06 }}>
+            Fokus 1 Fitur = Minim Bug
           </div>
         </div>
 
-        {/* Minimalist Dark Code Editor Window */}
         <div
           style={{
             width: '100%',
@@ -661,11 +641,12 @@ export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
             borderRadius: 30,
             backgroundColor: '#0F172A',
             border: '3px solid #38BDF8',
-            boxShadow: '0 0 58px rgba(56, 189, 248, 0.28)',
+            boxShadow: '0 0 58px rgba(56, 189, 248, 0.32)',
             overflow: 'hidden',
+            transform: `scale(${interpolate(editorPop, [0, 1], [0.88, 1])})`,
           }}
         >
-          {/* Editor Header with Antigravity & Cursor */}
+          {/* Header: Antigravity / Cursor */}
           <div
             style={{
               display: 'flex',
@@ -676,38 +657,44 @@ export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
               borderBottom: '2px solid rgba(56, 189, 248, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <AntigravityLogo size={42} />
-                <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Antigravity</span>
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <AntigravityLogo size={42} />
+              <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Antigravity</span>
               <span style={{ color: '#475569', fontSize: 22, fontWeight: 800 }}>/</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CursorLogo size={42} />
-                <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Cursor</span>
-              </div>
+              <CursorLogo size={42} />
+              <span style={{ fontSize: 22, fontWeight: 900, color: '#FFFFFF' }}>Cursor</span>
             </div>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 17, fontWeight: 800, color: '#22C55E' }}>
-              MODE AGENT
+            <div
+              style={{
+                padding: '5px 14px',
+                borderRadius: 99,
+                backgroundColor: 'rgba(34,197,94,0.2)',
+                border: '1.5px solid #22C55E',
+                fontFamily: 'JetBrains Mono, monospace',
+                fontSize: 16,
+                fontWeight: 900,
+                color: '#4ADE80',
+              }}
+            >
+              AGENT ON
             </div>
           </div>
 
-          {/* Editor Body: Sidebar + Prompt + Progress */}
-          <div style={{ display: 'grid', gridTemplateColumns: '230px 1fr', minHeight: 370 }}>
-            {/* Left Sidebar */}
+          {/* Body */}
+          <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', minHeight: 350 }}>
             <div
               style={{
-                padding: '22px 18px',
-                backgroundColor: 'rgba(11, 15, 25, 0.9)',
+                padding: '22px 16px',
+                backgroundColor: 'rgba(11, 15, 25, 0.92)',
                 borderRight: '2px solid rgba(148, 163, 184, 0.14)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
                 fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 18,
+                fontSize: 17,
               }}
             >
-              <div style={{ color: '#64748B', fontSize: 15, fontWeight: 900 }}>EXPLORER</div>
+              <div style={{ color: '#64748B', fontSize: 14, fontWeight: 900 }}>EXPLORER</div>
               <div
                 style={{
                   padding: '10px 12px',
@@ -722,63 +709,77 @@ export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
                 ★ PRD.md
               </div>
               <div style={{ color: '#94A3B8', paddingLeft: 10 }}>src/App.tsx</div>
-              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>src/pages/</div>
-              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>package.json</div>
+              <div style={{ color: '#94A3B8', paddingLeft: 10 }}>src/ui/</div>
             </div>
 
-            {/* Right Pane */}
-            <div style={{ padding: '28px 28px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 22 }}>
+            <div style={{ padding: '26px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 20 }}>
               <div
                 style={{
-                  padding: '22px 24px',
+                  padding: '20px 22px',
                   borderRadius: 18,
                   backgroundColor: '#0B0F19',
                   border: '2px solid #38BDF8',
                   fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 27,
+                  fontSize: 26,
                   fontWeight: 800,
                   color: '#FFFFFF',
                 }}
               >
                 <span style={{ color: '#22C55E' }}>@PRD.md </span>
                 {prompt.slice(0, typedLen)}
-                <span style={{ color: '#38BDF8', opacity: Math.floor(sec * 4) % 2 === 0 ? 1 : 0 }}>|</span>
+                <span style={{ color: '#38BDF8', opacity: Math.floor(sec * 5) % 2 === 0 ? 1 : 0 }}>|</span>
+              </div>
+
+              {/* Milestone Pills */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                {milestones.map((m) => {
+                  const done = sec >= m.at;
+                  return (
+                    <div
+                      key={m.label}
+                      style={{
+                        padding: '10px 12px',
+                        borderRadius: 12,
+                        textAlign: 'center',
+                        fontFamily: 'JetBrains Mono, monospace',
+                        fontSize: 18,
+                        fontWeight: 900,
+                        backgroundColor: done ? 'rgba(34,197,94,0.22)' : 'rgba(30,41,59,0.7)',
+                        border: `2px solid ${done ? '#22C55E' : '#334155'}`,
+                        color: done ? '#4ADE80' : '#64748B',
+                      }}
+                    >
+                      {done ? `✓ ${m.label}` : m.label}
+                    </div>
+                  );
+                })}
               </div>
 
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                   <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 800, color: '#CBD5E1' }}>
-                    Membangun Fitur #1...
+                    {barProgress >= 100 ? 'FITUR #1 SELESAI!' : 'AI MERAKIT KODE...'}
                   </span>
                   <span
                     style={{
                       fontFamily: 'JetBrains Mono, monospace',
-                      fontSize: 28,
+                      fontSize: 30,
                       fontWeight: 900,
                       color: '#22C55E',
-                      transform: `scale(${1 + (barProgress >= 100 ? beatPulse * 0.05 : 0)})`,
+                      transform: `scale(${1 + (barProgress >= 100 ? beatPulse * 0.06 : 0)})`,
                     }}
                   >
                     {Math.round(barProgress)}%
                   </span>
                 </div>
-                <div
-                  style={{
-                    width: '100%',
-                    height: 36,
-                    borderRadius: 999,
-                    backgroundColor: '#1E293B',
-                    padding: 4,
-                    overflow: 'hidden',
-                  }}
-                >
+                <div style={{ width: '100%', height: 34, borderRadius: 999, backgroundColor: '#1E293B', padding: 4, overflow: 'hidden' }}>
                   <div
                     style={{
                       width: `${barProgress}%`,
                       height: '100%',
                       borderRadius: 999,
                       background: 'linear-gradient(90deg, #16A34A, #22C55E, #4ADE80)',
-                      boxShadow: '0 0 28px rgba(34, 197, 94, 0.72)',
+                      boxShadow: '0 0 28px rgba(34, 197, 94, 0.78)',
                     }}
                   />
                 </div>
@@ -791,183 +792,48 @@ export const VibeSceneClaude: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
   );
 };
 
-/* ---------- SCENE 5: LANGKAH 4 — DATABASE SUPABASE (0:32–0:39 · 7.0s) ---------- */
+/* ---------- SCENE 4: SUPABASE + 0 ERRORS + GITHUB PIPELINE ---------- */
 export const VibeScenePrd: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const lineProgress = interpolate(sec, [0.7, 2.5], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const readyShow = sec >= 2.8;
-  const readyPop = spring({
-    frame: Math.max(0, frame - Math.round(2.8 * fps)),
-    fps,
-    config: { damping: 9, stiffness: 300, mass: 0.54 },
-  });
+  const steps = [
+    {
+      num: '01',
+      title: 'Supabase',
+      badge: 'DATABASE READY ✓',
+      sub: 'Simpan data user & produk',
+      color: '#22C55E',
+      at: 0.25,
+      kind: 'supabase' as const,
+    },
+    {
+      num: '02',
+      title: 'Cek Bug',
+      badge: '0 ERRORS ✓',
+      sub: 'Tes layar HP & semua tombol',
+      color: '#38BDF8',
+      at: 1.9,
+      kind: 'scan' as const,
+    },
+    {
+      num: '03',
+      title: 'GitHub',
+      badge: 'BACKUP AMAN ✓',
+      sub: 'Simpan kode biar nggak hilang',
+      color: '#E2E8F0',
+      at: 3.45,
+      kind: 'github' as const,
+    },
+  ];
 
   return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop pulse={beatPulse} />
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <StepChip text="LANGKAH 04 / 06 · DATABASE & AUTH" color="#22C55E" />
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Sambungkan ke Supabase
-          </div>
-        </div>
-
-        {/* Top: Website UI Icon Card */}
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 700,
-            padding: '28px 34px',
-            borderRadius: 26,
-            backgroundColor: 'rgba(15, 23, 42, 0.96)',
-            border: '3px solid #38BDF8',
-            boxShadow: '0 0 42px rgba(56, 189, 248, 0.28)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 20,
-          }}
-        >
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none">
-            <rect x="3" y="4" width="18" height="16" rx="3" stroke="#38BDF8" strokeWidth="2.2" />
-            <line x1="3" y1="9" x2="21" y2="9" stroke="#38BDF8" strokeWidth="2" />
-            <circle cx="7" cy="6.5" r="1" fill="#38BDF8" />
-            <circle cx="10.5" cy="6.5" r="1" fill="#38BDF8" />
-          </svg>
-          <div>
-            <div style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF' }}>Website UI Kamu</div>
-            <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 18, fontWeight: 800, color: '#7DD3FC' }}>
-              Users · Orders · Products
-            </div>
-          </div>
-        </div>
-
-        {/* Pulsing Neon Green Data Lines Connecting Downward */}
-        <svg width="460" height="130" viewBox="0 0 460 130" fill="none">
-          {[110, 230, 350].map((x, idx) => (
-            <g key={x}>
-              <line
-                x1={x}
-                y1={0}
-                x2={x}
-                y2={125 * lineProgress}
-                stroke="#22C55E"
-                strokeWidth="5"
-                strokeDasharray="10 10"
-                strokeDashoffset={-(sec * 70 + idx * 14)}
-                style={{ filter: 'drop-shadow(0 0 12px rgba(34, 197, 94, 0.9))' }}
-              />
-              {lineProgress >= 0.9 && (
-                <circle
-                  cx={x}
-                  cy={(sec * 120 + idx * 35) % 120}
-                  r="6"
-                  fill="#BBF7D0"
-                />
-              )}
-            </g>
-          ))}
-        </svg>
-
-        {/* Bottom: Supabase Card + DATABASE READY */}
-        <div
-          style={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: 740,
-            padding: '38px 36px',
-            borderRadius: 30,
-            backgroundColor: 'rgba(15, 23, 42, 0.96)',
-            border: `3.5px solid ${readyShow ? '#22C55E' : 'rgba(62, 207, 142, 0.45)'}`,
-            boxShadow: readyShow ? '0 0 60px rgba(34, 197, 94, 0.36)' : 'none',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 20,
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <SupabaseLogo size={76} />
-            <div>
-              <div style={{ fontSize: 48, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
-                Supabase
-              </div>
-              <div style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 19, fontWeight: 800, color: '#86EFAC', marginTop: 4 }}>
-                PostgreSQL + Auth + Storage
-              </div>
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '14px 34px',
-              borderRadius: 999,
-              backgroundColor: readyShow ? '#22C55E' : '#1E293B',
-              color: readyShow ? '#052E16' : '#64748B',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 26,
-              fontWeight: 900,
-              letterSpacing: '0.07em',
-              boxShadow: readyShow ? '0 0 36px rgba(34, 197, 94, 0.65)' : 'none',
-              transform: `scale(${readyShow ? interpolate(readyPop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.04) : 0.95})`,
-            }}
-          >
-            {readyShow ? 'DATABASE READY ✓' : 'MENGHUBUNGKAN...'}
-          </div>
-        </div>
-      </AbsoluteFill>
-    </AbsoluteFill>
-  );
-};
-
-/* ---------- SCENE 6: LANGKAH 5 — CEK BUG & GITHUB (0:39–0:46 · 7.0s) ---------- */
-export const VibeSceneCursor: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const sec = frame / fps;
-
-  const glassX = interpolate(sec, [0.3, 1.5, 2.5], [-90, 90, 0], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-  const glassY = interpolate(sec, [0.3, 1.5, 2.5], [-60, 40, -10], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  const zeroErrShow = sec >= 2.35;
-  const zeroPop = spring({
-    frame: Math.max(0, frame - Math.round(2.35 * fps)),
-    fps,
-    config: { damping: 9, stiffness: 300, mass: 0.54 },
-  });
-
-  const flyProgress = interpolate(sec, [3.4, 5.1], [0, 1], {
-    extrapolateLeft: 'clamp',
-    extrapolateRight: 'clamp',
-  });
-
-  return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
-      <AbsoluteFill
-        style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -975,182 +841,145 @@ export const VibeSceneCursor: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
         }}
       >
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <StepChip text="LANGKAH 05 / 06 · CEK BUG & BACKUP" />
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Scan Error &amp; Simpan ke GitHub
+          <StepChip text="LANGKAH 03 / 04 · DATA & AMAN" color="#22C55E" />
+          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.06 }}>
+            Sambung, Cek, lalu Backup
           </div>
         </div>
 
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 920,
-            display: 'grid',
-            gridTemplateColumns: '0.9fr 0.25fr 1fr',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          {/* Left: Smartphone Mockup + Magnifying Glass + 0 ERRORS */}
-          <div
-            style={{
-              position: 'relative',
-              height: 440,
-              borderRadius: 42,
-              backgroundColor: 'rgba(15, 23, 42, 0.96)',
-              border: `4px solid ${zeroErrShow ? '#22C55E' : '#38BDF8'}`,
-              boxShadow: zeroErrShow ? '0 0 46px rgba(34, 197, 94, 0.3)' : '0 0 36px rgba(56, 189, 248, 0.24)',
-              padding: '26px 22px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-              overflow: 'hidden',
-            }}
-          >
-            <div style={{ width: 76, height: 8, borderRadius: 99, backgroundColor: '#334155', alignSelf: 'center', marginBottom: 8 }} />
-            <div style={{ height: 42, borderRadius: 12, backgroundColor: 'rgba(56,189,248,0.2)', border: '1.5px solid #38BDF8' }} />
-            <div style={{ height: 96, borderRadius: 14, backgroundColor: 'rgba(56,189,248,0.12)' }} />
-            <div style={{ height: 44, borderRadius: 12, backgroundColor: '#22C55E', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, color: '#052E16' }}>
-              BELI SEKARANG
-            </div>
-            <div style={{ height: 44, borderRadius: 12, backgroundColor: 'rgba(148,163,184,0.2)' }} />
-
-            {/* Magnifying Glass */}
-            <div
-              style={{
-                position: 'absolute',
-                left: '50%',
-                top: '48%',
-                transform: `translate(calc(-50% + ${glassX}px), calc(-50% + ${glassY}px))`,
-                filter: 'drop-shadow(0 0 22px rgba(56, 189, 248, 0.8))',
-              }}
-            >
-              <svg width="96" height="96" viewBox="0 0 24 24" fill="none">
-                <circle cx="10.5" cy="10.5" r="7" fill="rgba(56,189,248,0.16)" stroke="#38BDF8" strokeWidth="2.3" />
-                <path d="M16 16L21.5 21.5" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
-              </svg>
-            </div>
-
-            {zeroErrShow && (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  bottom: 24,
-                  padding: '10px 22px',
-                  borderRadius: 999,
-                  backgroundColor: '#22C55E',
-                  color: '#052E16',
-                  fontFamily: 'JetBrains Mono, monospace',
-                  fontSize: 22,
-                  fontWeight: 900,
-                  whiteSpace: 'nowrap',
-                  boxShadow: '0 0 30px rgba(34, 197, 94, 0.72)',
-                  transform: `translateX(-50%) scale(${interpolate(zeroPop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.04)})`,
-                }}
-              >
-                0 ERRORS ✓
-              </div>
-            )}
-          </div>
-
-          {/* Flying Folder Icons */}
-          <div style={{ position: 'relative', height: 220, display: 'flex', flexDirection: 'column', justifyContent: 'space-around', alignItems: 'center' }}>
-            {[0, 1, 2].map((i) => {
-              const p = Math.max(0, Math.min(1, flyProgress * 1.4 - i * 0.2));
-              return (
+        <div style={{ width: '100%', maxWidth: 920, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {steps.map((s, idx) => {
+            const lit = sec >= s.at;
+            const pop = spring({
+              frame: Math.max(0, frame - Math.round(s.at * fps)),
+              fps,
+              config: { damping: 10, stiffness: 270, mass: 0.54 },
+            });
+            const badgeLit = sec >= s.at + 0.65;
+            return (
+              <React.Fragment key={s.num}>
                 <div
-                  key={i}
                   style={{
-                    transform: `translateX(${interpolate(p, [0, 1], [-36, 36])}px) scale(${0.7 + p * 0.3})`,
-                    opacity: sec >= 3.2 ? (p > 0 && p < 1 ? 1 : 0.45) : 0.15,
+                    padding: '24px 28px',
+                    borderRadius: 24,
+                    backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                    border: `3px solid ${lit ? s.color : 'rgba(148,163,184,0.2)'}`,
+                    boxShadow: lit ? `0 0 42px ${s.color}2E` : 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 18,
+                    transform: `translateX(${lit ? interpolate(pop, [0, 1], [-44, 0]) : -24}px) scale(${badgeLit ? 1 + beatPulse * 0.018 : 0.97})`,
+                    opacity: lit ? 1 : 0.22,
                   }}
                 >
-                  <svg width="42" height="36" viewBox="0 0 24 20" fill="none">
-                    <path d="M2 3C2 1.9 2.9 1 4 1H9L11 3H20C21.1 3 22 3.9 22 5V17C22 18.1 21.1 19 20 19H4C2.9 19 2 18.1 2 17V3Z" fill="#38BDF8" stroke="#BAE6FD" strokeWidth="1.5" />
-                  </svg>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+                    {s.kind === 'supabase' ? (
+                      <SupabaseLogo size={64} />
+                    ) : s.kind === 'github' ? (
+                      <GithubLogo size={64} />
+                    ) : (
+                      <div
+                        style={{
+                          width: 64,
+                          height: 64,
+                          borderRadius: 16,
+                          backgroundColor: 'rgba(56,189,248,0.16)',
+                          border: '2.5px solid #38BDF8',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+                          <circle cx="10.5" cy="10.5" r="6.5" stroke="#38BDF8" strokeWidth="2.4" />
+                          <path d="M15.5 15.5L21 21" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" />
+                        </svg>
+                      </div>
+                    )}
+                    <div>
+                      <div style={{ fontSize: 34, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.05 }}>
+                        {s.title}
+                      </div>
+                      <div style={{ fontSize: 20, fontWeight: 700, color: '#CBD5E1', marginTop: 3 }}>
+                        {s.sub}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      padding: '10px 20px',
+                      borderRadius: 999,
+                      backgroundColor: badgeLit ? '#22C55E' : '#1E293B',
+                      color: badgeLit ? '#052E16' : '#64748B',
+                      fontFamily: 'JetBrains Mono, monospace',
+                      fontSize: 19,
+                      fontWeight: 900,
+                      whiteSpace: 'nowrap',
+                      boxShadow: badgeLit ? '0 0 26px rgba(34,197,94,0.6)' : 'none',
+                    }}
+                  >
+                    {badgeLit ? s.badge : '...'}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-
-          {/* Right: GitHub Card */}
-          <div
-            style={{
-              padding: '38px 28px',
-              borderRadius: 30,
-              backgroundColor: 'rgba(15, 23, 42, 0.96)',
-              border: `3.5px solid ${flyProgress >= 0.7 ? '#22C55E' : '#8B949E'}`,
-              boxShadow: flyProgress >= 0.7 ? '0 0 50px rgba(34, 197, 94, 0.34)' : 'none',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              textAlign: 'center',
-              gap: 18,
-            }}
-          >
-            <GithubLogo size={88} />
-            <div style={{ fontSize: 42, fontWeight: 900, color: '#FFFFFF' }}>GitHub</div>
-            <div
-              style={{
-                padding: '10px 20px',
-                borderRadius: 12,
-                backgroundColor: flyProgress >= 0.7 ? 'rgba(34, 197, 94, 0.2)' : 'rgba(148,163,184,0.14)',
-                border: `2px solid ${flyProgress >= 0.7 ? '#22C55E' : '#475569'}`,
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: 18,
-                fontWeight: 900,
-                color: flyProgress >= 0.7 ? '#4ADE80' : '#94A3B8',
-              }}
-            >
-              {flyProgress >= 0.7 ? 'PUSHED · AMAN ✓' : 'MENUNGGU PUSH...'}
-            </div>
-          </div>
+                {idx < steps.length - 1 && (
+                  <div style={{ alignSelf: 'center', height: 20, width: 4, borderRadius: 99, backgroundColor: sec >= steps[idx + 1].at - 0.15 ? '#22C55E' : '#334155', boxShadow: sec >= steps[idx + 1].at - 0.15 ? '0 0 14px #22C55E' : 'none' }} />
+                )}
+              </React.Fragment>
+            );
+          })}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/* ---------- SCENE 7: LANGKAH 6 — DEPLOY LIVE VERCEL (0:46–0:54 · 8.0s) ---------- */
+/* ---------- Legacy export kept for import compatibility ---------- */
+export const VibeSceneCursor: React.FC<{ beatPulse: number }> = VibeScenePrd;
+
+/* ---------- SCENE 5: DEPLOY LIVE VERCEL ---------- */
 export const VibeSceneResult: React.FC<{ beatPulse: number }> = ({ beatPulse }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  // Cursor glides down and clicks DEPLOY at 2.8s
-  const cursorX = interpolate(sec, [0.8, 2.5], [220, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const cursorY = interpolate(sec, [0.8, 2.5], [-160, 12], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const clicked = sec >= 2.75;
-  const pressScale = sec >= 2.7 && sec < 3.0 ? 0.91 : 1;
+  const cardPop = spring({ frame, fps, config: { damping: 10, stiffness: 260, mass: 0.56 } });
+  const cursorX = interpolate(sec, [0.4, 1.35], [200, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cursorY = interpolate(sec, [0.4, 1.35], [-130, 12], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const clicked = sec >= 1.5;
+  const pressScale = sec >= 1.45 && sec < 1.72 ? 0.88 : 1;
 
-  const liveShow = sec >= 3.45;
+  const liveShow = sec >= 1.85;
   const livePop = spring({
-    frame: Math.max(0, frame - Math.round(3.45 * fps)),
+    frame: Math.max(0, frame - Math.round(1.85 * fps)),
     fps,
-    config: { damping: 9, stiffness: 280, mass: 0.56 },
+    config: { damping: 9, stiffness: 300, mass: 0.52 },
+  });
+  const rippleProgress = interpolate(sec, [1.55, 2.55], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
   });
 
   return (
-    <AbsoluteFill>
-      <BlueprintBackdrop />
+    <AbsoluteFill style={{ overflow: 'hidden' }}>
+      <BlueprintBackdrop pulse={beatPulse} />
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <div style={{ textAlign: 'center', marginBottom: 26 }}>
-          <StepChip text="LANGKAH 06 / 06 · DEPLOY LIVE" color="#22C55E" />
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.08 }}>
-            Online dalam Sekejap!
+        <div style={{ textAlign: 'center', marginBottom: 24 }}>
+          <StepChip text="LANGKAH 04 / 04 · DEPLOY LIVE" color="#22C55E" />
+          <div style={{ fontSize: 54, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.06 }}>
+            Sekali Klik, Langsung Online!
           </div>
         </div>
 
-        {/* Vercel Card */}
         <div
           style={{
             position: 'relative',
@@ -1160,75 +989,98 @@ export const VibeSceneResult: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
             borderRadius: 34,
             backgroundColor: 'rgba(15, 23, 42, 0.96)',
             border: `3.5px solid ${liveShow ? '#22C55E' : '#FFFFFF'}`,
-            boxShadow: liveShow ? '0 0 64px rgba(34, 197, 94, 0.36)' : '0 22px 60px rgba(0, 0, 0, 0.55)',
+            boxShadow: liveShow ? '0 0 68px rgba(34, 197, 94, 0.42)' : '0 22px 60px rgba(0, 0, 0, 0.55)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             gap: 28,
             marginBottom: 28,
+            transform: `scale(${interpolate(cardPop, [0, 1], [0.86, 1])})`,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <VercelLogo size={74} />
-            <div style={{ fontSize: 52, fontWeight: 900, color: '#FFFFFF' }}>Vercel</div>
+            <VercelLogo size={76} />
+            <div style={{ fontSize: 54, fontWeight: 900, color: '#FFFFFF' }}>Vercel</div>
           </div>
 
-          {/* Glowing Neon Green DEPLOY Pill Button */}
-          <div
-            style={{
-              position: 'relative',
-              padding: '22px 72px',
-              borderRadius: 999,
-              background: 'linear-gradient(135deg, #16A34A 0%, #22C55E 100%)',
-              border: '3px solid #BBF7D0',
-              color: '#052E16',
-              fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 36,
-              fontWeight: 900,
-              letterSpacing: '0.1em',
-              boxShadow: clicked ? '0 0 58px rgba(34, 197, 94, 0.85)' : '0 0 32px rgba(34, 197, 94, 0.5)',
-              transform: `scale(${pressScale * (1 + (liveShow ? beatPulse * 0.03 : 0))})`,
-            }}
-          >
-            {liveShow ? 'DEPLOYED ✓' : 'DEPLOY'}
-
-            {/* Minimalist Pointer Cursor */}
-            {sec < 3.6 && (
-              <svg
-                width="54"
-                height="54"
-                viewBox="0 0 24 24"
-                fill="none"
+          <div style={{ position: 'relative' }}>
+            {/* Shockwave Ring on Click */}
+            {rippleProgress > 0 && rippleProgress < 1 && (
+              <div
                 style={{
                   position: 'absolute',
-                  right: 22,
-                  bottom: -18,
-                  transform: `translate(${cursorX}px, ${cursorY}px)`,
-                  filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.65))',
+                  inset: -12,
+                  borderRadius: 999,
+                  border: '4px solid #4ADE80',
+                  opacity: interpolate(rippleProgress, [0, 1], [0.85, 0]),
+                  transform: `scale(${interpolate(rippleProgress, [0, 1], [1, 1.55])})`,
+                  pointerEvents: 'none',
                 }}
-              >
-                <path d="M4 2L20 11L12 13L9 21L4 2Z" fill="#FFFFFF" stroke="#0B0F19" strokeWidth="1.6" strokeLinejoin="round" />
-              </svg>
+              />
             )}
+
+            <div
+              style={{
+                position: 'relative',
+                padding: '22px 76px',
+                borderRadius: 999,
+                background: 'linear-gradient(135deg, #16A34A 0%, #22C55E 100%)',
+                border: '3px solid #BBF7D0',
+                color: '#052E16',
+                fontFamily: 'JetBrains Mono, monospace',
+                fontSize: 38,
+                fontWeight: 900,
+                letterSpacing: '0.1em',
+                boxShadow: clicked ? '0 0 62px rgba(34, 197, 94, 0.9)' : '0 0 32px rgba(34, 197, 94, 0.5)',
+                transform: `scale(${pressScale * (1 + (liveShow ? beatPulse * 0.035 : 0))})`,
+              }}
+            >
+              {liveShow ? 'DEPLOYED ✓' : 'DEPLOY'}
+              {sec < 2.2 && (
+                <svg
+                  width="56"
+                  height="56"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  style={{
+                    position: 'absolute',
+                    right: 20,
+                    bottom: -20,
+                    transform: `translate(${cursorX}px, ${cursorY}px)`,
+                    filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.65))',
+                  }}
+                >
+                  <path d="M4 2L20 11L12 13L9 21L4 2Z" fill="#FFFFFF" stroke="#0B0F19" strokeWidth="1.6" strokeLinejoin="round" />
+                </svg>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Success Notification URL Pill */}
         {liveShow && (
           <div
             style={{
               padding: '22px 38px',
               borderRadius: 999,
-              backgroundColor: 'rgba(6, 78, 59, 0.96)',
+              backgroundColor: 'rgba(6, 78, 59, 0.98)',
               border: '3.5px solid #22C55E',
-              boxShadow: '0 0 48px rgba(34, 197, 94, 0.52)',
+              boxShadow: '0 0 54px rgba(34, 197, 94, 0.6)',
               display: 'flex',
               alignItems: 'center',
               gap: 16,
-              transform: `scale(${interpolate(livePop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.035)})`,
+              transform: `scale(${interpolate(livePop, [0, 1], [0.68, 1]) * (1 + beatPulse * 0.04)})`,
             }}
           >
-            <div style={{ width: 16, height: 16, borderRadius: 99, backgroundColor: '#4ADE80', boxShadow: '0 0 16px #4ADE80' }} />
+            <div
+              style={{
+                width: 16,
+                height: 16,
+                borderRadius: 99,
+                backgroundColor: '#4ADE80',
+                boxShadow: '0 0 18px #4ADE80',
+                opacity: Math.floor(sec * 5) % 2 === 0 ? 1 : 0.45,
+              }}
+            />
             <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: 30, fontWeight: 900, color: '#FFFFFF' }}>
               websitekamu.vercel.app
             </span>
@@ -1239,7 +1091,7 @@ export const VibeSceneResult: React.FC<{ beatPulse: number }> = ({ beatPulse }) 
   );
 };
 
-/* ---------- SCENE 8: PENUTUP "SELAMAT" — WARM GOLD (0:54–1:00 · 6.0s) ---------- */
+/* ---------- SCENE 6: WARM GOLD "SELAMAT!" + SAVE & FOLLOW ---------- */
 export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
   handle,
   beatPulse,
@@ -1248,46 +1100,50 @@ export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
   const { fps } = useVideoConfig();
   const sec = frame / fps;
 
-  const zoomOut = interpolate(sec, [0, 2.2], [1.14, 1], {
+  const zoomOut = interpolate(sec, [0, 1.4], [1.14, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
   const textPop = spring({
-    frame: Math.max(0, frame - Math.round(0.35 * fps)),
+    frame: Math.max(0, frame - Math.round(0.2 * fps)),
     fps,
-    config: { damping: 11, stiffness: 220, mass: 0.62 },
+    config: { damping: 10, stiffness: 250, mass: 0.56 },
   });
-  const pulse = 1 + Math.sin(sec * 4.2) * 0.025 + beatPulse * 0.02;
+  const ctaPop = spring({
+    frame: Math.max(0, frame - Math.round(1.1 * fps)),
+    fps,
+    config: { damping: 10, stiffness: 260, mass: 0.54 },
+  });
+  const pulse = 1 + Math.sin(sec * 5) * 0.024 + beatPulse * 0.022;
 
   const particles = [
-    { x: 120, y: 260, r: 9, sp: 1.8 },
-    { x: 920, y: 240, r: 11, sp: 2.3 },
-    { x: 200, y: 690, r: 8, sp: 2.1 },
-    { x: 860, y: 640, r: 10, sp: 1.6 },
-    { x: 420, y: 210, r: 7, sp: 2.6 },
-    { x: 680, y: 220, r: 8, sp: 1.9 },
-    { x: 150, y: 480, r: 6, sp: 2.4 },
-    { x: 930, y: 460, r: 8, sp: 2.0 },
+    { x: 110, y: 240, r: 9, sp: 2.2 },
+    { x: 930, y: 230, r: 11, sp: 2.6 },
+    { x: 180, y: 660, r: 8, sp: 2.4 },
+    { x: 870, y: 620, r: 10, sp: 1.9 },
+    { x: 410, y: 195, r: 7, sp: 2.9 },
+    { x: 690, y: 205, r: 9, sp: 2.1 },
+    { x: 140, y: 460, r: 7, sp: 2.7 },
+    { x: 920, y: 440, r: 9, sp: 2.3 },
   ];
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
-      <BlueprintBackdrop gold />
+      <BlueprintBackdrop gold pulse={beatPulse} />
 
-      {/* Soft Floating Golden Particles */}
       {particles.map((p, idx) => (
         <div
           key={idx}
           style={{
             position: 'absolute',
             left: p.x,
-            top: p.y + Math.sin(sec * p.sp + idx) * 24,
+            top: p.y + Math.sin(sec * p.sp + idx) * 28,
             width: p.r * 2,
             height: p.r * 2,
             borderRadius: 999,
             backgroundColor: '#FACC15',
-            boxShadow: '0 0 22px rgba(250, 204, 21, 0.9)',
-            opacity: 0.45 + Math.sin(sec * 3 + idx) * 0.3,
+            boxShadow: '0 0 24px rgba(250, 204, 21, 0.95)',
+            opacity: 0.45 + Math.sin(sec * 3.5 + idx) * 0.35,
             pointerEvents: 'none',
           }}
         />
@@ -1295,7 +1151,7 @@ export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
 
       <AbsoluteFill
         style={{
-          padding: '130px 54px 500px 54px',
+          padding: '130px 52px 500px 52px',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -1309,27 +1165,26 @@ export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
             position: 'relative',
             width: '100%',
             maxWidth: 820,
-            height: 360,
+            height: 330,
             display: 'flex',
             alignItems: 'flex-end',
             justifyContent: 'center',
-            marginBottom: 42,
+            marginBottom: 32,
           }}
         >
-          {/* Minimalist Laptop */}
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginRight: 52 }}>
             <div
               style={{
-                width: 480,
-                height: 290,
+                width: 460,
+                height: 268,
                 borderRadius: '22px 22px 8px 8px',
                 backgroundColor: '#0F172A',
                 border: '4px solid #FACC15',
-                boxShadow: '0 0 64px rgba(250, 204, 21, 0.38)',
-                padding: 18,
+                boxShadow: '0 0 64px rgba(250, 204, 21, 0.42)',
+                padding: 16,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 12,
+                gap: 10,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -1340,91 +1195,97 @@ export const VibeSceneCta: React.FC<{ handle?: string; beatPulse: number }> = ({
                   websitekamu.vercel.app
                 </div>
               </div>
-              <div style={{ flex: 1, borderRadius: 12, background: 'linear-gradient(135deg, rgba(56,189,248,0.22), rgba(34,197,94,0.2))', border: '2px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <div style={{ flex: 1, borderRadius: 12, background: 'linear-gradient(135deg, rgba(56,189,248,0.24), rgba(34,197,94,0.22))', border: '2px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
                 <div style={{ height: 18, width: '62%', borderRadius: 8, backgroundColor: '#FFFFFF' }} />
                 <div style={{ height: 12, width: '48%', borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.55)' }} />
-                <div style={{ marginTop: 6, height: 30, width: 120, borderRadius: 99, backgroundColor: '#22C55E' }} />
+                <div style={{ marginTop: 4, height: 28, width: 118, borderRadius: 99, backgroundColor: '#22C55E' }} />
               </div>
             </div>
-            <div
-              style={{
-                width: 560,
-                height: 20,
-                borderRadius: '0 0 18px 18px',
-                backgroundColor: '#FACC15',
-                boxShadow: '0 10px 28px rgba(250, 204, 21, 0.4)',
-              }}
-            />
+            <div style={{ width: 540, height: 18, borderRadius: '0 0 18px 18px', backgroundColor: '#FACC15', boxShadow: '0 10px 28px rgba(250, 204, 21, 0.45)' }} />
           </div>
 
-          {/* Minimalist Smartphone */}
           <div
             style={{
               position: 'absolute',
               right: 84,
               bottom: -6,
-              width: 156,
-              height: 268,
-              borderRadius: 28,
+              width: 148,
+              height: 248,
+              borderRadius: 26,
               backgroundColor: '#0F172A',
               border: '4px solid #FACC15',
-              boxShadow: '0 0 46px rgba(250, 204, 21, 0.48)',
-              padding: '14px 12px',
+              boxShadow: '0 0 46px rgba(250, 204, 21, 0.5)',
+              padding: '12px 10px',
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
+              gap: 8,
             }}
           >
-            <div style={{ width: 44, height: 6, borderRadius: 99, backgroundColor: '#FDE047', alignSelf: 'center' }} />
-            <div style={{ flex: 1, borderRadius: 14, background: 'linear-gradient(160deg, rgba(56,189,248,0.24), rgba(34,197,94,0.2))', border: '1.5px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <div style={{ width: 42, height: 6, borderRadius: 99, backgroundColor: '#FDE047', alignSelf: 'center' }} />
+            <div style={{ flex: 1, borderRadius: 12, background: 'linear-gradient(160deg, rgba(56,189,248,0.24), rgba(34,197,94,0.22))', border: '1.5px solid rgba(250,204,21,0.45)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <div style={{ height: 12, width: '72%', borderRadius: 6, backgroundColor: '#FFFFFF' }} />
               <div style={{ height: 9, width: '56%', borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.55)' }} />
-              <div style={{ marginTop: 6, height: 22, width: 76, borderRadius: 99, backgroundColor: '#22C55E' }} />
+              <div style={{ marginTop: 4, height: 20, width: 72, borderRadius: 99, backgroundColor: '#22C55E' }} />
             </div>
           </div>
         </div>
 
-        {/* Large Warm Gold Pulsing Typography */}
+        {/* Celebratory Heading */}
         <div
           style={{
             textAlign: 'center',
-            transform: `scale(${interpolate(textPop, [0, 1], [0.86, 1]) * pulse})`,
+            transform: `scale(${interpolate(textPop, [0, 1], [0.84, 1]) * pulse})`,
           }}
         >
           <div
             style={{
-              fontSize: 74,
+              fontSize: 72,
               fontWeight: 900,
               color: '#FACC15',
-              lineHeight: 1.02,
-              textShadow: '0 0 44px rgba(250, 204, 21, 0.72)',
-              marginBottom: 12,
+              lineHeight: 1.0,
+              textShadow: '0 0 46px rgba(250, 204, 21, 0.78)',
+              marginBottom: 10,
             }}
           >
             SELAMAT!
           </div>
-          <div
-            style={{
-              fontSize: 44,
-              fontWeight: 900,
-              color: '#FFFFFF',
-              lineHeight: 1.18,
-              maxWidth: 860,
-            }}
-          >
-            ANDA SUDAH BISA MEMBUAT WEBSITE SENDIRI.
+          <div style={{ fontSize: 42, fontWeight: 900, color: '#FFFFFF', lineHeight: 1.15 }}>
+            WEBSITE KAMU RESMI LIVE.
           </div>
-          <div
+        </div>
+
+        {/* Punchy Save & Follow Pill */}
+        <div
+          style={{
+            marginTop: 26,
+            padding: '16px 34px',
+            borderRadius: 999,
+            backgroundColor: '#FACC15',
+            border: '3px solid #FEF08A',
+            boxShadow: '0 16px 46px rgba(250, 204, 21, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            transform: `scale(${sec >= 1.1 ? interpolate(ctaPop, [0, 1], [0.76, 1]) * (1 + beatPulse * 0.04) : 0.85})`,
+            opacity: sec >= 1.0 ? 1 : 0.25,
+          }}
+        >
+          <span style={{ fontSize: 28, fontWeight: 900, color: '#0B0F19' }}>
+            SAVE &amp; FOLLOW
+          </span>
+          <span
             style={{
-              marginTop: 22,
+              padding: '5px 14px',
+              borderRadius: 99,
+              backgroundColor: '#0B0F19',
               fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 22,
-              fontWeight: 800,
-              color: '#FDE68A',
+              fontSize: 20,
+              fontWeight: 900,
+              color: '#FACC15',
             }}
           >
             {handle || '@waveno.ai'}
-          </div>
+          </span>
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

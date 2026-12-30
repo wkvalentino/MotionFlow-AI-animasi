@@ -27,6 +27,7 @@ import {
 } from '../remotion/LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
   AI_RESEARCH_TOOLS_CHAPTERS,
@@ -45,11 +46,14 @@ import {
   DEFAULT_USER_DUBBING_MP3,
   DubbingClip,
   EDITOR_BATTLE_CHAPTERS,
+  FREE_TIER_RP0_CHAPTERS,
+  GIT_RESCUE_CHAPTERS,
   PROGRAMMING_CHAPTERS,
   ProgrammingBasicsComposition,
   ProgrammingBasicsProps,
   ProgrammingChapterMode,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
   TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC,
@@ -57,6 +61,8 @@ import {
   TOTAL_AI_STUDY_MODES_DURATION_SEC,
   TOTAL_AI_VIBE_CODING_DURATION_SEC,
   TOTAL_EDITOR_BATTLE_DURATION_SEC,
+  TOTAL_FREE_TIER_RP0_DURATION_SEC,
+  TOTAL_GIT_RESCUE_DURATION_SEC,
   TOTAL_PROGRAMMING_DURATION_SEC,
 } from '../remotion/ProgrammingBasicsComposition';
 import {
@@ -94,7 +100,10 @@ export interface ExternalPresetPayload {
     | 'ai-rtf-prompt'
     | 'ai-vibe-coding'
     | 'ai-research-tools'
-    | 'editor-vs-agent';
+    | 'editor-vs-agent'
+    | 'free-tier-rp0'
+    | 'git-rescue'
+    | 'ai-camp-s1';
   top: string;
   main: string;
   accent: string;
@@ -189,6 +198,9 @@ type ScriptsByPresetMap = {
   'ai-vibe-coding': Record<string, string>;
   'ai-research-tools': Record<string, string>;
   'editor-vs-agent': Record<string, string>;
+  'free-tier-rp0': Record<string, string>;
+  'git-rescue': Record<string, string>;
+  'ai-camp-s1': Record<string, string>;
 };
 
 const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
@@ -212,6 +224,15 @@ const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
   ),
   'editor-vs-agent': Object.fromEntries(
     EDITOR_BATTLE_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'free-tier-rp0': Object.fromEntries(
+    FREE_TIER_RP0_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'git-rescue': Object.fromEntries(
+    GIT_RESCUE_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-camp-s1': Object.fromEntries(
+    AI_CAMP_S1_CHAPTERS.map((ch) => [ch.id, ch.voScript])
   ),
 });
 
@@ -261,7 +282,7 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
     const savedVibe = parsed['ai-vibe-coding'] || {};
     const isOldVibeScript =
       !savedVibe.hook ||
-      !savedVibe.hook.includes('pernah denger vibe coding');
+      !savedVibe.hook.includes('Nggak bisa ngoding?');
 
     const savedResearch = parsed['ai-research-tools'] || {};
     const isOldResearchScript =
@@ -269,6 +290,14 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
       !savedResearch.hook.includes('kadang sumbernya suka dikarang') ||
       !savedResearch.cta ||
       !savedResearch.cta.includes('save dan follow');
+
+    const savedFreeTier = parsed['free-tier-rp0'] || {};
+    const isOldFreeTierScript =
+      !savedFreeTier.ftGrid ||
+      !savedFreeTier.ftAuth ||
+      savedFreeTier.ftTrap !== undefined ||
+      savedFreeTier.hook?.includes('Stop bayar jutaan') ||
+      !savedFreeTier.ftUi?.includes('tanpa Dev Mode');
 
     return {
       programming: isOldProgrammingScript
@@ -301,6 +330,24 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
         ...defaults['editor-vs-agent'],
         ...(parsed['editor-vs-agent'] || {}),
       },
+      'free-tier-rp0': isOldFreeTierScript
+        ? defaults['free-tier-rp0']
+        : { ...defaults['free-tier-rp0'], ...savedFreeTier },
+      'git-rescue':
+        !parsed['git-rescue']?.gitLocal ||
+        !parsed['git-rescue']?.gitPurpose ||
+        !parsed['git-rescue']?.gitSim ||
+        !parsed['git-rescue']?.gitCloud ||
+        parsed['git-rescue']?.gitStatus !== undefined
+          ? defaults['git-rescue']
+          : { ...defaults['git-rescue'], ...(parsed['git-rescue'] || {}) },
+      'ai-camp-s1':
+        !parsed['ai-camp-s1']?.g6Intro ||
+        !parsed['ai-camp-s1']?.g6Commit ||
+        !parsed['ai-camp-s1']?.g6Status?.includes('Selanjutnya') ||
+        parsed['ai-camp-s1']?.s1Paths !== undefined
+          ? defaults['ai-camp-s1']
+          : { ...defaults['ai-camp-s1'], ...(parsed['ai-camp-s1'] || {}) },
     };
   } catch {
     return defaults;
@@ -339,6 +386,21 @@ const CHAPTER_EXPRESSIVE_CUES: Record<string, string> = {
   battleJadulProsCons: 'Warm approving cadence on logika tajam karena ngetik manual, playful contrast drop on minusnya makan waktu',
   battleAgentTools: 'High-energy modern tech reveal ticking across Cursor, Windsurf, Kiro, and Antigravity, clear crisp emphasis on freemium',
   battleAgentProsCons: 'Excited speed on edit banyak file sekaligus, sharp dramatic warning on gampang penuh bug tanpa dasar kuat',
+  ftGrid: 'Energetic assembly cadence highlighting free tier stack for tugas, skripsi, and portfolio',
+  ftUi: 'Bright energetic student-friendly pace introducing Figma and Stitch UI design',
+  ftHost: 'Upbeat fast-paced deploy reveal for Vercel and Cloudflare',
+  ftBackend: 'Clear confident delivery calling out Supabase database for clean project data',
+  ftAuth: 'Upbeat bonus reveal tone highlighting built-in authentication and file storage',
+  gitStatus: 'Clear calm rescue pacing for mantra pertama git status, emphasizing checking files before commit',
+  gitBranch: 'Reassuring smart energy explaining git branch separation so main code stays 100% safe',
+  gitStash: 'Relatable urgent cadence for git stash hiding half-finished work cleanly',
+  gitLogRevert: 'Satisfying problem-solver energy pairing git log and git revert without erasing team history',
+  s1Paths: 'Crisp inspiring tone comparing AI Engineer and Data Science for university students',
+  s1Pain: 'Empathetic relatable student cadence calling out heavy theory, empty portfolio, and costly bootcamps',
+  s1Solution: 'Excited breakthrough delivery announcing AI Camp x DBS Foundation 100% free for all S1/D3/D4 majors',
+  s1Sks: 'High-energy punchy delivery celebrating konversi hingga 20 SKS, Capstone UMKM, and Bank DBS mentors',
+  s1Timeline: 'Urgent friendly calendar reminder highlighting SMK closed Dec 31 while S1 stays open until Jan 31, 2027',
+  s1Mission: 'Clear upbeat step-by-step cadence for registration link and completing Mission 1 Financial Literacy + Inspirational',
 };
 
 const PLAYER_STYLE: React.CSSProperties = {
@@ -445,6 +507,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     | 'ai-vibe-coding'
     | 'ai-research-tools'
     | 'editor-vs-agent'
+    | 'free-tier-rp0'
+    | 'git-rescue'
+    | 'ai-camp-s1'
   >('programming');
   const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
     loadInitialScriptsByPreset
@@ -488,6 +553,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'ai-vibe-coding': Record<string, GeneratedClipState>;
     'ai-research-tools': Record<string, GeneratedClipState>;
     'editor-vs-agent': Record<string, GeneratedClipState>;
+    'free-tier-rp0': Record<string, GeneratedClipState>;
+    'git-rescue': Record<string, GeneratedClipState>;
+    'ai-camp-s1': Record<string, GeneratedClipState>;
   }>({
     programming: {},
     'ai-dicoding': {},
@@ -698,59 +766,45 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'ai-vibe-coding': {
       hook: {
         chapterId: 'hook',
-        audioUrl: '/assets/clip-vibecoding-v3-ch01.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch01.mp3',
         base64Wav: '',
-        durationSec: 8.86,
+        durationSec: 5.46,
         sourceText: AI_VIBE_CODING_CHAPTERS[0].voScript,
       },
       problem: {
         chapterId: 'problem',
-        audioUrl: '/assets/clip-vibecoding-v3-ch02.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch02.mp3',
         base64Wav: '',
-        durationSec: 12.12,
+        durationSec: 8.83,
         sourceText: AI_VIBE_CODING_CHAPTERS[1].voScript,
-      },
-      vibeSolution: {
-        chapterId: 'vibeSolution',
-        audioUrl: '/assets/clip-vibecoding-v3-ch03.mp3',
-        base64Wav: '',
-        durationSec: 9.25,
-        sourceText: AI_VIBE_CODING_CHAPTERS[2].voScript,
       },
       vibeClaude: {
         chapterId: 'vibeClaude',
-        audioUrl: '/assets/clip-vibecoding-v3-ch04.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch03.mp3',
         base64Wav: '',
-        durationSec: 13.22,
-        sourceText: AI_VIBE_CODING_CHAPTERS[3].voScript,
+        durationSec: 7.42,
+        sourceText: AI_VIBE_CODING_CHAPTERS[2].voScript,
       },
       vibePrd: {
         chapterId: 'vibePrd',
-        audioUrl: '/assets/clip-vibecoding-v3-ch05.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch04.mp3',
         base64Wav: '',
-        durationSec: 8.41,
-        sourceText: AI_VIBE_CODING_CHAPTERS[4].voScript,
-      },
-      vibeCursor: {
-        chapterId: 'vibeCursor',
-        audioUrl: '/assets/clip-vibecoding-v3-ch06.mp3',
-        base64Wav: '',
-        durationSec: 8.39,
-        sourceText: AI_VIBE_CODING_CHAPTERS[5].voScript,
+        durationSec: 6.16,
+        sourceText: AI_VIBE_CODING_CHAPTERS[3].voScript,
       },
       vibeResult: {
         chapterId: 'vibeResult',
-        audioUrl: '/assets/clip-vibecoding-v3-ch07.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch05.mp3',
         base64Wav: '',
-        durationSec: 8.15,
-        sourceText: AI_VIBE_CODING_CHAPTERS[6].voScript,
+        durationSec: 5.88,
+        sourceText: AI_VIBE_CODING_CHAPTERS[4].voScript,
       },
       cta: {
         chapterId: 'cta',
-        audioUrl: '/assets/clip-vibecoding-v3-ch08.mp3',
+        audioUrl: '/assets/clip-vibecoding-v4-ch06.mp3',
         base64Wav: '',
-        durationSec: 7.76,
-        sourceText: AI_VIBE_CODING_CHAPTERS[7].voScript,
+        durationSec: 6.77,
+        sourceText: AI_VIBE_CODING_CHAPTERS[5].voScript,
       },
     },
     'ai-research-tools': {
@@ -782,8 +836,175 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
         durationSec: 9.98,
         sourceText: AI_RESEARCH_TOOLS_CHAPTERS[3].voScript,
       },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-airesearch-v4-ch05.mp3',
+        base64Wav: '',
+        durationSec: 3.66,
+        sourceText: AI_RESEARCH_TOOLS_CHAPTERS[4].voScript,
+      },
     },
     'editor-vs-agent': {},
+    'free-tier-rp0': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-freetier-ch01.mp3',
+        base64Wav: '',
+        durationSec: 3.97,
+        sourceText: FREE_TIER_RP0_CHAPTERS[0].voScript,
+      },
+      ftGrid: {
+        chapterId: 'ftGrid',
+        audioUrl: '/assets/clip-freetier-ch02.mp3',
+        base64Wav: '',
+        durationSec: 4.81,
+        sourceText: FREE_TIER_RP0_CHAPTERS[1].voScript,
+      },
+      ftUi: {
+        chapterId: 'ftUi',
+        audioUrl: '/assets/clip-freetier-ch03.mp3?v=2',
+        base64Wav: '',
+        durationSec: 12.77,
+        sourceText: FREE_TIER_RP0_CHAPTERS[2].voScript,
+      },
+      ftHost: {
+        chapterId: 'ftHost',
+        audioUrl: '/assets/clip-freetier-ch04.mp3?v=2',
+        base64Wav: '',
+        durationSec: 13.49,
+        sourceText: FREE_TIER_RP0_CHAPTERS[3].voScript,
+      },
+      ftBackend: {
+        chapterId: 'ftBackend',
+        audioUrl: '/assets/clip-freetier-ch05.mp3?v=2',
+        base64Wav: '',
+        durationSec: 11.64,
+        sourceText: FREE_TIER_RP0_CHAPTERS[4].voScript,
+      },
+      ftAuth: {
+        chapterId: 'ftAuth',
+        audioUrl: '/assets/clip-freetier-ch06.mp3?v=2',
+        base64Wav: '',
+        durationSec: 11.42,
+        sourceText: FREE_TIER_RP0_CHAPTERS[5].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-freetier-ch07.mp3',
+        base64Wav: '',
+        durationSec: 5.59,
+        sourceText: FREE_TIER_RP0_CHAPTERS[6].voScript,
+      },
+    },
+    'git-rescue': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-git-ch01.mp3',
+        base64Wav: '',
+        durationSec: 8.04,
+        sourceText: GIT_RESCUE_CHAPTERS[0].voScript,
+      },
+      gitLocal: {
+        chapterId: 'gitLocal',
+        audioUrl: '/assets/clip-git-ch02.mp3',
+        base64Wav: '',
+        durationSec: 8.4,
+        sourceText: GIT_RESCUE_CHAPTERS[1].voScript,
+      },
+      gitPurpose: {
+        chapterId: 'gitPurpose',
+        audioUrl: '/assets/clip-git-ch03.mp3',
+        base64Wav: '',
+        durationSec: 9.79,
+        sourceText: GIT_RESCUE_CHAPTERS[2].voScript,
+      },
+      gitSim: {
+        chapterId: 'gitSim',
+        audioUrl: '/assets/clip-git-ch04.mp3',
+        base64Wav: '',
+        durationSec: 15.53,
+        sourceText: GIT_RESCUE_CHAPTERS[3].voScript,
+      },
+      gitCloud: {
+        chapterId: 'gitCloud',
+        audioUrl: '/assets/clip-git-ch05.mp3',
+        base64Wav: '',
+        durationSec: 10.37,
+        sourceText: GIT_RESCUE_CHAPTERS[4].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-git-ch06.mp3',
+        base64Wav: '',
+        durationSec: 6.6,
+        sourceText: GIT_RESCUE_CHAPTERS[5].voScript,
+      },
+    },
+    'ai-camp-s1': {
+      hook: {
+        chapterId: 'hook',
+        audioUrl: '/assets/clip-git6-ch01.mp3?v=3',
+        base64Wav: '',
+        durationSec: 5.93,
+        sourceText: AI_CAMP_S1_CHAPTERS[0].voScript,
+      },
+      g6Intro: {
+        chapterId: 'g6Intro',
+        audioUrl: '/assets/clip-git6-ch02.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.52,
+        sourceText: AI_CAMP_S1_CHAPTERS[1].voScript,
+      },
+      g6Init: {
+        chapterId: 'g6Init',
+        audioUrl: '/assets/clip-git6-ch03.mp3?v=2',
+        base64Wav: '',
+        durationSec: 4.99,
+        sourceText: AI_CAMP_S1_CHAPTERS[2].voScript,
+      },
+      g6Status: {
+        chapterId: 'g6Status',
+        audioUrl: '/assets/clip-git6-ch04.mp3?v=2',
+        base64Wav: '',
+        durationSec: 6.26,
+        sourceText: AI_CAMP_S1_CHAPTERS[3].voScript,
+      },
+      g6Add: {
+        chapterId: 'g6Add',
+        audioUrl: '/assets/clip-git6-ch05.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.76,
+        sourceText: AI_CAMP_S1_CHAPTERS[4].voScript,
+      },
+      g6Commit: {
+        chapterId: 'g6Commit',
+        audioUrl: '/assets/clip-git6-ch06.mp3?v=2',
+        base64Wav: '',
+        durationSec: 6.31,
+        sourceText: AI_CAMP_S1_CHAPTERS[5].voScript,
+      },
+      g6Push: {
+        chapterId: 'g6Push',
+        audioUrl: '/assets/clip-git6-ch07.mp3?v=2',
+        base64Wav: '',
+        durationSec: 4.7,
+        sourceText: AI_CAMP_S1_CHAPTERS[6].voScript,
+      },
+      g6Pull: {
+        chapterId: 'g6Pull',
+        audioUrl: '/assets/clip-git6-ch08.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.23,
+        sourceText: AI_CAMP_S1_CHAPTERS[7].voScript,
+      },
+      cta: {
+        chapterId: 'cta',
+        audioUrl: '/assets/clip-git6-ch09.mp3?v=2',
+        base64Wav: '',
+        durationSec: 5.95,
+        sourceText: AI_CAMP_S1_CHAPTERS[8].voScript,
+      },
+    },
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
     null
@@ -802,6 +1023,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'ai-vibe-coding': { url: string | null; label: string };
     'ai-research-tools': { url: string | null; label: string };
     'editor-vs-agent': { url: string | null; label: string };
+    'free-tier-rp0': { url: string | null; label: string };
+    'git-rescue': { url: string | null; label: string };
+    'ai-camp-s1': { url: string | null; label: string };
   }>({
     programming: {
       url: DEFAULT_USER_DUBBING_MP3,
@@ -829,15 +1053,27 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     },
     'ai-vibe-coding': {
       url: null,
-      label: '8/8 klip VO santai & tanpa terpotong (Puck · 80d)',
+      label: '6/6 klip VO cepat & padat (Puck · 43d · High Retention)',
     },
     'ai-research-tools': {
       url: null,
-      label: '5 babak padat (43d) · 4/5 klip VO siap · Babak 5 Save & Follow siap di-generate ulang',
+      label: '5/5 klip VO siap (Puck · 42d · Save & Follow)',
     },
     'editor-vs-agent': {
       url: null,
       label: 'Naskah 6 babak (40d) siap · Menunggu generate VO AI',
+    },
+    'free-tier-rp0': {
+      url: null,
+      label: '7/7 klip VO siap (Puck · Rp0 Stack)',
+    },
+    'git-rescue': {
+      url: null,
+      label: '6/6 klip VO siap (Puck · Git vs GitHub vs GitLab)',
+    },
+    'ai-camp-s1': {
+      url: null,
+      label: '9/9 klip VO siap (Puck · 6 Perintah Git Pemula)',
     },
   });
 
@@ -908,7 +1144,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'ai-rtf-prompt'
       | 'ai-vibe-coding'
       | 'ai-research-tools'
-      | 'editor-vs-agent',
+      | 'editor-vs-agent'
+      | 'free-tier-rp0'
+      | 'git-rescue'
+      | 'ai-camp-s1',
     override?: ExternalPresetPayload
   ) => {
     setProjectPreset('programming');
@@ -1019,6 +1258,39 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setBacksoundPreset('tech-spark');
       setBpm(120);
       setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'free-tier-rp0') {
+      setProgTopText('FREE TIER SAKTI · Rp 0');
+      setProgMainText('STOP BAYAR');
+      setProgAccentWord('JUTAAN!');
+      setProgTerminalCmd('Figma · Stitch · Vercel · Cloudflare · Supabase · GitHub');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'git-rescue') {
+      setProgTopText('GIT · GITHUB · GITLAB');
+      setProgMainText('KENAL GIT');
+      setProgAccentWord('DARI NOL');
+      setProgTerminalCmd('Git (Lokal) → GitHub / GitLab (Cloud)');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(120);
+      setBacksoundVolume((v) => (v < 0.2 ? 0.26 : v));
+    } else if (target === 'ai-camp-s1') {
+      setProgTopText('PANDUAN GIT PEMULA');
+      setProgMainText('6 PERINTAH GIT');
+      setProgAccentWord('PALING PENTING');
+      setProgTerminalCmd('init · status · add . · commit · push · pull');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('tech-spark');
+      setBpm(116);
+      setBacksoundVolume((v) => (v < 0.16 ? 0.22 : v));
     } else {
       setProgTopText('DASAR PEMROGRAMAN');
       setProgMainText('BINGUNG MULAI');
@@ -1164,7 +1436,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   ? AI_RESEARCH_TOOLS_CHAPTERS
                   : storyPreset === 'editor-vs-agent'
                     ? EDITOR_BATTLE_CHAPTERS
-                    : PROGRAMMING_CHAPTERS;
+                    : storyPreset === 'free-tier-rp0'
+                      ? FREE_TIER_RP0_CHAPTERS
+                      : storyPreset === 'git-rescue'
+                        ? GIT_RESCUE_CHAPTERS
+                        : storyPreset === 'ai-camp-s1'
+                          ? AI_CAMP_S1_CHAPTERS
+                          : PROGRAMMING_CHAPTERS;
 
   const hasGeneratedAiClips = Object.keys(generatedClips).length > 0;
   const useDynamicAiTiming = dubbingSourceMode === 'ai' && hasGeneratedAiClips;
@@ -1174,7 +1452,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     const isCompactSeries =
       storyPreset === 'ai-vibe-coding' ||
       storyPreset === 'ai-research-tools' ||
-      storyPreset === 'editor-vs-agent';
+      storyPreset === 'editor-vs-agent' ||
+      storyPreset === 'free-tier-rp0' ||
+      storyPreset === 'git-rescue' ||
+      storyPreset === 'ai-camp-s1';
     let cursor = 0;
     return baseChaptersList.map((ch, idx) => {
       const clip = generatedClips[ch.id];
@@ -1183,10 +1464,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       const pause = clip
         ? isCompactSeries
           ? idx === baseChaptersList.length - 1
-            ? 0.6
+            ? 0.55
             : storyPreset === 'ai-vibe-coding' ||
-                storyPreset === 'ai-research-tools'
-              ? 0.4
+                storyPreset === 'ai-research-tools' ||
+                storyPreset === 'free-tier-rp0' ||
+                storyPreset === 'git-rescue' ||
+                storyPreset === 'ai-camp-s1'
+              ? 0.35
               : 0.1
           : idx === baseChaptersList.length - 1
             ? 0.9
@@ -1232,7 +1516,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   ? TOTAL_AI_RESEARCH_TOOLS_DURATION_SEC
                   : storyPreset === 'editor-vs-agent'
                     ? TOTAL_EDITOR_BATTLE_DURATION_SEC
-                    : TOTAL_PROGRAMMING_DURATION_SEC;
+                    : storyPreset === 'free-tier-rp0'
+                      ? TOTAL_FREE_TIER_RP0_DURATION_SEC
+                      : storyPreset === 'git-rescue'
+                        ? TOTAL_GIT_RESCUE_DURATION_SEC
+                        : storyPreset === 'ai-camp-s1'
+                          ? TOTAL_AI_CAMP_S1_DURATION_SEC
+                          : TOTAL_PROGRAMMING_DURATION_SEC;
 
   const totalPresetDuration =
     useDynamicAiTiming && activeChaptersList.length > 0
@@ -1665,7 +1955,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'ai-rtf-prompt'
       | 'ai-vibe-coding'
       | 'ai-research-tools'
-      | 'editor-vs-agent' = storyPreset
+      | 'editor-vs-agent'
+      | 'free-tier-rp0'
+      | 'git-rescue'
+      | 'ai-camp-s1' = storyPreset
   ): Promise<boolean> => {
     const text = (scriptsByPreset[targetPreset]?.[chapterId] ?? '').trim();
     if (!text) return false;
@@ -1791,7 +2084,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     ? AI_RESEARCH_TOOLS_CHAPTERS
                     : targetPreset === 'editor-vs-agent'
                       ? EDITOR_BATTLE_CHAPTERS
-                      : PROGRAMMING_CHAPTERS;
+                      : targetPreset === 'free-tier-rp0'
+                        ? FREE_TIER_RP0_CHAPTERS
+                        : targetPreset === 'git-rescue'
+                          ? GIT_RESCUE_CHAPTERS
+                          : targetPreset === 'ai-camp-s1'
+                            ? AI_CAMP_S1_CHAPTERS
+                            : PROGRAMMING_CHAPTERS;
     setDubbingError(null);
     setBrowserSpeechEnabled(false);
     try {
@@ -1928,7 +2227,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     ? '3-ai-cari-jurnal'
                     : storyPreset === 'editor-vs-agent'
                       ? 'editor-jadul-vs-ai-agent'
-                      : 'dasar-pemrograman';
+                      : storyPreset === 'free-tier-rp0'
+                        ? 'free-tier-rp0'
+                        : storyPreset === 'git-rescue'
+                          ? 'git-vs-github-vs-gitlab'
+                          : storyPreset === 'ai-camp-s1'
+                            ? '6-perintah-git-pemula'
+                            : 'dasar-pemrograman';
     const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
     const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
     const url = URL.createObjectURL(wavBlob);
@@ -2382,7 +2687,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     ? 'animasi-3-ai-cari-jurnal'
                     : storyPreset === 'editor-vs-agent'
                       ? 'animasi-editor-jadul-vs-ai-agent'
-                      : 'animasi-dasar-pemrograman';
+                      : storyPreset === 'free-tier-rp0'
+                        ? 'animasi-free-tier-rp0'
+                        : storyPreset === 'git-rescue'
+                          ? 'animasi-git-vs-github-vs-gitlab'
+                          : storyPreset === 'ai-camp-s1'
+                            ? 'animasi-6-perintah-git'
+                            : 'animasi-dasar-pemrograman';
     const qualitySuffix =
       exportQuality === 'hd'
         ? '1080p-60fps'
@@ -2541,12 +2852,18 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                       : storyPreset === 'ai-rtf-prompt'
                         ? 'Animasi Video #6: Rumus Prompt R-T-F (43 Detik)'
                         : storyPreset === 'ai-vibe-coding'
-                          ? 'Animasi Video #7: Roadmap Vibe Coding dari Ide ke Website Live (80 Detik)'
+                          ? 'Animasi Video #7: Vibe Coding Cepat dari Nol ke Live (43 Detik · High Retention)'
                           : storyPreset === 'ai-research-tools'
-                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (43 Detik · Padat)'
+                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (42 Detik · Padat)'
                             : storyPreset === 'editor-vs-agent'
                               ? 'Animasi Video #9: Editor Jadul vs AI Agent (40 Detik · Loop)'
-                              : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
+                              : storyPreset === 'free-tier-rp0'
+                                ? 'Animasi Video #10: Bikin Aplikasi Rp0 Pakai Free Tier Sakti (40 Detik)'
+                                : storyPreset === 'git-rescue'
+                                  ? 'Animasi Video #11: Git vs GitHub vs GitLab untuk Pemula (62 Detik · 6/6 VO Siap)'
+                                  : storyPreset === 'ai-camp-s1'
+                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · 9/9 VO Siap)'
+                                    : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
               : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
           </h1>
         </div>
@@ -2654,6 +2971,39 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
           </button>
           <button
             type="button"
+            onClick={() => applyStoryPreset('free-tier-rp0')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'free-tier-rp0'
+                ? 'bg-emerald-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            10. Free Tier Rp0
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('git-rescue')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'git-rescue'
+                ? 'bg-rose-400 text-slate-950 font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            11. Git vs GitHub vs GitLab
+          </button>
+          <button
+            type="button"
+            onClick={() => applyStoryPreset('ai-camp-s1')}
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              projectPreset === 'programming' && storyPreset === 'ai-camp-s1'
+                ? 'bg-red-500 text-white font-bold'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            12. 6 Perintah Git
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setProjectPreset('loka');
               setCurrentFrame(0);
@@ -2711,7 +3061,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 storyPreset === 'ai-rtf-prompt' ||
                 storyPreset === 'ai-vibe-coding' ||
                 storyPreset === 'ai-research-tools' ||
-                storyPreset === 'editor-vs-agent'
+                storyPreset === 'editor-vs-agent' ||
+                storyPreset === 'free-tier-rp0' ||
+                storyPreset === 'git-rescue' ||
+                storyPreset === 'ai-camp-s1'
                   ? ch.label
                   : `${ch.index}. ${ch.label}`}
               </button>
@@ -3084,12 +3437,18 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             : storyPreset === 'ai-rtf-prompt'
                               ? 'Versi padat 6 babak dengan hook STOP penahan scroll (R Role, T Task, F Format, Bonus Kritik Diri, Komen PROMPT). 6 klip VO AI siap pakai dengan gaya Puck terkunci.'
                               : storyPreset === 'ai-vibe-coding'
-                                ? 'Alur 8 babak (80 detik · Dark Blueprint · Storytelling Santai · 8/8 VO tanpa terpotong): Hook Vibe Coding, Konsep & PRD.md (Claude & ChatGPT), Desain UI (Figma & Google Stitch), AI Editor (Antigravity & Cursor), Database Supabase, Cek Bug & GitHub, Deploy Vercel, hingga Penutup Emas "SELAMAT!".'
+                                ? 'Alur cepat 6 babak (43 detik · High Retention · 6/6 VO siap): Hook "Nggak Bisa Ngoding?" (glitch → wireframe LIVE), Ide → PRD.md → Figma/Google Stitch, AI Editor (Antigravity/Cursor), Pipeline Supabase → 0 Errors → GitHub, Klik Deploy Vercel, hingga Penutup Emas "SELAMAT!" + Save & Follow.'
                                 : storyPreset === 'ai-research-tools'
-                                  ? 'Alur padat 5 babak (43 detik · mudah ditonton ulang): Hook Hati-Hati Cari Jurnal, Perplexity, Elicit (tabel 3 kolom), Consensus (YES 82%), lalu Ringkasan 3 Tools + Save & Follow.'
+                                  ? 'Alur padat 5 babak (42 detik · 5/5 VO siap): Hook Hati-Hati Cari Jurnal, Perplexity, Elicit (tabel 3 kolom), Consensus (YES 82%), lalu Ringkasan 3 Tools + Save & Follow.'
                                   : storyPreset === 'editor-vs-agent'
                                     ? 'Alur 6 babak (40 detik · seamless loop): Hook Split Petir (JADUL vs AI AGENT), Kubu Jadul Tools (VS Code, Sublime Text, Vim · 100% GRATIS & RINGAN), Plus-Minus Jadul (Logika Tajam → Lama), AI Agent Tools (Cursor, Windsurf, Kiro, Antigravity · FREEMIUM), Plus-Minus Agent (4 file panah → Glitch RAWAN BUG), Punchline OVERPOWER + Flash Loop.'
-                                    : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
+                                    : storyPreset === 'free-tier-rp0'
+                                      ? 'Alur 7 babak (40 detik · Glassmorphism Dark UI): Hook shake-in Rp 2.000.000 dicoret merah jadi Rp 0, Zoom-out grid 4 slot Stack Gratis 2026, Kartu 1 Figma/Stitch (rotasi 3D + trim path UI), Kartu 2 Vercel/Cloudflare (kilat deploy), Kartu 3 Supabase Postgres (silinder 3D + garis data), Kartu 4 Auth & Storage (gembok & awan mengunci alur), ditutup stempel TOTAL: Rp 0/BULAN + bookmark berkedip.'
+                                      : storyPreset === 'git-rescue'
+                                        ? 'Alur 6 babak (62 detik · 6/6 VO siap · Dark-Mode UI Motion): Hook 3 file berantakan disapu jadi 1 folder rapi, Git di laptop (3 save point), Fungsi & Tujuan Git, Simulasi Tanpa Git vs Pakai Git (salah timpa vs balik aman), perbandingan GitHub vs GitLab, ditutup diagram pohon penuh + Save buat pemula!'
+                                        : storyPreset === 'ai-camp-s1'
+                                          ? 'Alur 9 babak (46 detik · 9/9 VO siap · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
+                                          : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
                   </p>
                 </div>
                 {activeProgChapter && (
@@ -3101,7 +3460,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     storyPreset === 'ai-rtf-prompt' ||
                     storyPreset === 'ai-vibe-coding' ||
                     storyPreset === 'ai-research-tools' ||
-                    storyPreset === 'editor-vs-agent'
+                    storyPreset === 'editor-vs-agent' ||
+                    storyPreset === 'free-tier-rp0' ||
+                    storyPreset === 'git-rescue' ||
+                    storyPreset === 'ai-camp-s1'
                       ? `Aktif: ${activeProgChapter.label} (${activeProgChapter.timeRange})`
                       : `Aktif: Babak ${activeProgChapter.index} (${activeProgChapter.timeRange})`}
                   </span>
@@ -3376,7 +3738,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             storyPreset !== 'ai-rtf-prompt' &&
                             storyPreset !== 'ai-vibe-coding' &&
                             storyPreset !== 'ai-research-tools' &&
-                            storyPreset !== 'editor-vs-agent' && (
+                            storyPreset !== 'editor-vs-agent' &&
+                            storyPreset !== 'free-tier-rp0' &&
+                            storyPreset !== 'git-rescue' &&
+                            storyPreset !== 'ai-camp-s1' && (
                               <span className="font-mono text-amber-400 mr-1.5">
                                 {ch.index}.
                               </span>
