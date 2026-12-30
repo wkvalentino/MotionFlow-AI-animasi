@@ -494,10 +494,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   const [bpm, setBpm] = useState(110);
   const [backsoundPreset, setBacksoundPreset] =
     useState<BacksoundPreset>('lofi');
-  const [backsoundVolume, setBacksoundVolume] = useState(0.24);
+  const [backsoundVolume, setBacksoundVolume] = useState(0.36);
   const [plotTwistAudioUrl, setPlotTwistAudioUrl] = useState<string | null>(null);
   const [plotTwistAudioLabel, setPlotTwistAudioLabel] = useState<string>('');
-  const [plotTwistAudioVolume, setPlotTwistAudioVolume] = useState(0.42);
+  const [plotTwistAudioVolume, setPlotTwistAudioVolume] = useState(0.72);
   const [plotTwistStartSec, setPlotTwistStartSec] = useState(27.0);
   const [plotTwistOffsetSec, setPlotTwistOffsetSec] = useState(30);
   const [plotTwistDurationSec, setPlotTwistDurationSec] = useState(180);
@@ -1389,7 +1389,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setShowSubtitles(false);
       setBacksoundPreset('lofi');
       setBpm(110);
-      setBacksoundVolume((v) => (v < 0.18 ? 0.24 : v));
+      setBacksoundVolume((v) => (v < 0.36 ? 0.36 : v));
     } else {
       setProgTopText('DASAR PEMROGRAMAN');
       setProgMainText('BINGUNG MULAI');
@@ -3789,7 +3789,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     <input
                       type="range"
                       min={10}
-                      max={90}
+                      max={100}
                       value={Math.round(plotTwistAudioVolume * 100)}
                       onChange={(e) =>
                         setPlotTwistAudioVolume(Number(e.target.value) / 100)

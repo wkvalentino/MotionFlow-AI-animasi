@@ -1756,7 +1756,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
   backsoundUrl,
   backsoundVolume = 0.16,
   plotTwistAudioUrl,
-  plotTwistAudioVolume = 0.36,
+  plotTwistAudioVolume = 0.72,
   plotTwistStartSec = 27.0,
   plotTwistOffsetSec = 30,
   enableSfx = true,
@@ -2429,8 +2429,8 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
               });
               const hasVoice =
                 hasMasterAudio || Boolean(dubbingClips && dubbingClips.length > 0);
-              const duck = hasVoice ? 0.56 : 1.0;
-              return Math.min(0.85, base * ep13FadeIn * cutAntiClick * duck);
+              const duck = hasVoice ? 0.68 : 1.0;
+              return Math.min(0.95, base * ep13FadeIn * cutAntiClick * duck);
             }
 
             const fadeIn = interpolate(sec, [0, 0.45], [0, 1], {
@@ -2491,18 +2491,18 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
               src={resolveMediaSrc(plotTwistAudioUrl)}
               startFrom={trimStartFrame}
               volume={(localFrame) => {
-                const base = Math.max(0, Math.min(0.95, plotTwistAudioVolume));
+                const base = Math.max(0, Math.min(1.0, plotTwistAudioVolume));
                 const absSec = effectiveStart + localFrame / fps;
                 const fadeInRaw = interpolate(localFrame / fps, [0, 1.2], [0, 1], {
                   extrapolateLeft: 'clamp',
                   extrapolateRight: 'clamp',
                 });
                 const fadeIn = fadeInRaw * fadeInRaw * (3 - 2 * fadeInRaw);
-                // Pelan di bawah VO, lalu naik perlahan saat tahan & fade to black
+                // Terdengar hangat & jelas di bawah VO, lalu naik penuh saat tahan & fade to black
                 const swell = interpolate(
                   absSec,
                   [Math.max(effectiveStart, totalVideoSec - 3.6), totalVideoSec - 1.1],
-                  [0.26, 1.0],
+                  [0.52, 1.0],
                   {
                     extrapolateLeft: 'clamp',
                     extrapolateRight: 'clamp',
@@ -2517,7 +2517,7 @@ export const ProgrammingBasicsComposition: React.FC<ProgrammingBasicsProps> = ({
                     extrapolateRight: 'clamp',
                   }
                 );
-                return Math.min(0.95, base * fadeIn * swell * endTaper);
+                return Math.min(1.0, base * fadeIn * swell * endTaper);
               }}
             />
           </Sequence>
