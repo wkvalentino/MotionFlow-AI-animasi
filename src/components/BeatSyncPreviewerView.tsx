@@ -1380,7 +1380,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setBpm(116);
       setBacksoundVolume((v) => (v < 0.16 ? 0.22 : v));
     } else if (target === 'git-commit-ep13') {
-      setProgTopText('EPS 14 · GIT COMMIT');
+      setProgTopText('EPS 13 · GIT COMMIT');
       setProgMainText('3 KESALAHAN UMUM');
       setProgAccentWord('SAAT COMMIT');
       setProgTerminalCmd('git commit -m "ikhlas"');
@@ -2355,7 +2355,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           : storyPreset === 'ai-camp-s1'
                             ? '6-perintah-git-pemula'
                             : storyPreset === 'git-commit-ep13'
-                              ? 'ep14-3-kesalahan-commit'
+                              ? 'ep13-3-kesalahan-commit'
                               : 'dasar-pemrograman';
     const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
     const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
@@ -2817,7 +2817,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           : storyPreset === 'ai-camp-s1'
                             ? 'animasi-6-perintah-git'
                             : storyPreset === 'git-commit-ep13'
-                              ? 'ep14-3-kesalahan-commit'
+                              ? 'ep13-3-kesalahan-commit'
                               : 'animasi-dasar-pemrograman';
     const qualitySuffix =
       exportQuality === 'hd'
@@ -2993,7 +2993,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                   : storyPreset === 'ai-camp-s1'
                                     ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · 9/9 VO Siap)'
                                     : storyPreset === 'git-commit-ep13'
-                                      ? 'Eps 14: 3 Kesalahan Umum Saat Commit · Plot Twist Galau (57 Detik · 6/6 VO Ekspresif)'
+                                      ? 'Eps 13: 3 Kesalahan Umum Saat Commit · Plot Twist Galau (57 Detik · 6/6 VO Ekspresif)'
                                       : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
               : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
           </h1>
@@ -3142,7 +3142,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 : 'text-slate-300 hover:text-white'
             }`}
           >
-            14. 3 Kesalahan Commit
+            13. 3 Kesalahan Commit
           </button>
           <button
             type="button"
@@ -3571,14 +3571,14 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
             </div>
           )}
 
-          {/* Panel Utama Episode 14: Unggah Audio Eksternal & Ekspresi Karakter */}
+          {/* Panel Utama Episode 13: Unggah Audio Eksternal & Ekspresi Karakter */}
           {projectPreset === 'programming' && storyPreset === 'git-commit-ep13' && (
             <div className="bg-[#101B2E] border border-sky-400/35 rounded-xl p-6 space-y-5 shadow-lg shadow-sky-950/30">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base font-bold text-slate-50 flex items-center gap-2">
                     <Music className="w-4 h-4 text-sky-400" />
-                    Unggah Audio Eksternal (Episode 14)
+                    Unggah Audio Eksternal (Episode 13)
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Masukkan lagu eksternal untuk plot twist &ldquo;Korban Janji&rdquo; (27.0–57.0d · default mulai detik 30 lagu) serta opsional backsound kustom (0–27.0d).
