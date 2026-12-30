@@ -1637,8 +1637,149 @@ export const Ep13SceneForgetStatus: React.FC<{ beatPulse: number }> = ({
   );
 };
 
+type TypingCue = {
+  start: number;
+  end: number;
+  holdUntil: number;
+  text: string;
+};
+
+const TWIST_TYPING_CUES: TypingCue[] = [
+  {
+    start: 0.8,
+    end: 2.75,
+    holdUntil: 3.05,
+    text: 'Sama kayak hubunganmu yang kemarin, kan?',
+  },
+  {
+    start: 3.08,
+    end: 6.75,
+    holdUntil: 7.25,
+    text: 'Sudah kasih pesan commit yang jelas,',
+  },
+  {
+    start: 7.3,
+    end: 9.0,
+    holdUntil: 9.3,
+    text: 'sudah commit tiap hari,',
+  },
+  {
+    start: 9.35,
+    end: 10.95,
+    holdUntil: 11.2,
+    text: 'bahkan sudah siap commit selamanya…',
+  },
+  {
+    start: 11.25,
+    end: 13.85,
+    holdUntil: 14.65,
+    text: 'tapi ternyata dia malah pindah ke branch orang lain.',
+  },
+];
+
+const OUTRO_TYPING_CUES: TypingCue[] = [
+  {
+    start: 0.05,
+    end: 2.55,
+    holdUntil: 3.25,
+    text: 'Kalau di Git… kamu masih bisa revert.',
+  },
+  {
+    start: 3.38,
+    end: 6.1,
+    holdUntil: 6.95,
+    text: 'Kalau di hati… nggak ada tombol kembali.',
+  },
+  {
+    start: 7.05,
+    end: 9.25,
+    holdUntil: 9.75,
+    text: 'Paling mentok ya cuma bisa…',
+  },
+  {
+    start: 9.85,
+    end: 12.45,
+    holdUntil: 14.8,
+    text: 'git commit… ikhlas.',
+  },
+];
+
+const TypingSubtitle: React.FC<{
+  cues: TypingCue[];
+  localSec: number;
+  fontSize?: number;
+}> = ({ cues, localSec, fontSize = 31 }) => {
+  const active = cues.find((c) => localSec >= c.start && localSec <= c.holdUntil);
+  if (!active) return null;
+
+  const progress = interpolate(localSec, [active.start, active.end], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const fadeIn = interpolate(localSec, [active.start, active.start + 0.18], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const fadeOut = interpolate(
+    localSec,
+    [active.holdUntil - 0.25, active.holdUntil],
+    [1, 0],
+    {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    }
+  );
+  const shownChars = Math.max(1, Math.round(active.text.length * progress));
+  const typed = active.text.slice(0, shownChars);
+  const cursorOn = Math.floor(localSec * 3.1) % 2 === 0;
+
+  return (
+    <div
+      style={{
+        opacity: Math.min(fadeIn, fadeOut),
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        maxWidth: 880,
+        padding: '16px 28px',
+        borderRadius: 18,
+        backgroundColor: 'rgba(6, 12, 26, 0.7)',
+        border: '1px solid rgba(147, 197, 253, 0.24)',
+        boxShadow: '0 14px 40px rgba(0, 0, 0, 0.5)',
+        backdropFilter: 'blur(8px)',
+        textAlign: 'center',
+      }}
+    >
+      <span
+        style={{
+          ...MONO,
+          fontSize,
+          fontWeight: 500,
+          lineHeight: 1.4,
+          letterSpacing: '0.01em',
+          color: '#F1F5F9',
+        }}
+      >
+        {typed}
+        <span
+          style={{
+            display: 'inline-block',
+            width: 3,
+            height: fontSize * 0.95,
+            marginLeft: 6,
+            verticalAlign: 'middle',
+            backgroundColor: '#93C5FD',
+            opacity: cursorOn ? 0.95 : 0.12,
+            borderRadius: 2,
+          }}
+        />
+      </span>
+    </div>
+  );
+};
+
 /* -------------------------------------------------------------------------- */
-/* SCENE 5 (28-38s): PLOT TWIST GALAU — BRANCH TERPISAH                       */
+/* SCENE 5 (27-41.8s): PLOT TWIST GALAU — BRANCH TERPISAH                     */
 /* -------------------------------------------------------------------------- */
 export const Ep13ScenePlotTwist: React.FC = () => {
   const frame = useCurrentFrame();
@@ -1853,31 +1994,36 @@ export const Ep13ScenePlotTwist: React.FC = () => {
         dia
       </div>
 
-      {/* Quiet thin white line text positioned cleanly above the mascot */}
+      {/* Quiet title + synced typing subtitle cleanly above the mascot */}
       <div
         style={{
           position: 'absolute',
-          left: 90,
-          right: 120,
-          bottom: 430,
+          left: 72,
+          right: 72,
+          bottom: 392,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 22,
           textAlign: 'center',
-          opacity: textIn,
-          transform: `translateY(${(1 - textIn) * 16}px)`,
         }}
       >
         <div
           style={{
             ...DISPLAY,
-            fontSize: 44,
+            fontSize: 40,
             fontWeight: 300,
             letterSpacing: '0.01em',
-            color: 'rgba(241, 245, 249, 0.92)',
-            lineHeight: 1.35,
+            color: 'rgba(241, 245, 249, 0.88)',
+            lineHeight: 1.3,
             textShadow: '0 4px 28px rgba(0, 0, 0, 0.75)',
+            opacity: textIn,
+            transform: `translateY(${(1 - textIn) * 14}px)`,
           }}
         >
           Sudah commit… tapi tetap pergi.
         </div>
+        <TypingSubtitle cues={TWIST_TYPING_CUES} localSec={localSec} fontSize={30} />
       </div>
       </AbsoluteFill>
 
@@ -1899,9 +2045,11 @@ export const Ep13ScenePlotTwist: React.FC = () => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* SCENE 6 (41.8-57.0s): PENUTUP GALAU & FADE OUT                             */
+/* SCENE 6 (41.8-65.0s): PENUTUP GALAU & FADE OUT PANJANG                     */
 /* -------------------------------------------------------------------------- */
-export const Ep13SceneOutroIkhlas: React.FC = () => {
+export const Ep13SceneOutroIkhlas: React.FC<{ ctaHandle?: string }> = ({
+  ctaHandle = '@waveno.ai',
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const localSec = frame / fps;
@@ -1937,104 +2085,336 @@ export const Ep13SceneOutroIkhlas: React.FC = () => {
   });
   const entryVeil = entryRaw * entryRaw * (3 - 2 * entryRaw);
 
-  // Hold briefly after "ikhlas", then fade slowly to black (12.9 -> 15.0s)
-  const fadeToBlack = interpolate(localSec, [12.9, 15.0], [0, 1], {
+  // Terminal & caption gracefully lift out at 15.0 -> 16.3s to make way for mascot + Save/Follow finale
+  const terminalOutRaw = interpolate(localSec, [15.0, 16.3], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const terminalOut = terminalOutRaw * terminalOutRaw * (3 - 2 * terminalOutRaw);
+
+  // Warm atmospheric outro spotlight & Save/Follow CTA entrance
+  const outroHalo = interpolate(localSec, [15.2, 17.2], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const headlineSpring = spring({
+    frame: Math.max(0, frame - Math.round(16.0 * fps)),
+    fps,
+    config: { damping: 16, stiffness: 150, mass: 0.85 },
+  });
+  const saveSpring = spring({
+    frame: Math.max(0, frame - Math.round(16.45 * fps)),
+    fps,
+    config: { damping: 14, stiffness: 170, mass: 0.78 },
+  });
+  const followSpring = spring({
+    frame: Math.max(0, frame - Math.round(16.85 * fps)),
+    fps,
+    config: { damping: 14, stiffness: 170, mass: 0.78 },
+  });
+  const handleIn = interpolate(localSec, [17.1, 17.9], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
+  // Micro-animation: bookmark gently activates at ~17.7s, subtle pulse breathes afterward
+  const bookmarkFill = interpolate(localSec, [17.6, 18.2], [0, 1], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
+  const ctaPulse = localSec > 17.5 ? 0.5 + 0.5 * Math.sin((localSec - 17.5) * 2.8) : 0;
+
+  // Ambient floating particles keep the canvas alive through the chorus tail
+  const particles = Array.from({ length: 18 }, (_, i) => {
+    const px = 90 + ((i * 211) % 900);
+    const py = 200 + ((i * 293) % 1500) - localSec * (10 + (i % 4) * 3.5);
+    const wrappedY = ((py % 1520) + 1520) % 1520 + 180;
+    const o = 0.08 + (i % 3) * 0.06;
+    return { x: px, y: wrappedY, r: 2 + (i % 3) * 1.2, o };
+  });
+
+  // Keep the animated character + Save/Follow finale brightly visible until the last frame
   return (
     <AbsoluteFill>
       <BranchDotGridBackdrop
-        dimFactor={1}
-        fadeToBlack={fadeToBlack}
+        dimFactor={interpolate(outroHalo, [0, 1], [1, 0.45], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        })}
+        fadeToBlack={0}
         accentColor="#3B82F6"
-        accentOpacity={0.09}
+        accentOpacity={0.14 + outroHalo * 0.1}
       />
 
-      <AbsoluteFill
+      {/* Ambient drifting particles & soft spotlight halo behind centered mascot */}
+      <div
         style={{
-          ...SAFE_PADDING,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 44,
+          position: 'absolute',
+          inset: 0,
+          pointerEvents: 'none',
+          opacity: 0.35 + outroHalo * 0.65,
         }}
       >
-        {/* Minimal glass terminal row with weak blinking commit dot */}
         <div
           style={{
+            position: 'absolute',
+            left: '50%',
+            top: 720,
+            width: 760,
+            height: 760,
+            transform: `translate(-50%, -50%) scale(${0.88 + ctaPulse * 0.08})`,
+            borderRadius: 999,
+            background:
+              'radial-gradient(circle, rgba(96, 165, 250, 0.24) 0%, rgba(56, 189, 248, 0.08) 42%, rgba(4, 8, 20, 0) 72%)',
+          }}
+        />
+        <svg
+          width="1080"
+          height="1920"
+          viewBox="0 0 1080 1920"
+          style={{ position: 'absolute', inset: 0 }}
+        >
+          {particles.map((p, i) => (
+            <circle
+              key={i}
+              cx={p.x}
+              cy={p.y}
+              r={p.r}
+              fill={i % 3 === 0 ? '#FDE68A' : '#93C5FD'}
+              opacity={p.o * (0.5 + outroHalo * 0.5)}
+            />
+          ))}
+        </svg>
+      </div>
+
+      {/* Phase 1: Minimal glass terminal row + quiet caption (0 -> 16.3s) */}
+      {terminalOut > 0.005 && (
+        <AbsoluteFill
+          style={{
+            ...SAFE_PADDING,
             display: 'flex',
+            flexDirection: 'column',
             alignItems: 'center',
-            gap: 24,
-            padding: '32px 38px',
-            borderRadius: 24,
-            backgroundColor: 'rgba(10, 16, 30, 0.65)',
-            border: '1px solid rgba(148, 163, 184, 0.16)',
-            boxShadow: '0 24px 70px rgba(0, 0, 0, 0.55)',
-            maxWidth: 840,
-            width: '100%',
+            justifyContent: 'center',
+            gap: 44,
+            opacity: terminalOut,
+            transform: `translateY(${(1 - terminalOut) * -28}px)`,
           }}
         >
-          {/* Lonely weak blinking commit dot */}
           <div
             style={{
-              width: 18,
-              height: 18,
-              borderRadius: 999,
-              backgroundColor: `rgba(147, 197, 253, ${weakBlink})`,
-              boxShadow: `0 0 18px rgba(96, 165, 250, ${weakBlink * 0.85})`,
-              flexShrink: 0,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 24,
+              padding: '32px 38px',
+              borderRadius: 24,
+              backgroundColor: 'rgba(10, 16, 30, 0.65)',
+              border: '1px solid rgba(148, 163, 184, 0.16)',
+              boxShadow: '0 24px 70px rgba(0, 0, 0, 0.55)',
+              maxWidth: 840,
+              width: '100%',
             }}
-          />
+          >
+            <div
+              style={{
+                width: 18,
+                height: 18,
+                borderRadius: 999,
+                backgroundColor: `rgba(147, 197, 253, ${weakBlink})`,
+                boxShadow: `0 0 18px rgba(96, 165, 250, ${weakBlink * 0.85})`,
+                flexShrink: 0,
+              }}
+            />
 
-          {/* Typing terminal line */}
+            <div
+              style={{
+                ...MONO,
+                fontSize: 34,
+                fontWeight: 500,
+                color: 'rgba(241, 245, 249, 0.92)',
+                letterSpacing: '0.01em',
+                whiteSpace: 'nowrap',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <span style={{ color: 'rgba(96, 165, 250, 0.6)', marginRight: 16 }}>
+                $
+              </span>
+              <span>{typedText}</span>
+              <span
+                style={{
+                  display: 'inline-block',
+                  width: 16,
+                  height: 36,
+                  backgroundColor: 'rgba(226, 232, 240, 0.82)',
+                  marginLeft: 6,
+                  opacity: cursorVisible ? 0.9 : 0.08,
+                  borderRadius: 2,
+                }}
+              />
+            </div>
+          </div>
+
+          <div style={{ minHeight: 82, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <TypingSubtitle cues={OUTRO_TYPING_CUES} localSec={localSec} fontSize={29} />
+          </div>
+        </AbsoluteFill>
+      )}
+
+      {/* Phase 2: Character spotlight finale with animated Save & Follow cards (16.0 -> 23.2s) */}
+      {localSec >= 15.8 && (
+        <div
+          style={{
+            position: 'absolute',
+            left: 84,
+            right: 84,
+            top: 1185,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 28,
+            pointerEvents: 'none',
+          }}
+        >
+          <div
+            style={{
+              ...DISPLAY,
+              fontSize: 38,
+              fontWeight: 600,
+              letterSpacing: '-0.01em',
+              color: '#F1F5F9',
+              textAlign: 'center',
+              opacity: headlineSpring,
+              transform: `translateY(${(1 - headlineSpring) * 18}px)`,
+              textShadow: '0 6px 28px rgba(0, 0, 0, 0.65)',
+            }}
+          >
+            Kalau relate… jangan lupa
+          </div>
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 26,
+              width: '100%',
+            }}
+          >
+            {/* Animated Save card */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 16,
+                padding: '24px 40px',
+                borderRadius: 24,
+                background:
+                  bookmarkFill > 0.2
+                    ? `rgba(250, 204, 21, ${0.14 + bookmarkFill * 0.1})`
+                    : 'rgba(15, 23, 42, 0.78)',
+                border: `2px solid ${
+                  bookmarkFill > 0.2
+                    ? `rgba(250, 204, 21, ${0.45 + ctaPulse * 0.35})`
+                    : 'rgba(148, 163, 184, 0.26)'
+                }`,
+                boxShadow:
+                  bookmarkFill > 0.2
+                    ? `0 16px 46px rgba(250, 204, 21, ${0.16 + ctaPulse * 0.12})`
+                    : '0 16px 40px rgba(0, 0, 0, 0.45)',
+                opacity: saveSpring,
+                transform: `translateY(${(1 - saveSpring) * 24}px) scale(${
+                  0.92 + saveSpring * 0.08 + ctaPulse * 0.025
+                })`,
+              }}
+            >
+              <svg
+                width="34"
+                height="34"
+                viewBox="0 0 24 24"
+                fill={bookmarkFill > 0.5 ? '#FACC15' : 'none'}
+                stroke={bookmarkFill > 0.2 ? '#FACC15' : '#E2E8F0'}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+              </svg>
+              <span
+                style={{
+                  ...DISPLAY,
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color: bookmarkFill > 0.2 ? '#FEF08A' : '#F8FAFC',
+                  letterSpacing: '0.01em',
+                }}
+              >
+                Save
+              </span>
+            </div>
+
+            {/* Animated Follow card */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 16,
+                padding: '24px 40px',
+                borderRadius: 24,
+                background: 'rgba(56, 189, 248, 0.16)',
+                border: `2px solid rgba(56, 189, 248, ${0.48 + ctaPulse * 0.35})`,
+                boxShadow: `0 16px 46px rgba(56, 189, 248, ${0.18 + ctaPulse * 0.14})`,
+                opacity: followSpring,
+                transform: `translateY(${(1 - followSpring) * 24}px) scale(${
+                  0.92 + followSpring * 0.08 + (1 - ctaPulse) * 0.025
+                })`,
+              }}
+            >
+              <svg
+                width="34"
+                height="34"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#7DD3FC"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+              </svg>
+              <span
+                style={{
+                  ...DISPLAY,
+                  fontSize: 32,
+                  fontWeight: 700,
+                  color: '#E0F2FE',
+                  letterSpacing: '0.01em',
+                }}
+              >
+                Follow
+              </span>
+            </div>
+          </div>
+
           <div
             style={{
               ...MONO,
-              fontSize: 34,
+              fontSize: 26,
               fontWeight: 500,
-              color: 'rgba(241, 245, 249, 0.92)',
-              letterSpacing: '0.01em',
-              whiteSpace: 'nowrap',
-              display: 'flex',
-              alignItems: 'center',
+              color: 'rgba(186, 230, 253, 0.78)',
+              letterSpacing: '0.04em',
+              opacity: handleIn,
+              marginTop: 6,
             }}
           >
-            <span style={{ color: 'rgba(96, 165, 250, 0.6)', marginRight: 16 }}>
-              $
-            </span>
-            <span>{typedText}</span>
-            <span
-              style={{
-                display: 'inline-block',
-                width: 16,
-                height: 36,
-                backgroundColor: 'rgba(226, 232, 240, 0.82)',
-                marginLeft: 6,
-                opacity: cursorVisible ? 0.9 : 0.08,
-                borderRadius: 2,
-              }}
-            />
+            {ctaHandle}
           </div>
         </div>
-
-        {/* Soft quiet caption */}
-        <div
-          style={{
-            ...DISPLAY,
-            fontSize: 28,
-            fontWeight: 300,
-            color: 'rgba(203, 213, 225, 0.72)',
-            opacity: hintIn,
-            letterSpacing: '0.02em',
-            textAlign: 'center',
-          }}
-        >
-          di Git masih bisa revert. di hati… nggak ada tombol kembali.
-        </div>
-      </AbsoluteFill>
+      )}
 
       {entryVeil > 0.001 && (
         <div

@@ -280,18 +280,6 @@ export const LokaComposition: React.FC<LokaCompositionProps> = ({
         />
       </div>
 
-      {/* Garis Halus Progress Timeline di Bawah */}
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          height: 8,
-          width: `${Math.min(100, (frame / Math.max(1, durationInFrames - 1)) * 100)}%`,
-          backgroundColor: '#38BDF8',
-          zIndex: 40,
-        }}
-      />
     </AbsoluteFill>
   );
 };

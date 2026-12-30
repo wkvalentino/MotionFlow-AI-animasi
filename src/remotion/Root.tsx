@@ -3,6 +3,7 @@ import { Composition } from 'remotion';
 import { LokaComposition, LokaCompositionProps } from './LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_MAHASISWA_CHAPTERS,
   AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
@@ -21,6 +22,7 @@ import {
   ProgrammingBasicsComposition,
   ProgrammingBasicsProps,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_MAHASISWA_DURATION_SEC,
   TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
@@ -102,6 +104,7 @@ export const RemotionRoot: React.FC = () => {
           const isGitRescue = typed.storyPreset === 'git-rescue';
           const isAiCampS1 = typed.storyPreset === 'ai-camp-s1';
           const isGitCommitEp13 = typed.storyPreset === 'git-commit-ep13';
+          const isAiCampMahasiswa = typed.storyPreset === 'ai-camp-mahasiswa';
           const baseChapters = isAiCamp
             ? AI_CAMP_DBS_CHAPTERS
             : isDicoding
@@ -126,7 +129,9 @@ export const RemotionRoot: React.FC = () => {
                                 ? AI_CAMP_S1_CHAPTERS
                                 : isGitCommitEp13
                                   ? GIT_COMMIT_EP13_CHAPTERS
-                                  : PROGRAMMING_CHAPTERS;
+                                  : isAiCampMahasiswa
+                                    ? AI_CAMP_MAHASISWA_CHAPTERS
+                                    : PROGRAMMING_CHAPTERS;
 
           const resolvedChapters =
             typed.chapterTimings && typed.chapterTimings.length > 0
@@ -163,7 +168,9 @@ export const RemotionRoot: React.FC = () => {
                                     ? TOTAL_AI_CAMP_S1_DURATION_SEC
                                     : isGitCommitEp13
                                       ? TOTAL_GIT_COMMIT_EP13_DURATION_SEC
-                                      : TOTAL_PROGRAMMING_DURATION_SEC;
+                                      : isAiCampMahasiswa
+                                        ? TOTAL_AI_CAMP_MAHASISWA_DURATION_SEC
+                                        : TOTAL_PROGRAMMING_DURATION_SEC;
 
           if (!typed.chapterMode || typed.chapterMode === 'all') {
             return {

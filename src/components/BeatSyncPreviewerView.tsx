@@ -27,6 +27,7 @@ import {
 } from '../remotion/LokaComposition';
 import {
   AI_CAMP_DBS_CHAPTERS,
+  AI_CAMP_MAHASISWA_CHAPTERS,
   AI_CAMP_S1_CHAPTERS,
   AI_DICODING_CHAPTERS,
   AI_HALLUCINATION_CHAPTERS,
@@ -54,6 +55,7 @@ import {
   ProgrammingBasicsProps,
   ProgrammingChapterMode,
   TOTAL_AI_CAMP_DBS_DURATION_SEC,
+  TOTAL_AI_CAMP_MAHASISWA_DURATION_SEC,
   TOTAL_AI_CAMP_S1_DURATION_SEC,
   TOTAL_AI_DICODING_DURATION_SEC,
   TOTAL_AI_HALLUCINATION_DURATION_SEC,
@@ -106,7 +108,8 @@ export interface ExternalPresetPayload {
     | 'free-tier-rp0'
     | 'git-rescue'
     | 'ai-camp-s1'
-    | 'git-commit-ep13';
+    | 'git-commit-ep13'
+    | 'ai-camp-mahasiswa';
   top: string;
   main: string;
   accent: string;
@@ -161,6 +164,45 @@ const VOICE_STYLE_PRESETS: { label: string; style: string }[] = [
 const LOCKED_VO_VOICE: DubbingVoice = 'Puck';
 const LOCKED_VO_STYLE = VOICE_STYLE_PRESETS[0].style;
 const VO_STYLE_LOCK_STORAGE_KEY = 'loka-vo-style-lock-v1';
+const EPISODE_LOCKS_STORAGE_KEY = 'motionforge-locked-episodes-v1';
+
+type StoryPresetId =
+  | 'programming'
+  | 'ai-dicoding'
+  | 'ai-camp-dbs'
+  | 'ai-hallucination'
+  | 'ai-study-modes'
+  | 'ai-rtf-prompt'
+  | 'ai-vibe-coding'
+  | 'ai-research-tools'
+  | 'editor-vs-agent'
+  | 'free-tier-rp0'
+  | 'git-rescue'
+  | 'ai-camp-s1'
+  | 'git-commit-ep13'
+  | 'ai-camp-mahasiswa';
+
+type EpisodeNavItem =
+  | { id: StoryPresetId; kind: 'programming'; num: string; label: string }
+  | { id: 'loka'; kind: 'loka'; num: string; label: string };
+
+const EPISODE_NAV_ITEMS: EpisodeNavItem[] = [
+  { id: 'programming', kind: 'programming', num: '01', label: 'Dasar Ngoding' },
+  { id: 'ai-dicoding', kind: 'programming', num: '02', label: 'Waveno Prompt' },
+  { id: 'ai-camp-dbs', kind: 'programming', num: '03', label: 'AI Camp × DBS' },
+  { id: 'ai-hallucination', kind: 'programming', num: '04', label: 'Halusinasi AI' },
+  { id: 'ai-study-modes', kind: 'programming', num: '05', label: '4 Mode Belajar' },
+  { id: 'ai-rtf-prompt', kind: 'programming', num: '06', label: 'Rumus R-T-F' },
+  { id: 'ai-vibe-coding', kind: 'programming', num: '07', label: 'Vibe Coding' },
+  { id: 'ai-research-tools', kind: 'programming', num: '08', label: '3 AI Jurnal' },
+  { id: 'editor-vs-agent', kind: 'programming', num: '09', label: 'Jadul vs Agent' },
+  { id: 'free-tier-rp0', kind: 'programming', num: '10', label: 'Free Tier Rp0' },
+  { id: 'git-rescue', kind: 'programming', num: '11', label: 'Git vs GitHub' },
+  { id: 'ai-camp-s1', kind: 'programming', num: '12', label: '6 Perintah Git' },
+  { id: 'git-commit-ep13', kind: 'programming', num: '13', label: '3 Salah Commit' },
+  { id: 'ai-camp-mahasiswa', kind: 'programming', num: '14', label: 'AI Camp Mhs' },
+  { id: 'loka', kind: 'loka', num: 'LV', label: 'Loka.Vista' },
+];
 
 const LOKA_SCENE_TABS: { id: PreviewSceneMode; label: string }[] = [
   { id: 'all', label: 'Semua Babak' },
@@ -205,6 +247,7 @@ type ScriptsByPresetMap = {
   'git-rescue': Record<string, string>;
   'ai-camp-s1': Record<string, string>;
   'git-commit-ep13': Record<string, string>;
+  'ai-camp-mahasiswa': Record<string, string>;
 };
 
 const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
@@ -240,6 +283,9 @@ const buildDefaultScriptsByPreset = (): ScriptsByPresetMap => ({
   ),
   'git-commit-ep13': Object.fromEntries(
     GIT_COMMIT_EP13_CHAPTERS.map((ch) => [ch.id, ch.voScript])
+  ),
+  'ai-camp-mahasiswa': Object.fromEntries(
+    AI_CAMP_MAHASISWA_CHAPTERS.map((ch) => [ch.id, ch.voScript])
   ),
 });
 
@@ -345,6 +391,8 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
         !parsed['git-rescue']?.gitPurpose ||
         !parsed['git-rescue']?.gitSim ||
         !parsed['git-rescue']?.gitCloud ||
+        !parsed['git-rescue']?.hook?.includes('Jujur deh') ||
+        !parsed['git-rescue']?.cta?.includes('Selamat') ||
         parsed['git-rescue']?.gitStatus !== undefined
           ? defaults['git-rescue']
           : { ...defaults['git-rescue'], ...(parsed['git-rescue'] || {}) },
@@ -352,6 +400,8 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
         !parsed['ai-camp-s1']?.g6Intro ||
         !parsed['ai-camp-s1']?.g6Commit ||
         !parsed['ai-camp-s1']?.g6Status?.includes('Selanjutnya') ||
+        !parsed['ai-camp-s1']?.hook?.includes('Pernah nggak') ||
+        !parsed['ai-camp-s1']?.cta?.includes('Selamat') ||
         parsed['ai-camp-s1']?.s1Paths !== undefined
           ? defaults['ai-camp-s1']
           : { ...defaults['ai-camp-s1'], ...(parsed['ai-camp-s1'] || {}) },
@@ -361,6 +411,11 @@ const loadInitialScriptsByPreset = (): ScriptsByPresetMap => {
         !parsed['git-commit-ep13']?.outroIkhlas
           ? defaults['git-commit-ep13']
           : { ...defaults['git-commit-ep13'], ...(parsed['git-commit-ep13'] || {}) },
+      'ai-camp-mahasiswa':
+        !parsed['ai-camp-mahasiswa']?.mhsHook ||
+        !parsed['ai-camp-mahasiswa']?.mhsCta
+          ? defaults['ai-camp-mahasiswa']
+          : { ...defaults['ai-camp-mahasiswa'], ...(parsed['ai-camp-mahasiswa'] || {}) },
     };
   } catch {
     return defaults;
@@ -491,16 +546,16 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   const [currentFrame, setCurrentFrame] = useState(0);
 
   // State Tempo, Backsound & Audio bersama
-  const [bpm, setBpm] = useState(110);
+  const [bpm, setBpm] = useState(120);
   const [backsoundPreset, setBacksoundPreset] =
-    useState<BacksoundPreset>('lofi');
-  const [backsoundVolume, setBacksoundVolume] = useState(0.36);
+    useState<BacksoundPreset>('ai-camp-groove');
+  const [backsoundVolume, setBacksoundVolume] = useState(0.24);
   const [plotTwistAudioUrl, setPlotTwistAudioUrl] = useState<string | null>(null);
   const [plotTwistAudioLabel, setPlotTwistAudioLabel] = useState<string>('');
-  const [plotTwistAudioVolume, setPlotTwistAudioVolume] = useState(0.72);
+  const [plotTwistAudioVolume, setPlotTwistAudioVolume] = useState(0.92);
   const [plotTwistStartSec, setPlotTwistStartSec] = useState(27.0);
-  const [plotTwistOffsetSec, setPlotTwistOffsetSec] = useState(30);
-  const [plotTwistDurationSec, setPlotTwistDurationSec] = useState(180);
+  const [plotTwistOffsetSec, setPlotTwistOffsetSec] = useState(157);
+  const [plotTwistDurationSec, setPlotTwistDurationSec] = useState(241);
   const [isSavingPlotTwist, setIsSavingPlotTwist] = useState(false);
   const plotTwistInputRef = useRef<HTMLInputElement | null>(null);
   const plotTwistPreviewAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -547,7 +602,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     | 'git-rescue'
     | 'ai-camp-s1'
     | 'git-commit-ep13'
-  >('git-commit-ep13');
+    | 'ai-camp-mahasiswa'
+  >('ai-camp-mahasiswa');
   const [scriptsByPreset, setScriptsByPreset] = useState<ScriptsByPresetMap>(
     loadInitialScriptsByPreset
   );
@@ -569,6 +625,86 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       // Abaikan jika penyimpanan lokal penuh
     }
   }, [isVoiceStyleLocked]);
+
+  // Sistem Kunci Episode (persistensi localStorage + server .uploads/episode-locks.json)
+  const [lockedEpisodeIds, setLockedEpisodeIds] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = window.localStorage.getItem(EPISODE_LOCKS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => typeof id === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  const [episodeNavFilter, setEpisodeNavFilter] = useState<'all' | 'locked'>('all');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/episode-locks')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { lockedIds?: unknown } | null) => {
+        if (cancelled || !data || !Array.isArray(data.lockedIds)) return;
+        const clean = data.lockedIds.filter(
+          (id): id is string => typeof id === 'string'
+        );
+        setLockedEpisodeIds(clean);
+        try {
+          window.localStorage.setItem(
+            EPISODE_LOCKS_STORAGE_KEY,
+            JSON.stringify(clean)
+          );
+        } catch {
+          // Abaikan
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const activeEpisodeKey = projectPreset === 'loka' ? 'loka' : storyPreset;
+  const isActiveEpisodeLocked = lockedEpisodeIds.includes(activeEpisodeKey);
+
+  const toggleEpisodeLock = (episodeId: string = activeEpisodeKey) => {
+    const item = EPISODE_NAV_ITEMS.find((ep) => ep.id === episodeId);
+    const label = item ? `${item.num}. ${item.label}` : episodeId;
+    setLockedEpisodeIds((prev) => {
+      const exists = prev.includes(episodeId);
+      const next = exists
+        ? prev.filter((id) => id !== episodeId)
+        : [...prev, episodeId];
+      try {
+        window.localStorage.setItem(
+          EPISODE_LOCKS_STORAGE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {
+        // Abaikan
+      }
+      void fetch('/api/episode-locks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lockedIds: next }),
+      }).catch(() => {});
+      if (exists) {
+        toast.info(
+          'Kunci Episode Dibuka',
+          `${label} sekarang bisa diedit lagi jika diperlukan.`
+        );
+      } else {
+        toast.success(
+          'Episode Dikunci',
+          `${label} terlindungi — teks, suara VO, dan audio eksternal tidak bisa berubah secara tidak sengaja.`
+        );
+      }
+      return next;
+    });
+  };
 
   const handleToggleVoiceStyleLock = () => {
     setIsVoiceStyleLocked((prev) => {
@@ -594,6 +730,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'git-rescue': Record<string, GeneratedClipState>;
     'ai-camp-s1': Record<string, GeneratedClipState>;
     'git-commit-ep13': Record<string, GeneratedClipState>;
+    'ai-camp-mahasiswa': Record<string, GeneratedClipState>;
   }>({
     programming: {},
     'ai-dicoding': {},
@@ -937,9 +1074,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'git-rescue': {
       hook: {
         chapterId: 'hook',
-        audioUrl: '/assets/clip-git-ch01.mp3',
+        audioUrl: '/assets/clip-git-ch01.mp3?v=2',
         base64Wav: '',
-        durationSec: 8.04,
+        durationSec: 9.05,
         sourceText: GIT_RESCUE_CHAPTERS[0].voScript,
       },
       gitLocal: {
@@ -972,74 +1109,74 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       },
       cta: {
         chapterId: 'cta',
-        audioUrl: '/assets/clip-git-ch06.mp3',
+        audioUrl: '/assets/clip-git-ch06.mp3?v=2',
         base64Wav: '',
-        durationSec: 6.6,
+        durationSec: 10.9,
         sourceText: GIT_RESCUE_CHAPTERS[5].voScript,
       },
     },
     'ai-camp-s1': {
       hook: {
         chapterId: 'hook',
-        audioUrl: '/assets/clip-git6-ch01.mp3?v=3',
+        audioUrl: '/assets/clip-git6-ch01.mp3?v=5',
         base64Wav: '',
-        durationSec: 5.93,
+        durationSec: 7.3,
         sourceText: AI_CAMP_S1_CHAPTERS[0].voScript,
       },
       g6Intro: {
         chapterId: 'g6Intro',
-        audioUrl: '/assets/clip-git6-ch02.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch02.mp3?v=3',
         base64Wav: '',
-        durationSec: 5.52,
+        durationSec: 5.16,
         sourceText: AI_CAMP_S1_CHAPTERS[1].voScript,
       },
       g6Init: {
         chapterId: 'g6Init',
-        audioUrl: '/assets/clip-git6-ch03.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch03.mp3?v=3',
         base64Wav: '',
-        durationSec: 4.99,
+        durationSec: 4.06,
         sourceText: AI_CAMP_S1_CHAPTERS[2].voScript,
       },
       g6Status: {
         chapterId: 'g6Status',
-        audioUrl: '/assets/clip-git6-ch04.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch04.mp3?v=3',
         base64Wav: '',
-        durationSec: 6.26,
+        durationSec: 5.38,
         sourceText: AI_CAMP_S1_CHAPTERS[3].voScript,
       },
       g6Add: {
         chapterId: 'g6Add',
-        audioUrl: '/assets/clip-git6-ch05.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch05.mp3?v=3',
         base64Wav: '',
-        durationSec: 5.76,
+        durationSec: 4.92,
         sourceText: AI_CAMP_S1_CHAPTERS[4].voScript,
       },
       g6Commit: {
         chapterId: 'g6Commit',
-        audioUrl: '/assets/clip-git6-ch06.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch06.mp3?v=3',
         base64Wav: '',
-        durationSec: 6.31,
+        durationSec: 5.69,
         sourceText: AI_CAMP_S1_CHAPTERS[5].voScript,
       },
       g6Push: {
         chapterId: 'g6Push',
-        audioUrl: '/assets/clip-git6-ch07.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch07.mp3?v=3',
         base64Wav: '',
-        durationSec: 4.7,
+        durationSec: 4.51,
         sourceText: AI_CAMP_S1_CHAPTERS[6].voScript,
       },
       g6Pull: {
         chapterId: 'g6Pull',
-        audioUrl: '/assets/clip-git6-ch08.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch08.mp3?v=3',
         base64Wav: '',
-        durationSec: 5.23,
+        durationSec: 4.7,
         sourceText: AI_CAMP_S1_CHAPTERS[7].voScript,
       },
       cta: {
         chapterId: 'cta',
-        audioUrl: '/assets/clip-git6-ch09.mp3?v=2',
+        audioUrl: '/assets/clip-git6-ch09.mp3?v=4',
         base64Wav: '',
-        durationSec: 5.95,
+        durationSec: 6.29,
         sourceText: AI_CAMP_S1_CHAPTERS[8].voScript,
       },
     },
@@ -1087,6 +1224,43 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
         sourceText: GIT_COMMIT_EP13_CHAPTERS[5].voScript,
       },
     },
+    'ai-camp-mahasiswa': {
+      mhsHook: {
+        chapterId: 'mhsHook',
+        audioUrl: '/assets/clip-mhs-ch01.mp3',
+        base64Wav: '',
+        durationSec: 7.54,
+        sourceText: AI_CAMP_MAHASISWA_CHAPTERS[0].voScript,
+      },
+      mhsTrack: {
+        chapterId: 'mhsTrack',
+        audioUrl: '/assets/clip-mhs-ch02.mp3',
+        base64Wav: '',
+        durationSec: 7.85,
+        sourceText: AI_CAMP_MAHASISWA_CHAPTERS[1].voScript,
+      },
+      mhsBenefit: {
+        chapterId: 'mhsBenefit',
+        audioUrl: '/assets/clip-mhs-ch03.mp3',
+        base64Wav: '',
+        durationSec: 8.98,
+        sourceText: AI_CAMP_MAHASISWA_CHAPTERS[2].voScript,
+      },
+      mhsDeadline: {
+        chapterId: 'mhsDeadline',
+        audioUrl: '/assets/clip-mhs-ch04.mp3',
+        base64Wav: '',
+        durationSec: 11.71,
+        sourceText: AI_CAMP_MAHASISWA_CHAPTERS[3].voScript,
+      },
+      mhsCta: {
+        chapterId: 'mhsCta',
+        audioUrl: '/assets/clip-mhs-ch05.mp3',
+        base64Wav: '',
+        durationSec: 7.97,
+        sourceText: AI_CAMP_MAHASISWA_CHAPTERS[4].voScript,
+      },
+    },
   });
   const [generatingProgress, setGeneratingProgress] = useState<string | null>(
     null
@@ -1109,6 +1283,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     'git-rescue': { url: string | null; label: string };
     'ai-camp-s1': { url: string | null; label: string };
     'git-commit-ep13': { url: string | null; label: string };
+    'ai-camp-mahasiswa': { url: string | null; label: string };
   }>({
     programming: {
       url: DEFAULT_USER_DUBBING_MP3,
@@ -1160,7 +1335,11 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
     },
     'git-commit-ep13': {
       url: null,
-      label: '6/6 klip VO ekspresif siap (Puck · 57d · Sinkron)',
+      label: '6/6 klip VO ekspresif siap (Puck · 65d · Sinkron)',
+    },
+    'ai-camp-mahasiswa': {
+      url: null,
+      label: '5/5 klip VO siap (Puck · 47d · Fokus Mahasiswa)',
     },
   });
 
@@ -1235,7 +1414,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'free-tier-rp0'
       | 'git-rescue'
       | 'ai-camp-s1'
-      | 'git-commit-ep13',
+      | 'git-commit-ep13'
+      | 'ai-camp-mahasiswa',
     override?: ExternalPresetPayload
   ) => {
     setProjectPreset('programming');
@@ -1390,6 +1570,17 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       setBacksoundPreset('lofi');
       setBpm(110);
       setBacksoundVolume((v) => (v < 0.36 ? 0.36 : v));
+    } else if (target === 'ai-camp-mahasiswa') {
+      setProgTopText('AI CAMP · MAHASISWA');
+      setProgMainText('BEASISWA AI');
+      setProgAccentWord('100% GRATIS');
+      setProgTerminalCmd('31 Jan 2027 · s/d 20 SKS');
+      setProgCtaHandle(outroTemplate.handle || '@waveno.ai');
+      setShowBeatHud(false);
+      setShowSubtitles(false);
+      setBacksoundPreset('ai-camp-groove');
+      setBpm(120);
+      setBacksoundVolume(0.24);
     } else {
       setProgTopText('DASAR PEMROGRAMAN');
       setProgMainText('BINGUNG MULAI');
@@ -1543,14 +1734,20 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? AI_CAMP_S1_CHAPTERS
                           : storyPreset === 'git-commit-ep13'
                             ? GIT_COMMIT_EP13_CHAPTERS
-                            : PROGRAMMING_CHAPTERS;
+                            : storyPreset === 'ai-camp-mahasiswa'
+                              ? AI_CAMP_MAHASISWA_CHAPTERS
+                              : PROGRAMMING_CHAPTERS;
 
   const hasGeneratedAiClips = Object.keys(generatedClips).length > 0;
   const useDynamicAiTiming = dubbingSourceMode === 'ai' && hasGeneratedAiClips;
 
   const activeChaptersList = useMemo(() => {
-    // Ep 13 mengunci timeline eksak (0-6, 6-12.5, 12.5-19.5, 19.5-27, 27-41.8, 41.8-57) agar hard cut 27d & jeda 0.8d presisi
-    if (!useDynamicAiTiming || storyPreset === 'git-commit-ep13') {
+    // Ep 13 & AI Camp Mahasiswa mengunci timeline eksak agar sinkronisasi visual & VO presisi
+    if (
+      !useDynamicAiTiming ||
+      storyPreset === 'git-commit-ep13' ||
+      storyPreset === 'ai-camp-mahasiswa'
+    ) {
       return baseChaptersList;
     }
     const isCompactSeries =
@@ -1628,7 +1825,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           ? TOTAL_AI_CAMP_S1_DURATION_SEC
                           : storyPreset === 'git-commit-ep13'
                             ? TOTAL_GIT_COMMIT_EP13_DURATION_SEC
-                            : TOTAL_PROGRAMMING_DURATION_SEC;
+                            : storyPreset === 'ai-camp-mahasiswa'
+                              ? TOTAL_AI_CAMP_MAHASISWA_DURATION_SEC
+                              : TOTAL_PROGRAMMING_DURATION_SEC;
 
   const totalPresetDuration =
     useDynamicAiTiming && activeChaptersList.length > 0
@@ -2073,8 +2272,16 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
       | 'free-tier-rp0'
       | 'git-rescue'
       | 'ai-camp-s1'
-      | 'git-commit-ep13' = storyPreset
+      | 'git-commit-ep13'
+      | 'ai-camp-mahasiswa' = storyPreset
   ): Promise<boolean> => {
+    if (lockedEpisodeIds.includes(targetPreset)) {
+      toast.info(
+        'Episode Terkunci',
+        'Buka kunci episode terlebih dahulu untuk membuat ulang suara VO.'
+      );
+      return false;
+    }
     const text = (scriptsByPreset[targetPreset]?.[chapterId] ?? '').trim();
     if (!text) return false;
 
@@ -2186,6 +2393,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
   const handleGenerateAllDubbing = async () => {
     const targetPreset = storyPreset;
+    if (lockedEpisodeIds.includes(targetPreset)) {
+      toast.info(
+        'Episode Terkunci',
+        'Buka kunci episode terlebih dahulu untuk membuat ulang suara VO.'
+      );
+      return;
+    }
     const chaptersToBuild =
       targetPreset === 'ai-camp-dbs'
         ? AI_CAMP_DBS_CHAPTERS
@@ -2211,7 +2425,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             ? AI_CAMP_S1_CHAPTERS
                             : targetPreset === 'git-commit-ep13'
                               ? GIT_COMMIT_EP13_CHAPTERS
-                              : PROGRAMMING_CHAPTERS;
+                              : targetPreset === 'ai-camp-mahasiswa'
+                                ? AI_CAMP_MAHASISWA_CHAPTERS
+                                : PROGRAMMING_CHAPTERS;
     setDubbingError(null);
     setBrowserSpeechEnabled(false);
     try {
@@ -2243,6 +2459,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
   const handleSyncEditedDubbing = async () => {
     const targetPreset = storyPreset;
+    if (lockedEpisodeIds.includes(targetPreset)) {
+      toast.info(
+        'Episode Terkunci',
+        'Buka kunci episode terlebih dahulu untuk memperbarui suara VO.'
+      );
+      return;
+    }
     const chaptersToBuild =
       editedChaptersInfo.needsAiSync.length > 0
         ? editedChaptersInfo.needsAiSync
@@ -2278,6 +2501,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
   const handleGenerateOne = async (chId: ProgrammingChapterMode, label: string) => {
     const targetPreset = storyPreset;
+    if (lockedEpisodeIds.includes(targetPreset)) {
+      toast.info(
+        'Episode Terkunci',
+        'Buka kunci episode terlebih dahulu untuk membuat ulang suara babak ini.'
+      );
+      return;
+    }
     setDubbingError(null);
     setBrowserSpeechEnabled(false);
     setGeneratingProgress(`Membuat ulang suara ${label}...`);
@@ -2299,6 +2529,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
   };
 
   const handleResetDefaultScripts = () => {
+    if (lockedEpisodeIds.includes(storyPreset)) {
+      toast.info(
+        'Episode Terkunci',
+        'Buka kunci episode terlebih dahulu untuk mereset transkrip.'
+      );
+      return;
+    }
     const defaults = buildDefaultScriptsByPreset()[storyPreset];
     setScriptsByPreset((prev) => ({
       ...prev,
@@ -2356,7 +2593,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             ? '6-perintah-git-pemula'
                             : storyPreset === 'git-commit-ep13'
                               ? 'ep13-3-kesalahan-commit'
-                              : 'dasar-pemrograman';
+                              : storyPreset === 'ai-camp-mahasiswa'
+                                ? 'ai-camp-mahasiswa'
+                                : 'dasar-pemrograman';
     const fileName = `dubbing-${prefix}-${dubbingVoice.toLowerCase()}.wav`;
     const wavBlob = buildMergedTimelineWav(timelineClips, totalPresetDuration);
     const url = URL.createObjectURL(wavBlob);
@@ -2818,7 +3057,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             ? 'animasi-6-perintah-git'
                             : storyPreset === 'git-commit-ep13'
                               ? 'ep13-3-kesalahan-commit'
-                              : 'animasi-dasar-pemrograman';
+                              : storyPreset === 'ai-camp-mahasiswa'
+                                ? 'animasi-ai-camp-mahasiswa'
+                                : 'animasi-dasar-pemrograman';
     const qualitySuffix =
       exportQuality === 'hd'
         ? '1080p-60fps'
@@ -2962,204 +3203,196 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Header & Pemilih Proyek Animasi */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <p className="text-xs font-medium text-sky-400 tracking-wide mb-2">
-            Engine Remotion 9:16 Langsung · 1080 × 1920 @ 60 FPS
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-50 text-balance">
-            {projectPreset === 'programming'
-              ? storyPreset === 'ai-camp-dbs'
-                ? 'Animasi Video #3: AI Camp × DBS Foundation (AI Engineer & Data Science)'
-                : storyPreset === 'ai-dicoding'
-                  ? 'Animasi Video #2: Waveno.ai — Rumus Prompt 4 Pilar (58 Detik)'
-                  : storyPreset === 'ai-hallucination'
-                    ? 'Animasi Video #4: Waveno.ai — Fenomena Halusinasi AI (77 Detik)'
-                    : storyPreset === 'ai-study-modes'
-                      ? 'Animasi Video #5: 4 Mode Belajar AI 3× Lebih Cepat (80 Detik)'
-                      : storyPreset === 'ai-rtf-prompt'
-                        ? 'Animasi Video #6: Rumus Prompt R-T-F (43 Detik)'
-                        : storyPreset === 'ai-vibe-coding'
-                          ? 'Animasi Video #7: Vibe Coding Cepat dari Nol ke Live (43 Detik · High Retention)'
-                          : storyPreset === 'ai-research-tools'
-                            ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (42 Detik · Padat)'
-                            : storyPreset === 'editor-vs-agent'
-                              ? 'Animasi Video #9: Editor Jadul vs AI Agent (40 Detik · Loop)'
-                              : storyPreset === 'free-tier-rp0'
-                                ? 'Animasi Video #10: Bikin Aplikasi Rp0 Pakai Free Tier Sakti (40 Detik)'
-                                : storyPreset === 'git-rescue'
-                                  ? 'Animasi Video #11: Git vs GitHub vs GitLab untuk Pemula (62 Detik · 6/6 VO Siap)'
-                                  : storyPreset === 'ai-camp-s1'
-                                    ? 'Animasi Video #12: 6 Perintah Git Paling Penting (46 Detik · 9/9 VO Siap)'
-                                    : storyPreset === 'git-commit-ep13'
-                                      ? 'Eps 13: 3 Kesalahan Umum Saat Commit · Plot Twist Galau (57 Detik · 6/6 VO Ekspresif)'
-                                      : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
-              : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
-          </h1>
+      {/* Header & Navbar Episode Animasi */}
+      <div className="space-y-4 pb-5 border-b border-white/10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-sky-400 tracking-wide mb-1.5">
+              Engine Remotion 9:16 Langsung · 1080 × 1920 @ 60 FPS
+            </p>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-50 text-balance">
+              {projectPreset === 'programming'
+                ? storyPreset === 'ai-camp-dbs'
+                  ? 'Animasi Video #3: AI Camp × DBS Foundation (AI Engineer & Data Science)'
+                  : storyPreset === 'ai-dicoding'
+                    ? 'Animasi Video #2: Waveno.ai — Rumus Prompt 4 Pilar (58 Detik)'
+                    : storyPreset === 'ai-hallucination'
+                      ? 'Animasi Video #4: Waveno.ai — Fenomena Halusinasi AI (77 Detik)'
+                      : storyPreset === 'ai-study-modes'
+                        ? 'Animasi Video #5: 4 Mode Belajar AI 3× Lebih Cepat (80 Detik)'
+                        : storyPreset === 'ai-rtf-prompt'
+                          ? 'Animasi Video #6: Rumus Prompt R-T-F (43 Detik)'
+                          : storyPreset === 'ai-vibe-coding'
+                            ? 'Animasi Video #7: Vibe Coding Cepat dari Nol ke Live (43 Detik · High Retention)'
+                            : storyPreset === 'ai-research-tools'
+                              ? 'Animasi Video #8: 3 AI Tools Cari Jurnal Asli (42 Detik · Padat)'
+                              : storyPreset === 'editor-vs-agent'
+                                ? 'Animasi Video #9: Editor Jadul vs AI Agent (40 Detik · Loop)'
+                                : storyPreset === 'free-tier-rp0'
+                                  ? 'Animasi Video #10: Bikin Aplikasi Rp0 Pakai Free Tier Sakti (40 Detik)'
+                                  : storyPreset === 'git-rescue'
+                                    ? 'Animasi Video #11: Git vs GitHub vs GitLab untuk Pemula (66 Detik · 6/6 VO Siap)'
+                                    : storyPreset === 'ai-camp-s1'
+                                      ? 'Animasi Video #12: 6 Perintah Git Paling Penting (48 Detik · 9/9 VO Siap)'
+                                      : storyPreset === 'git-commit-ep13'
+                                        ? 'Eps 13: 3 Kesalahan Umum Saat Commit · Plot Twist Galau (65 Detik · 6/6 VO Ekspresif)'
+                                        : storyPreset === 'ai-camp-mahasiswa'
+                                          ? 'Video #14: AI Camp × DBS Khusus Mahasiswa (47 Detik · 5/5 VO Siap)'
+                                          : 'Animasi Video #1: Dasar Pemrograman (8 Babak · VO Asli Natural 81d)'
+                : 'Previewer Beat-Sync & Template Referensi Loka.Vista'}
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => toggleEpisodeLock(activeEpisodeKey)}
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              isActiveEpisodeLocked
+                ? 'bg-amber-400/15 border-amber-400/60 text-amber-200 hover:bg-amber-400/25 shadow-[0_0_20px_rgba(251,191,36,0.16)]'
+                : 'bg-[#101B2E] border-white/15 text-slate-200 hover:border-amber-400/50 hover:text-amber-200'
+            }`}
+          >
+            {isActiveEpisodeLocked ? (
+              <>
+                <Lock className="w-3.5 h-3.5 text-amber-300" />
+                Terkunci · Buka Kunci
+              </>
+            ) : (
+              <>
+                <Unlock className="w-3.5 h-3.5 text-slate-400" />
+                Kunci Episode Ini
+              </>
+            )}
+          </button>
         </div>
 
-        {/* Pemilih Proyek */}
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-[#101B2E] border border-white/10 rounded-xl shrink-0">
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('programming')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'programming'
-                ? 'bg-amber-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            1. Dasar Pemrograman
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-dicoding')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-dicoding'
-                ? 'bg-emerald-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            2. Waveno Prompt
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-camp-dbs')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-camp-dbs'
-                ? 'bg-sky-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            3. AI Camp × DBS
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-hallucination')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-hallucination'
-                ? 'bg-rose-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            4. Halusinasi AI
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-study-modes')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-study-modes'
-                ? 'bg-violet-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            5. 4 Mode AI Belajar
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-rtf-prompt')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-rtf-prompt'
-                ? 'bg-amber-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            6. Rumus R-T-F
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-vibe-coding')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-vibe-coding'
-                ? 'bg-cyan-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            7. Vibe Coding
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-research-tools')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-research-tools'
-                ? 'bg-emerald-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            8. 3 AI Cari Jurnal
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('editor-vs-agent')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'editor-vs-agent'
-                ? 'bg-amber-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            9. Jadul vs AI Agent
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('free-tier-rp0')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'free-tier-rp0'
-                ? 'bg-emerald-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            10. Free Tier Rp0
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('git-rescue')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'git-rescue'
-                ? 'bg-rose-400 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            11. Git vs GitHub vs GitLab
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('ai-camp-s1')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'ai-camp-s1'
-                ? 'bg-red-500 text-white font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            12. 6 Perintah Git
-          </button>
-          <button
-            type="button"
-            onClick={() => applyStoryPreset('git-commit-ep13')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'programming' && storyPreset === 'git-commit-ep13'
-                ? 'bg-[#F05032] text-white font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            13. 3 Kesalahan Commit
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setProjectPreset('loka');
-              setCurrentFrame(0);
-              playerRef.current?.seekTo(0);
-            }}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              projectPreset === 'loka'
-                ? 'bg-sky-500 text-slate-950 font-bold'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            Loka.Vista
-          </button>
+        {/* Navbar Episode Adaptif (Grid ke bawah — semua episode langsung terlihat di semua layar) */}
+        <div className="bg-[#0B1424] border border-white/10 rounded-2xl p-2.5 sm:p-3 space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">
+              Daftar Episode
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setEpisodeNavFilter('all')}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  episodeNavFilter === 'all'
+                    ? 'bg-white/12 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                Semua ({EPISODE_NAV_ITEMS.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setEpisodeNavFilter('locked')}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                  episodeNavFilter === 'locked'
+                    ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40'
+                    : 'text-slate-400 hover:text-amber-200'
+                }`}
+              >
+                <Lock className="w-3 h-3" />
+                Terkunci ({lockedEpisodeIds.length})
+              </button>
+            </div>
+          </div>
+
+          {(() => {
+            const items =
+              episodeNavFilter === 'locked'
+                ? EPISODE_NAV_ITEMS.filter((ep) => lockedEpisodeIds.includes(ep.id))
+                : EPISODE_NAV_ITEMS;
+            if (items.length === 0) {
+              return (
+                <div className="px-3 py-4 text-center text-xs text-slate-400">
+                  Belum ada episode terkunci. Klik <strong className="text-slate-200">&ldquo;Kunci Episode Ini&rdquo;</strong> di kanan atas untuk mengunci episode yang sudah selesai.
+                </div>
+              );
+            }
+            return (
+              <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1.5 sm:gap-2">
+                {items.map((ep) => {
+                  const isActive =
+                    ep.kind === 'loka'
+                      ? projectPreset === 'loka'
+                      : projectPreset === 'programming' && storyPreset === ep.id;
+                  const isLocked = lockedEpisodeIds.includes(ep.id);
+                  return (
+                    <button
+                      key={ep.id}
+                      type="button"
+                      onClick={() => {
+                        if (ep.kind === 'loka') {
+                          setProjectPreset('loka');
+                          setCurrentFrame(0);
+                          playerRef.current?.seekTo(0);
+                        } else {
+                          applyStoryPreset(ep.id);
+                        }
+                      }}
+                      title={
+                        isLocked
+                          ? `${ep.num}. ${ep.label} (Terkunci)`
+                          : `${ep.num}. ${ep.label}`
+                      }
+                      className={`w-full min-w-0 inline-flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition-all cursor-pointer text-left ${
+                        isActive
+                          ? isLocked
+                            ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold shadow-[0_0_16px_rgba(251,191,36,0.28)]'
+                            : 'bg-sky-400 text-slate-950 border-sky-300 font-bold shadow-[0_0_16px_rgba(56,189,248,0.25)]'
+                          : isLocked
+                            ? 'bg-amber-400/10 text-amber-100 border-amber-400/35 hover:bg-amber-400/18 font-medium'
+                            : 'bg-[#101B2E] text-slate-300 border-white/10 hover:text-white hover:border-white/25 font-medium'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 min-w-0 flex-1">
+                        <span
+                          className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
+                            isActive
+                              ? 'bg-slate-950/20 text-slate-950'
+                              : isLocked
+                                ? 'bg-amber-400/20 text-amber-200'
+                                : 'bg-white/10 text-slate-300'
+                          }`}
+                        >
+                          {ep.num}
+                        </span>
+                        <span className="truncate">{ep.label}</span>
+                      </span>
+                      {isLocked && (
+                        <Lock
+                          className={`w-3 h-3 shrink-0 ${
+                            isActive ? 'text-slate-950' : 'text-amber-300'
+                          }`}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </div>
+
+        {isActiveEpisodeLocked && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-amber-400/10 border border-amber-400/35 text-xs text-amber-100">
+            <span className="inline-flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+              <span>
+                <strong>Episode ini terkunci</strong> agar teks, suara VO, dan audio tidak berubah lagi. Preview, putar, dan ekspor video tetap bisa dipakai.
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => toggleEpisodeLock(activeEpisodeKey)}
+              className="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-100 font-semibold whitespace-nowrap cursor-pointer"
+            >
+              Buka Kunci
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Filter Babak */}
@@ -3349,8 +3582,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 {storyPreset === 'git-commit-ep13' && (
                   <button
                     type="button"
+                    disabled={isActiveEpisodeLocked}
                     onClick={() => plotTwistInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     {plotTwistAudioUrl ? 'Audio Galau OK' : 'Unggah Audio Eksternal'}
@@ -3581,7 +3815,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     Unggah Audio Eksternal (Episode 13)
                   </h2>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Masukkan lagu eksternal untuk plot twist &ldquo;Korban Janji&rdquo; (27.0–57.0d · default mulai detik 30 lagu) serta opsional backsound kustom (0–27.0d).
+                    Masukkan lagu eksternal untuk plot twist (27.0–65.0d · default mulai menit 2:37 lagu) serta opsional backsound kustom (0–27.0d).
                   </p>
                 </div>
                 <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 shrink-0 self-start sm:self-auto">
@@ -3600,7 +3834,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     : `27.0–${plotTwistStartSec.toFixed(1)}d · Hening`}
                 </div>
                 <div className="px-2.5 py-1.5 rounded-lg bg-sky-500/12 border border-sky-400/30 text-sky-300 text-center">
-                  {plotTwistStartSec.toFixed(1)}–57.0d · dari {formatClockSec(plotTwistOffsetSec)}
+                  {plotTwistStartSec.toFixed(1)}–65.0d · dari {formatClockSec(plotTwistOffsetSec)}
                 </div>
               </div>
 
@@ -3610,6 +3844,14 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 accept="audio/*"
                 className="hidden"
                 onChange={(e) => {
+                  if (isActiveEpisodeLocked) {
+                    e.target.value = '';
+                    toast.info(
+                      'Episode Terkunci',
+                      'Buka kunci Episode 13 terlebih dahulu untuk mengganti lagu plot twist.'
+                    );
+                    return;
+                  }
                   const file = e.target.files?.[0];
                   if (!file) return;
                   if (plotTwistAudioUrl?.startsWith('blob:')) {
@@ -3621,7 +3863,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   setPlotTwistStartSec(27.0);
                   toast.success(
                     'Audio Plot Twist Terpasang',
-                    `${file.name} masuk tepat di detik 27.0 (mulai ${formatClockSec(plotTwistOffsetSec)} lagu) sampai 57.0d.`
+                    `${file.name} masuk tepat di detik 27.0 (mulai ${formatClockSec(plotTwistOffsetSec)} lagu) sampai 65.0d.`
                   );
                   // Simpan otomatis di server agar tidak hilang saat refresh/restart
                   setIsSavingPlotTwist(true);
@@ -3652,12 +3894,12 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 }}
               />
 
-              {/* Slot 1: Lagu Plot Twist Eksternal ("Korban Janji") */}
+              {/* Slot 1: Lagu Plot Twist Eksternal */}
               <div className="p-4 rounded-xl bg-[#09111E] border border-sky-400/25 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-bold text-sky-200">
-                      1. Lagu Plot Twist · Reff &ldquo;Korban Janji&rdquo; (Akustik / Slowed)
+                      1. Lagu Plot Twist · {plotTwistAudioLabel || 'Sisa Rasa - Mahalini (Cover By Rizky Febian).mp3'}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">
                       Bisa unggah <strong className="text-slate-200">lagu full</strong> maupun yang <strong className="text-slate-200">sudah dipotong</strong>. Jika lagu full, cukup geser <em>Mulai dari detik lagu</em> ke awal reff!
@@ -3668,8 +3910,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
+                    disabled={isActiveEpisodeLocked}
                     onClick={() => plotTwistInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Upload className="w-4 h-4" />
                     {plotTwistAudioUrl
@@ -3679,16 +3922,18 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   {plotTwistAudioUrl && (
                     <button
                       type="button"
+                      disabled={isActiveEpisodeLocked}
                       onClick={() => {
+                        if (isActiveEpisodeLocked) return;
                         if (plotTwistAudioUrl.startsWith('blob:')) {
                           URL.revokeObjectURL(plotTwistAudioUrl);
                         }
                         setPlotTwistAudioUrl(null);
                         setPlotTwistAudioLabel('');
-                        setPlotTwistOffsetSec(30);
+                        setPlotTwistOffsetSec(157);
                         void fetch('/api/ep13-plot-twist-audio', { method: 'DELETE' }).catch(() => {});
                       }}
-                      className="px-3 py-2 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-xs text-slate-300 hover:text-rose-200 cursor-pointer transition-colors"
+                      className="px-3 py-2 rounded-lg bg-white/5 hover:bg-rose-500/20 border border-white/10 text-xs text-slate-300 hover:text-rose-200 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Hapus
                     </button>
@@ -3905,8 +4150,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                                         : storyPreset === 'ai-camp-s1'
                                           ? 'Alur 9 babak (46 detik · 9/9 VO siap · Dark-Mode UI Motion): Hook freeze-frame laptop + file duplikat & Git breakout, transisi grafik cabang vertikal, 6 node berurutan (init, status, add ., commit -m save point, push, pull), ditutup perayaan konfeti + Save buat pemula!'
                                           : storyPreset === 'git-commit-ep13'
-                                            ? 'Alur 6 babak (57 detik · 60fps · 6/6 VO ekspresif Puck siap · Dark-Mode Git Branch + Dot-Grid): 0–27d lo-fi tech minimalis & SFX snap/pop UI ringan pada 3 node kesalahan commit, hard cut di 27.0d, lalu tepat di detik 27.0–57.0d lagu eksternal mulai dari detik ke-30 (naik perlahan saat fade to black) bersama animasi branch terpisah "kamu" vs "dia" & terminal git commit -m "ikhlas".'
-                                            : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
+                                            ? 'Alur 6 babak (65 detik · 60fps · 6/6 VO ekspresif Puck siap · Dark-Mode Git Branch + Dot-Grid): 0–27d lo-fi tech minimalis & SFX snap/pop UI ringan pada 3 node kesalahan commit, transisi halus di 27.0d, lalu 27.0–65.0d (38 detik penuh) lagu plot twist mulai dari menit 2:37 (naik penuh saat tahan & fade to black panjang) bersama animasi branch terpisah "kamu" vs "dia" & terminal git commit -m "ikhlas".'
+                                            : storyPreset === 'ai-camp-mahasiswa'
+                                              ? 'Versi singkat & padat dari Ide 3 khusus Mahasiswa (47 detik · 5/5 VO Puck siap · tanpa SMK): Hook 100% Gratis DBS Foundation × Dicoding, 2 Track (AI Engineer & Data Science + Capstone), Benefit Rp 0 · s/d 20 SKS · Sertifikat, Deadline 31 Jan 2027 & Misi 1 (Financial Literacy + Inspirational), ditutup CTA komen "MAU" + Save & Follow.'
+                                              : 'Durasi seluruh 8 babak telah dikunci tepat mengikuti jeda suara pada file WAV Anda (00:00 – 01:21).'}
                   </p>
                 </div>
                 {activeProgChapter && (
@@ -3922,7 +4169,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     storyPreset === 'free-tier-rp0' ||
                     storyPreset === 'git-rescue' ||
                     storyPreset === 'ai-camp-s1' ||
-                    storyPreset === 'git-commit-ep13'
+                    storyPreset === 'git-commit-ep13' ||
+                    storyPreset === 'ai-camp-mahasiswa'
                       ? `Aktif: ${activeProgChapter.label} (${activeProgChapter.timeRange})`
                       : `Aktif: Babak ${activeProgChapter.index} (${activeProgChapter.timeRange})`}
                   </span>
@@ -4062,8 +4310,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 <button
                   type="button"
                   onClick={handleSyncEditedDubbing}
-                  disabled={Boolean(generatingProgress)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                  disabled={Boolean(generatingProgress) || isActiveEpisodeLocked}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Sparkles className="w-4 h-4" />
                   {generatingProgress ||
@@ -4076,8 +4324,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                   <button
                     type="button"
                     onClick={handleGenerateAllDubbing}
-                    disabled={Boolean(generatingProgress)}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-amber-400/50 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                    disabled={Boolean(generatingProgress) || isActiveEpisodeLocked}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#09111E] border border-white/15 hover:border-amber-400/50 text-xs font-semibold text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Buat Ulang Semua ({activeChaptersList.length})
                   </button>
@@ -4111,7 +4359,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                     : 'Salin Semua Transkrip'}
                 </button>
 
-                {editedChaptersInfo.editedFromDefaultCount > 0 && (
+                {editedChaptersInfo.editedFromDefaultCount > 0 && !isActiveEpisodeLocked && (
                   <button
                     type="button"
                     onClick={handleResetDefaultScripts}
@@ -4263,9 +4511,9 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                           </button>
                           <button
                             type="button"
-                            disabled={Boolean(generatingProgress)}
+                            disabled={Boolean(generatingProgress) || isActiveEpisodeLocked}
                             onClick={() => handleGenerateOne(ch.id, ch.label)}
-                            className={`px-2 py-1 rounded-md border text-[11px] cursor-pointer disabled:opacity-50 ${
+                            className={`px-2 py-1 rounded-md border text-[11px] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                               isStale || (isEditedFromDef && !hasWav)
                                 ? 'bg-amber-400/20 border-amber-400/60 text-amber-200 font-semibold hover:bg-amber-400/30'
                                 : 'bg-white/5 border-white/15 text-sky-300 hover:bg-sky-500/15'
@@ -4278,8 +4526,10 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
                       <textarea
                         rows={2}
+                        disabled={isActiveEpisodeLocked}
                         value={chapterScripts[ch.id] ?? ch.voScript}
                         onChange={(e) => {
+                          if (isActiveEpisodeLocked) return;
                           const nextVal = e.target.value;
                           setScriptsByPreset((prev) => ({
                             ...prev,
@@ -4289,7 +4539,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                             },
                           }));
                         }}
-                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#060C15] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-sky-400 resize-none leading-relaxed"
+                        className="w-full px-2.5 py-1.5 rounded-lg bg-[#060C15] border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-sky-400 resize-none leading-relaxed disabled:opacity-60 disabled:cursor-not-allowed"
                       />
                     </div>
                   );
@@ -4489,7 +4739,7 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
 
               {storyPreset === 'git-commit-ep13' && (
                 <p className="text-[11px] text-sky-300/90 pt-1">
-                  Audio eksternal &ldquo;Korban Janji&rdquo; &amp; kontrol masuknya (27.0–57.0d · mulai detik 30) tersedia di kartu <strong>Unggah Audio Eksternal</strong> di paling atas panel kanan.
+                  Lagu plot twist &amp; kontrol masuknya (27.0–65.0d · mulai menit 2:37) tersedia di kartu <strong>Unggah Audio Eksternal</strong> di paling atas panel kanan.
                 </p>
               )}
             </div>
@@ -4976,6 +5226,13 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                 <button
                   type="button"
                   onClick={async () => {
+                    if (isActiveEpisodeLocked) {
+                      toast.info(
+                        'Episode Terkunci',
+                        'Buka kunci episode terlebih dahulu untuk mengubah penutup template.'
+                      );
+                      return;
+                    }
                     const targetChapter: ProgrammingChapterMode =
                       storyPreset === 'ai-dicoding' ||
                       storyPreset === 'ai-hallucination'
@@ -5017,8 +5274,8 @@ export const BeatSyncPreviewerView: React.FC<BeatSyncPreviewerViewProps> = ({
                       setGeneratingProgress(null);
                     }
                   }}
-                  disabled={Boolean(generatingProgress)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-60"
+                  disabled={Boolean(generatingProgress) || isActiveEpisodeLocked}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 text-xs font-bold hover:bg-sky-400 transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Mic className="w-3.5 h-3.5" />
                   Terapkan &amp; Buat Suara VO Penutup

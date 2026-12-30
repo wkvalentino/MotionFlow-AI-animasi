@@ -401,6 +401,53 @@ async function startServer() {
     res.json({ deleted: true });
   });
 
+  // Persistensi kunci episode animasi yang sudah selesai
+  const EPISODE_LOCKS_FILE = path.join(PERSIST_UPLOAD_DIR, 'episode-locks.json');
+  const readEpisodeLocks = (): string[] => {
+    try {
+      if (!fs.existsSync(EPISODE_LOCKS_FILE)) return [];
+      const parsed = JSON.parse(fs.readFileSync(EPISODE_LOCKS_FILE, 'utf8')) as {
+        lockedIds?: unknown;
+      };
+      if (!Array.isArray(parsed.lockedIds)) return [];
+      return parsed.lockedIds
+        .filter((id): id is string => typeof id === 'string' && /^[a-z0-9-]+$/i.test(id))
+        .slice(0, 64);
+    } catch {
+      return [];
+    }
+  };
+
+  app.get('/api/episode-locks', (_req, res) => {
+    res.json({ lockedIds: readEpisodeLocks() });
+  });
+
+  app.post('/api/episode-locks', express.json({ limit: '64kb' }), (req, res) => {
+    try {
+      const body = req.body as { lockedIds?: unknown };
+      if (!Array.isArray(body.lockedIds)) {
+        res.status(400).json({ error: 'Daftar lockedIds tidak valid.' });
+        return;
+      }
+      const unique = Array.from(
+        new Set(
+          body.lockedIds.filter(
+            (id): id is string => typeof id === 'string' && /^[a-z0-9-]+$/i.test(id)
+          )
+        )
+      ).slice(0, 64);
+      fs.writeFileSync(
+        EPISODE_LOCKS_FILE,
+        JSON.stringify({ lockedIds: unique, updatedAt: Date.now() }, null, 2),
+        'utf8'
+      );
+      res.json({ lockedIds: unique });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Gagal menyimpan status kunci episode.';
+      res.status(500).json({ error: msg });
+    }
+  });
+
   // Mulai pekerjaan render video MP4 di server
   app.post('/api/render-video', express.json({ limit: '5mb' }), (req, res) => {
     cleanupOldFiles(RENDER_OUT_DIR, 30 * 60 * 1000);
@@ -472,7 +519,9 @@ async function startServer() {
                       ? 'animasi-editor-jadul-vs-ai-agent'
                       : rawProps.storyPreset === 'git-commit-ep13'
                         ? 'ep13-3-kesalahan-commit'
-                        : 'animasi-dasar-pemrograman';
+                        : rawProps.storyPreset === 'ai-camp-mahasiswa'
+                          ? 'animasi-ai-camp-mahasiswa'
+                          : 'animasi-dasar-pemrograman';
     const downloadFilename =
       compositionId === 'DasarPemrograman'
         ? `${presetSlug}-${qualitySuffix}.mp4`

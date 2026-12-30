@@ -289,32 +289,33 @@ export const Git6SceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
   const bounce2Y = Math.cos(sec * 10.2) * 22;
   const bounce3X = Math.sin(sec * 8.6) * 16;
 
-  // Urgent pulsing spotlight sweeps onto orange Git diamond logo breaking through (1.4s -> 2.1s)
+  // Urgent pulsing spotlight sweeps onto orange Git diamond logo breaking through right after "laptop error?" (4.13s–4.50s)
   const gitBreak = spring({
-    frame: Math.max(0, frame - Math.round(1.45 * fps)),
+    frame: Math.max(0, frame - Math.round(4.35 * fps)),
     fps,
     config: { damping: 9, stiffness: 250, mass: 0.65 },
   });
-  const isGitHero = sec >= 1.45;
-  const spotlightX = interpolate(sec, [1.2, 1.9], [-360, 0], {
+  const isGitHero = sec >= 4.35;
+  const spotlightX = interpolate(sec, [4.05, 4.75], [-360, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
-  // Word-by-word kinetic caption
+  // Word-by-word kinetic caption matching the new question hook
   const words = [
-    'Apa',
-    'kamu',
-    'tahu,',
-    'ada',
+    'Pernah',
+    'nggak...',
+    'kodingan',
+    'semalaman',
+    'hilang',
+    'gara-gara',
+    'laptop',
+    'error?',
+    'Kamu',
+    'cuma',
+    'butuh',
     '1',
-    'tombol',
-    'ajaib',
-    'biar',
-    'kodinganmu',
-    'nggak',
-    'pernah',
-    'hilang?',
+    'penyelamat!',
   ];
 
   return (
@@ -343,9 +344,21 @@ export const Git6SceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 34,
+          gap: 28,
         }}
       >
+        <div
+          style={{
+            fontFamily: 'JetBrains Mono, monospace',
+            fontSize: 22,
+            fontWeight: 900,
+            letterSpacing: '0.16em',
+            color: isGitHero ? '#4ADE80' : '#FB923C',
+            textTransform: 'uppercase',
+          }}
+        >
+          {isGitHero ? 'INI PENYELAMATNYA' : 'PERNAH NGGAK?'}
+        </div>
         {/* Center Stage: Hovering Laptop + Bouncing Messy Files + Git Breakout */}
         <div
           style={{
@@ -455,22 +468,27 @@ export const Git6SceneHook: React.FC<{ beatPulse: number }> = ({ beatPulse }) =>
           }}
         >
           {words.map((w, i) => {
-            const wordAt = 0.1 + i * 0.22;
+            const wordAt = i < 8 ? 0.1 + i * 0.46 : 4.55 + (i - 8) * 0.36;
             const visible = sec >= wordAt;
             const pop = spring({
               frame: Math.max(0, frame - Math.round(wordAt * fps)),
               fps,
               config: { damping: 11, stiffness: 260, mass: 0.55 },
             });
-            const highlight = w === '1' || w === 'tombol' || w === 'ajaib' || w === 'hilang?';
+            const highlight =
+              w === 'hilang' || w === 'error?' || w === '1' || w === 'penyelamat!';
             return (
               <span
                 key={`${w}-${i}`}
                 style={{
-                  fontSize: 46,
+                  fontSize: 44,
                   fontWeight: 900,
                   lineHeight: 1.15,
-                  color: highlight ? '#FB923C' : '#F8FAFC',
+                  color: highlight
+                    ? w === '1' || w === 'penyelamat!'
+                      ? '#4ADE80'
+                      : '#FB923C'
+                    : '#F8FAFC',
                   opacity: visible ? pop : 0,
                   transform: `translateY(${visible ? interpolate(pop, [0, 1], [18, 0]) : 18}px)`,
                 }}
@@ -1108,22 +1126,27 @@ export const Git6SceneEnd: React.FC<{ handle: string; beatPulse: number }> = ({
     { name: 'pull', color: '#38BDF8' },
   ];
 
-  // Deterministic confetti spark burst
-  const sparks = Array.from({ length: 18 }, (_, i) => {
-    const angle = (i / 18) * Math.PI * 2;
-    const dist = interpolate(sec, [0.35, 1.4], [0, 260 + (i % 3) * 75], {
+  // Deterministic confetti spark burst + gentle continuous celebration twinkle
+  const sparks = Array.from({ length: 24 }, (_, i) => {
+    const angle = (i / 24) * Math.PI * 2;
+    const burst = interpolate(sec, [0.15, 1.15], [0, 1], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
-    const colors = ['#22D3EE', '#FBBF24', '#10B981', '#F97316'];
+    const floatLoop = Math.sin(sec * 2.6 + i * 0.9) * 28;
+    const dist = (260 + (i % 4) * 65) * burst + floatLoop;
+    const colors = ['#22D3EE', '#FBBF24', '#10B981', '#F97316', '#4ADE80'];
     return {
       x: Math.cos(angle) * dist,
       y: Math.sin(angle) * dist,
+      rot: i * 25 + sec * (i % 2 === 0 ? 65 : -65),
       color: colors[i % colors.length],
-      opacity: interpolate(sec, [0.35, 0.7, 2.2], [0, 1, 0], {
-        extrapolateLeft: 'clamp',
-        extrapolateRight: 'clamp',
-      }),
+      opacity:
+        interpolate(sec, [0.1, 0.4], [0, 1], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }) *
+        (0.5 + 0.5 * Math.sin(sec * 4.8 + i)),
     };
   });
 
@@ -1184,7 +1207,7 @@ export const Git6SceneEnd: React.FC<{ handle: string; beatPulse: number }> = ({
                 borderRadius: i % 2 === 0 ? 999 : 4,
                 backgroundColor: sp.color,
                 boxShadow: `0 0 14px ${sp.color}`,
-                transform: `translate(${sp.x}px, ${sp.y}px) rotate(${i * 25}deg)`,
+                transform: `translate(${sp.x}px, ${sp.y}px) rotate(${sp.rot}deg)`,
                 opacity: sp.opacity,
               }}
             />
@@ -1204,6 +1227,22 @@ export const Git6SceneEnd: React.FC<{ handle: string; beatPulse: number }> = ({
               transform: `scale(${interpolate(badgePop, [0, 1], [0.7, 1]) * (1 + beatPulse * 0.025)})`,
             }}
           >
+            <div
+              style={{
+                padding: '10px 30px',
+                borderRadius: 999,
+                background: 'linear-gradient(135deg, #10B981 0%, #34D399 55%, #FBBF24 100%)',
+                color: '#052E16',
+                fontFamily: 'JetBrains Mono, monospace',
+                fontSize: 30,
+                fontWeight: 900,
+                letterSpacing: '0.14em',
+                boxShadow: '0 0 38px rgba(16, 185, 129, 0.55), 0 0 24px rgba(251, 191, 36, 0.35)',
+                transform: `scale(${1 + Math.sin(sec * 5.2) * 0.045})`,
+              }}
+            >
+              SELAMAT!
+            </div>
             <div
               style={{
                 width: 108,
@@ -1226,8 +1265,8 @@ export const Git6SceneEnd: React.FC<{ handle: string; beatPulse: number }> = ({
                 />
               </svg>
             </div>
-            <div style={{ fontSize: 46, fontWeight: 900, color: '#F8FAFC', lineHeight: 1.15 }}>
-              Selamat! Kamu Resmi Paham <span style={{ color: '#4ADE80' }}>Dasar Git!</span>
+            <div style={{ fontSize: 44, fontWeight: 900, color: '#F8FAFC', lineHeight: 1.15 }}>
+              Kamu Resmi Paham <span style={{ color: '#4ADE80' }}>6 Perintah Git!</span>
             </div>
           </div>
         </div>

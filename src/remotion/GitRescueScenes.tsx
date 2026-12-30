@@ -163,22 +163,22 @@ export const GitVsHubHookScene: React.FC<{ beatPulse: number }> = ({ beatPulse }
     config: { damping: 10, stiffness: 220, mass: 0.65 },
   });
 
-  // Glowing orange diagonal sweep clears messy files (3.2s -> 4.15s)
-  const sweepStart = 3.2;
-  const sweepEnd = 4.15;
+  // Glowing orange diagonal sweep clears messy files right as VO asks "Kenapa nggak cukup satu folder aja?"
+  const sweepStart = 4.55;
+  const sweepEnd = 5.45;
   const sweepProgress = interpolate(sec, [sweepStart, sweepEnd], [0, 1], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
-  const isCleared = sec >= 3.65;
+  const isCleared = sec >= 5.0;
 
-  const clearFade = interpolate(sec, [3.35, 3.8], [1, 0], {
+  const clearFade = interpolate(sec, [4.7, 5.15], [1, 0], {
     extrapolateLeft: 'clamp',
     extrapolateRight: 'clamp',
   });
 
   const folderIn = spring({
-    frame: Math.max(0, frame - Math.round(3.75 * fps)),
+    frame: Math.max(0, frame - Math.round(5.1 * fps)),
     fps,
     config: { damping: 11, stiffness: 210, mass: 0.7 },
   });
@@ -242,25 +242,33 @@ export const GitVsHubHookScene: React.FC<{ beatPulse: number }> = ({ beatPulse }
           <div
             style={{
               fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: 800,
-              color: '#F97316',
+              color: isCleared ? '#4ADE80' : '#F97316',
               letterSpacing: '0.16em',
               marginBottom: 14,
             }}
           >
-            GIT · GITHUB · GITLAB
+            {isCleared ? 'KENAL GIT DARI NOL' : 'JUJUR DEH...'}
           </div>
           <div
             style={{
-              fontSize: 64,
+              fontSize: isCleared ? 62 : 58,
               fontWeight: 900,
               color: '#F8FAFC',
               lineHeight: 1.08,
               letterSpacing: '-0.02em',
             }}
           >
-            Kenal Git dari <span style={{ color: '#F97316' }}>Nol</span>
+            {isCleared ? (
+              <>
+                Cukup <span style={{ color: '#4ADE80' }}>1 Folder</span> Aja!
+              </>
+            ) : (
+              <>
+                Laptop Kamu <span style={{ color: '#FB923C' }}>Masih Gini?</span>
+              </>
+            )}
           </div>
         </div>
 
@@ -449,13 +457,13 @@ export const GitVsHubHookScene: React.FC<{ beatPulse: number }> = ({ beatPulse }
 
               <div
                 style={{
-                  fontSize: 36,
+                  fontSize: 34,
                   fontWeight: 900,
                   color: '#F8FAFC',
                   textAlign: 'center',
                 }}
               >
-                Cukup <span style={{ color: '#4ADE80' }}>1 Folder</span> Aja!
+                Semua versi <span style={{ color: '#4ADE80' }}>tersimpan rapi</span>
               </div>
             </div>
           )}
@@ -1631,6 +1639,39 @@ export const GitVsHubFlowScene: React.FC<{ handle: string; beatPulse: number }> 
   const r2 = sampleQuad([400, 326], [400, 185], [615, 86], pulse2);
 
   const badgePulse = 1 + Math.sin(sec * 4.5) * 0.035;
+  const congratsPop = spring({
+    frame: Math.max(0, frame - Math.round(0.12 * fps)),
+    fps,
+    config: { damping: 9, stiffness: 230, mass: 0.65 },
+  });
+
+  // Deterministic celebratory confetti sparks that burst early and softly keep twinkling
+  const confetti = Array.from({ length: 24 }, (_, i) => {
+    const angle = (i / 24) * Math.PI * 2 + 0.12;
+    const cycle = (sec * 0.55 + (i % 4) * 0.18) % 1;
+    const burst = interpolate(sec, [0.1, 1.3], [0, 1], {
+      extrapolateLeft: 'clamp',
+      extrapolateRight: 'clamp',
+    });
+    const baseDist = 230 + (i % 4) * 58;
+    const dist = baseDist * burst + cycle * 45;
+    const colors = ['#10B981', '#FBBF24', '#22D3EE', '#FB923C', '#4ADE80'];
+    return {
+      x: Math.cos(angle) * dist,
+      y: Math.sin(angle) * dist * 0.68 - 40,
+      rot: i * 32 + sec * (i % 2 === 0 ? 70 : -70),
+      color: colors[i % colors.length],
+      w: i % 3 === 0 ? 18 : 13,
+      h: i % 3 === 0 ? 10 : 13,
+      radius: i % 2 === 0 ? 999 : 4,
+      opacity:
+        interpolate(sec, [0.05, 0.35], [0, 1], {
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        }) *
+        (0.55 + 0.45 * Math.sin(sec * 5 + i)),
+    };
+  });
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
@@ -1647,7 +1688,36 @@ export const GitVsHubFlowScene: React.FC<{ handle: string; beatPulse: number }> 
           opacity: zoomOut,
         }}
       >
-        {/* Clean Top Headline */}
+        {/* Celebratory Confetti Layer */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 320,
+            left: '50%',
+            width: 0,
+            height: 0,
+            pointerEvents: 'none',
+            zIndex: 4,
+          }}
+        >
+          {confetti.map((c, i) => (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                width: c.w,
+                height: c.h,
+                borderRadius: c.radius,
+                backgroundColor: c.color,
+                boxShadow: `0 0 14px ${c.color}`,
+                transform: `translate(${c.x}px, ${c.y}px) rotate(${c.rot}deg)`,
+                opacity: c.opacity,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Celebratory SELAMAT Headline */}
         <div
           style={{
             textAlign: 'center',
@@ -1655,30 +1725,48 @@ export const GitVsHubFlowScene: React.FC<{ handle: string; beatPulse: number }> 
             flexDirection: 'column',
             alignItems: 'center',
             gap: 12,
+            zIndex: 6,
           }}
         >
           <div
             style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '10px 28px',
+              borderRadius: 999,
+              background: 'linear-gradient(135deg, #10B981 0%, #34D399 55%, #FBBF24 100%)',
+              color: '#052E16',
               fontFamily: 'JetBrains Mono, monospace',
-              fontSize: 20,
-              fontWeight: 800,
-              color: '#10B981',
-              letterSpacing: '0.16em',
+              fontSize: 28,
+              fontWeight: 900,
+              letterSpacing: '0.12em',
+              boxShadow: '0 0 36px rgba(16, 185, 129, 0.55), 0 0 24px rgba(251, 191, 36, 0.35)',
+              transform: `scale(${interpolate(congratsPop, [0, 1], [0.4, 1]) * (1 + Math.sin(sec * 5.2) * 0.04)})`,
             }}
           >
-            RINGKASAN PEMULA
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                stroke="#052E16"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            SELAMAT!
           </div>
           <div
             style={{
-              fontSize: 48,
+              fontSize: 44,
               fontWeight: 900,
               color: '#F8FAFC',
               lineHeight: 1.15,
               maxWidth: 860,
             }}
           >
-            <span style={{ color: '#FB923C' }}>Git</span> = Alatnya ·{' '}
-            <span style={{ color: '#22D3EE' }}>GitHub/GitLab</span> = Cloud-nya
+            Kamu Paham <span style={{ color: '#FB923C' }}>Git</span> &amp;{' '}
+            <span style={{ color: '#22D3EE' }}>GitHub/GitLab!</span>
           </div>
         </div>
 
